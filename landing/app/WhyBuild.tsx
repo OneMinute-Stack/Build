@@ -26,7 +26,7 @@ export default function WhyBuild() {
             <th scope="col">Scattered tools</th>
             <th scope="col">
               <span>
-                <Image src="/icon.svg" width={10} height={16} alt="" />
+                <Image src="/brand-bolt.svg" width={10} height={16} alt="" />
                 OneMinute Build
               </span>
             </th>
