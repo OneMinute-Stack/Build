@@ -3,6 +3,11 @@ name: Desktop release
 on:
   push:
     branches: ['**']
+  workflow_call:
+    inputs:
+      version_bump:
+        type: boolean
+        required: true
   workflow_dispatch:
     inputs:
       platform:
@@ -43,6 +48,7 @@ jobs:
       github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'push' && !github.event.deleted &&
        github.repository == 'OneMinute-Stack/Build' && github.ref == 'refs/heads/master' && (
+        inputs.version_bump ||
         startsWith(github.event.head_commit.message, '[release windows]') ||
         startsWith(github.event.head_commit.message, '[release linux]') ||
         startsWith(github.event.head_commit.message, '[release windows-linux]')))
@@ -52,7 +58,6 @@ jobs:
       cancel-in-progress: false
     strategy:
       fail-fast: false
-      max-parallel: 1
       matrix:
         platform: >-
           ${{ fromJSON(

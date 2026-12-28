@@ -41,6 +41,23 @@ test('An OS can ship and retry independently without downgrading another OS', ()
   assert.throws(() => releaseMode({ ...options, os: 'unknown' }), /Choose/);
 });
 
+test('Only an increase in the desktop version starts an automatic release', t => {
+  const output = join(temporary(t), 'output');
+  const check = (previous, version) => {
+    writeFileSync(output, '');
+    const result = spawnSync(process.execPath, ['scripts/github-release.mjs', 'bump', previous], {
+      env: { GITHUB_OUTPUT: output, RELEASE_VERSION: version }, encoding: 'utf8',
+    });
+    return [result.status, readFileSync(output, 'utf8').trim()];
+  };
+  assert.deepEqual(check('0.1.0', '0.1.1'), [0, 'increased=true']);
+  assert.deepEqual(check('0.1.9', '0.1.10'), [0, 'increased=true']);
+  assert.deepEqual(check(releaseVersion(), ''), [0, 'increased=false']);
+  assert.deepEqual(check('0.2.0', '0.1.10'), [0, 'increased=false']);
+  assert.deepEqual(check('invalid', '0.1.1'), [1, '']);
+  assert.deepEqual(check('0.1.0', '0.1.1-beta'), [1, '']);
+});
+
 test('Manual releases use the selected version throughout the runner checkout', t => {
   const dir = temporary(t);
   const original = releaseVersion();

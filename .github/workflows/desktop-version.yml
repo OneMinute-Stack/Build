@@ -1,0 +1,54 @@
+name: Desktop version change
+
+on:
+  push:
+    branches: [master]
+    paths: [package.json]
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    # Explicit commands are handled by Desktop release on the same push.
+    if: >-
+      github.repository == 'OneMinute-Stack/Build' && !github.event.created && !github.event.deleted &&
+      !startsWith(github.event.head_commit.message, '[ci]') &&
+      !startsWith(github.event.head_commit.message, '[ci ') &&
+      !startsWith(github.event.head_commit.message, '[release ')
+    runs-on: ubuntu-latest
+    outputs:
+      increased: ${{ steps.version.outputs.increased }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package.json
+            /scripts/*.mjs
+            /src-tauri/tauri.conf.json
+            /src-tauri/Cargo.toml
+            /src-tauri/Cargo.lock
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - id: version
+        name: Compare the desktop version before and after the push
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          previous=$(gh api "repos/{owner}/{repo}/contents/package.json?ref=$BEFORE" -H 'Accept: application/vnd.github.raw+json' --jq .version)
+          node scripts/github-release.mjs bump "$previous"
+
+  release:
+    needs: version
+    if: needs.version.outputs.increased == 'true'
+    permissions:
+      contents: write
+      id-token: write
+    uses: ./.github/workflows/desktop-release.yml
+    with:
+      version_bump: true
+    secrets: inherit
