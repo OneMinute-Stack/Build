@@ -148,7 +148,8 @@ function stopStrays(...folders) {
 }
 function strays(...folders) {
   if (process.platform === 'win32') {
-    const filter = folders.map(folder => `$_.CommandLine -like '*${folder.replaceAll("'", "''")}*'`).join(' -or ');
+    // A path inside a JSON argument has double backslashes.
+    const filter = folders.flatMap(folder => [folder, folder.replaceAll('\\', '\\\\')]).map(folder => `$_.CommandLine -like '*${folder.replaceAll("'", "''")}*'`).join(' -or ');
     try {
       const list = execFileSync('powershell', ['-NoProfile', '-Command', `Get-CimInstance Win32_Process | Where-Object { $_.ProcessId -ne $PID -and (${filter}) } | ForEach-Object { "$($_.ProcessId) $($_.CommandLine)" }`], { encoding: 'utf8', windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] });
       return list.split(/\r?\n/).flatMap(line => { const match = /^(\d+) (.*)$/.exec(line); return match ? [{ pid: Number(match[1]), command: match[2] }] : []; });

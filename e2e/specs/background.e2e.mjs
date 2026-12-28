@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import { agentLauncher, root } from '../lib/paths.mjs';
 
 const sources = (folder, ending) => readdirSync(join(root, folder), { recursive: true }).filter(name => name.endsWith(ending))
-  .map(name => join(root, folder, name)).map(path => [relative(root, path).replaceAll('\\', '/'), readFileSync(path, 'utf8')]);
+  .map(name => join(root, folder, name)).map(path => [relative(root, path).replaceAll('\\', '/'), readFileSync(path, 'utf8').replaceAll('\r', '')]);
 
 test('The app starts every program without a window', () => {
   const direct = sources('src-tauri/src', '.rs').filter(([name]) => name !== 'src-tauri/src/background.rs' && !name.endsWith('/tests.rs')).flatMap(([name, text]) =>

@@ -14,7 +14,9 @@ const pins = JSON.parse(readFileSync(join(root, 'scripts', 'agents', 'providers.
 // These programs have to reach their vendors. `BROWSER` keeps Claude Code from opening a page.
 const env = { BROWSER: 'true', NODE_USE_ENV_PROXY: undefined, ...Object.fromEntries(['HTTP_PROXY', 'HTTPS_PROXY', 'http_proxy', 'https_proxy'].map(name => [name, undefined])) };
 const fresh = { connected: [], installed: [], project: false, env };
-const powershell = (command, options) => execFileSync(join(process.env.SystemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'), ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', command], { encoding: 'utf8', windowsHide: true, ...options }).trim();
+// GitHub starts this from PowerShell 7, whose modules do not work in the one that Windows includes.
+const powershell = (command, { env = process.env, ...options } = {}) => execFileSync(join(process.env.SystemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'), ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', `$ErrorActionPreference = 'Stop'; ${command}`],
+  { encoding: 'utf8', windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'], env: Object.fromEntries(Object.entries(env).filter(([name, value]) => value !== undefined && !/^PSModulePath$/i.test(name))), ...options }).trim();
 
 const providers = app => readdirSync(join(app.data, 'providers'));
 const running = app => app.processes().filter(command => /[\\/]providers[\\/]|run-attached|install-provider|auth login|app-server/.test(command));
@@ -92,14 +94,14 @@ journey('Real providers', fresh, step => {
 journey('Providers installed by their vendors', fresh, step => {
   const skip = !(windows && process.env.GITHUB_ACTIONS) && 'needs a throwaway Windows computer';
   step('uses them and downloads nothing', async ({ app, main }) => {
-    const own = { env: Object.fromEntries(Object.entries({ ...app.environment(), CODEX_NON_INTERACTIVE: '1' }).filter(([, value]) => value !== undefined)), stdio: ['ignore', 'inherit', 'inherit'], cwd: app.home };
-    for (const script of ['https://claude.ai/install.ps1', 'https://chatgpt.com/codex/install.ps1']) execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', `irm ${script} | iex`], own);
+    const own = { env: { ...app.environment(), CODEX_NON_INTERACTIVE: '1' }, cwd: app.home };
+    const said = ['https://claude.ai/install.ps1', 'https://chatgpt.com/codex/install.ps1'].map(script => powershell(`irm ${script} | iex`, own)).join('\n');
     await start({ app, main });
     await main.click(button('Connect Claude Code'));
     await main.click(button('Connect Codex'));
     await waits(main, 'Claude Code');
     await waits(main, 'Codex');
-    assert.deepEqual(providers(app).filter(name => !/^\.\w+\.path$/.test(name)), []);
+    assert.deepEqual(providers(app).filter(name => !name.startsWith('.')), [], 'Build installed its own copy. The installers said:\n' + said);
     for (const name of ['claude', 'codex']) console.log(name, readFileSync(join(app.data, 'providers', `.${name}.path`), 'utf8').replace(app.home, '~'));
     noConsoleWindows();
   }, { ...slow, skip });

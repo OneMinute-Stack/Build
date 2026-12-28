@@ -194,7 +194,8 @@ journey('Provider problems', nothing, step => {
     await main.click({ ...button('Cancel sign-in'), within: signIn('Claude') });
     await main.gone(signIn('Claude'));
     await main.until(() => !agents.running('claude').length, 'Claude Code to stop');
-    rmSync(join(folder, providers(app).find(name => name.startsWith('claude-'))), { recursive: true });
+    // Windows holds the file of a program for a moment after it ended.
+    rmSync(join(folder, providers(app).find(name => name.startsWith('claude-'))), { recursive: true, maxRetries: 10, retryDelay: 100 });
   });
   step('stops Codex when its sign-in fails', async ({ app, main, agents }) => {
     assert.equal(agents.running('codex').length, 1);

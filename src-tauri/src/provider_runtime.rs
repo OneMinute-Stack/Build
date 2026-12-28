@@ -305,6 +305,8 @@ impl Provider {
         let mut seen = HashSet::new();
         dirs.into_iter()
             .filter_map(move |dir| self.within(&dir))
+            // Windows gets one kind of separator.
+            .map(|path| path.components().collect::<PathBuf>())
             .filter(move |path| seen.insert(dunce::canonicalize(path).unwrap_or_else(|_| path.clone())))
     }
     pub fn installed(self) -> Vec<PathBuf> {
