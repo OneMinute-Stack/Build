@@ -1,46 +1,66 @@
 //! Native Claude Code authentication. Never read or copy its credential files.
-use crate::provider_runtime::{Installation, Provider};
+use crate::harness_models::HarnessModel;
+use crate::known::Known;
+use crate::provider_install::ensure;
+use crate::provider_login::{Attempt, BROWSER_LIMIT, Login, Progress, Step, finish};
+use crate::provider_runtime::{ACCOUNT_FRESH, MODELS_FRESH, Provider};
 use serde::Serialize;
-use serde_json::Value;
+use serde_json::{Value, json};
 use std::{path::PathBuf, process::Stdio, time::Duration};
 use tauri::{Manager, State};
-use tokio::{process::{Child, Command}, sync::Mutex, time::{Instant, timeout}};
+use tokio::{io::{AsyncBufReadExt, AsyncWriteExt, BufReader}, process::Command, time::sleep};
 
-#[derive(Default)]
-pub struct ClaudeAuth(Mutex<Option<Login>>);
+pub struct ClaudeAuth {
+    login: Login,
+    account: Known<Status>,
+    pub(crate) models: Known<Vec<HarnessModel>>,
+}
+
+impl Default for ClaudeAuth {
+    fn default() -> Self {
+        Self { login: Login::default(), account: Known::new(ACCOUNT_FRESH), models: Known::new(MODELS_FRESH) }
+    }
+}
 
 impl ClaudeAuth {
+    /// The only place that asks Claude Code who is signed in.
+    async fn status(&self, app: &tauri::AppHandle, again: bool) -> Result<Status, String> {
+        if executable(app)?.is_none() { return Ok(Status::default()); }
+        if crate::profile::claude_disabled(app)? { return Ok(Status { installed: true, ..Status::default() }); }
+        let status = self.account.read(again, || read_status(app), || self.changed(app)).await?;
+        Ok(Status { checked_at: self.account.checked_at(), ..status })
+    }
+    fn changed(&self, app: &tauri::AppHandle) {
+        self.models.forget();
+        Provider::Claude.account_changed(app);
+    }
     pub(crate) async fn connected_for_usage(&self, app: &tauri::AppHandle) -> bool {
-        let slot = self.0.lock().await;
-        slot.is_none() && read_status(app).await.is_ok_and(|status| status.connected)
+        self.login.progress().is_none() && self.status(app, false).await.is_ok_and(|status| status.connected)
+    }
+    /// Tells our helper what Build already knows, so it does not ask Claude Code as well.
+    pub(crate) async fn share(&self, app: &tauri::AppHandle, command: &mut Command) -> Result<(), String> {
+        let status = self.status(app, false).await?;
+        command.env("BUILD_CLAUDE_ACCOUNT", json!({
+            "loggedIn": status.connected, "authMethod": status.auth_method, "subscriptionType": status.subscription_type,
+        }).to_string());
+        Ok(())
     }
 }
 
-struct Login { child: Child, install: Option<Installation>, started: Instant }
+const UNREADABLE: &str = "The Claude Code on this computer is too old or damaged. Connect it again to install the current version.";
 
-impl Drop for Login {
-    fn drop(&mut self) {
-        #[cfg(unix)]
-        if let Some(pid) = self.child.id() { unsafe { libc::kill(-(pid as i32), libc::SIGTERM); } }
-        #[cfg(windows)]
-        if let Some(pid) = self.child.id() {
-            let _ = std::process::Command::new("taskkill").args(["/PID", &pid.to_string(), "/T", "/F"])
-                .stdout(Stdio::null()).stderr(Stdio::null()).status();
-        }
-    }
-}
-
-#[derive(Default, Serialize)]
+#[derive(Clone, Default, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Status {
     connected: bool,
     pending: bool,
-    installing: bool,
+    progress: Option<Progress>,
     installed: bool,
     email: Option<String>,
     auth_method: Option<String>,
     subscription_type: Option<String>,
     error: Option<String>,
+    checked_at: Option<u64>,
 }
 
 // Preserve Build's existing native history. Login, metadata and agent execution
@@ -65,31 +85,26 @@ pub(crate) fn executable(app: &tauri::AppHandle) -> Result<Option<PathBuf>, Stri
     Ok(Provider::Claude.executable(&base))
 }
 
-fn prepared(mut command: Command) -> Command {
-    command.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).kill_on_drop(true);
-    #[cfg(unix)]
-    command.process_group(0);
-    command
-}
-
-async fn stop(login: &mut Login) {
-    #[cfg(unix)]
-    if let Some(pid) = login.child.id() { unsafe { libc::kill(-(pid as i32), libc::SIGTERM); } }
-    #[cfg(windows)]
-    if let Some(pid) = login.child.id() {
-        let _ = Command::new("taskkill").args(["/PID", &pid.to_string(), "/T", "/F"]).output().await;
-    }
-    let _ = login.child.kill().await;
-    let _ = login.child.wait().await;
-}
-
-fn start_login(app: &tauri::AppHandle) -> Result<Login, String> {
-    let path = executable(app)?.ok_or("Claude Code installation did not produce a native executable. Install it using Anthropic's setup instructions and retry.")?;
-    let mut command = Command::new(path);
+fn command(app: &tauri::AppHandle, args: &[&str]) -> Result<Command, String> {
+    let base = app.path().app_local_data_dir().map_err(|e| e.to_string())?;
+    let mut command = Provider::Claude.command(&base)?;
     configure(app, &mut command)?;
-    command.args(["auth", "login"]);
-    let child = prepared(command).spawn().map_err(|e| format!("Unable to open Claude Code sign-in: {e}"))?;
-    Ok(Login { child, install: None, started: Instant::now() })
+    command.args(args).stdin(Stdio::null()).stderr(Stdio::null());
+    Ok(command)
+}
+
+/// Claude Code's own sign-in ignores a closed input. This helper ends it when Build
+/// goes away, and stops only Claude Code: it may have started the user's browser. It also
+/// passes on the sign-in link and the code from that page.
+fn attached(app: &tauri::AppHandle, command: &Command) -> Result<Command, String> {
+    let command = command.as_std();
+    let mut helper = crate::provider_runtime::node()?;
+    helper.arg(crate::provider_runtime::script(app, "run-attached.mjs")?).arg(command.get_program()).args(command.get_args());
+    for (name, value) in command.get_envs() {
+        match value { Some(value) => helper.env(name, value), None => helper.env_remove(name) };
+    }
+    helper.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).kill_on_drop(true);
+    Ok(helper)
 }
 
 fn status_from_json(value: &Value, success: bool) -> Status {
@@ -103,80 +118,140 @@ fn status_from_json(value: &Value, success: bool) -> Status {
 }
 
 async fn read_status(app: &tauri::AppHandle) -> Result<Status, String> {
-    let Some(path) = executable(app)? else { return Ok(Status::default()); };
-    if crate::profile::claude_disabled(app)? { return Ok(Status { installed: true, ..Status::default() }); }
-    let mut command = Command::new(path);
-    configure(app, &mut command)?;
-    command.args(["auth", "status", "--json"]).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null()).kill_on_drop(true);
-    let output = timeout(Duration::from_secs(15), command.output()).await
-        .map_err(|_| "Claude Code authentication status timed out.")?.map_err(|e| e.to_string())?;
-    let value: Value = serde_json::from_slice(&output.stdout).map_err(|_| "Claude Code returned an unreadable authentication status. Update the official CLI and retry.")?;
+    let command = command(app, &["auth", "status", "--json"])?;
+    let output = crate::background::output(command, Duration::from_secs(15)).await.map_err(|error| match error.kind() {
+        std::io::ErrorKind::TimedOut => "Claude Code authentication status timed out.",
+        _ => UNREADABLE,
+    })?;
+    let value: Value = serde_json::from_slice(&output.stdout).map_err(|_| UNREADABLE)?;
     Ok(status_from_json(&value, output.status.success()))
 }
 
 #[tauri::command]
-pub async fn claude_auth_status(app: tauri::AppHandle, state: State<'_, ClaudeAuth>) -> Result<Status, String> {
-    let mut slot = state.0.lock().await;
-    if let Some(login) = slot.as_mut() {
-        if login.started.elapsed() > Duration::from_secs(600) {
-            stop(login).await; *slot = None;
-            return Ok(Status { error: Some("Claude Code connection timed out. Please retry.".into()), ..Status::default() });
-        }
-        match login.child.try_wait().map_err(|e| e.to_string())? {
-            None => return Ok(Status { pending: true, installing: login.install.is_some(), installed: login.install.is_none(), ..Status::default() }),
-            Some(exit) => {
-                let install = login.install.take();
-                *slot = None;
-                if !exit.success() {
-                    return Ok(Status { error: Some(if install.is_some() { "Claude Code installation failed. Check network access and free disk space, then retry Connect." } else { "Claude Code sign-in did not complete. Retry and complete sign-in in your browser." }.into()), ..Status::default() });
-                }
-                if let Some(install) = install {
-                    install.publish()?;
-                    *slot = Some(start_login(&app)?);
-                    return Ok(Status { installed: true, pending: true, ..Status::default() });
-                }
-            }
-        }
+pub async fn claude_auth_status(app: tauri::AppHandle, state: State<'_, ClaudeAuth>, again: Option<bool>) -> Result<Status, String> {
+    // Never wait for a download or the browser here: every window asks this.
+    if let Some(progress) = state.login.progress() {
+        return Ok(Status { pending: true, progress: Some(progress), installed: executable(&app)?.is_some(), ..Status::default() });
     }
-    read_status(&app).await
+    let error = state.login.error();
+    match state.status(&app, again.unwrap_or_default()).await {
+        Ok(status) => Ok(Status { error, ..status }),
+        // The reason why signing in failed says more than a second failure.
+        Err(_) if error.is_some() => Ok(Status { error, ..Status::default() }),
+        Err(error) => Err(error),
+    }
+}
+
+/// A page that Claude Code asks the user to open. Everything else it prints stays here.
+fn sign_in_link(line: &str) -> Option<String> {
+    line.split_whitespace().find_map(|word| {
+        let url = tauri::Url::parse(word).ok()?;
+        let host = url.host_str()?;
+        let trusted = ["claude.ai", "claude.com", "anthropic.com"].iter()
+            .any(|domain| host == *domain || host.strip_suffix(domain).is_some_and(|rest| rest.ends_with('.')));
+        (url.scheme() == "https" && trusted && url.username().is_empty() && url.password().is_none()
+            && url.port().is_none()).then(|| word.to_owned())
+    })
+}
+
+/// Find or install a Claude Code that works, then wait until its own sign-in ends.
+async fn sign_in(app: &tauri::AppHandle, state: &ClaudeAuth, attempt: Attempt) -> Result<(), String> {
+    let base = app.path().app_local_data_dir().map_err(|e| e.to_string())?;
+    let status = ensure(Provider::Claude, app, &base, &attempt, || state.status(app, true)).await.map_err(|error| if error == UNREADABLE {
+        "Claude Code is installed, but it couldn’t start. Check that your antivirus software allows it, then try again.".into()
+    } else { error })?;
+    if status.connected && status.auth_method.as_deref() == Some("claude.ai") { return Ok(()); }
+    let mut child = attached(app, &command(app, &["auth", "login"])?)?.spawn().map_err(|e| format!("Unable to open Claude Code sign-in: {e}"))?;
+    // Waiting closes the input of a child that still owns it, which would end the sign-in.
+    let mut input = child.stdin.take().ok_or("Unable to connect to Claude Code.")?;
+    let mut lines = BufReader::new(child.stdout.take().ok_or("Unable to connect to Claude Code.")?).lines();
+    let mut codes = attempt.codes();
+    attempt.report(Step::Browser);
+    let mut reading = true;
+    let mut verifying = false;
+    let expired = sleep(BROWSER_LIMIT);
+    tokio::pin!(expired);
+    let result = loop {
+        tokio::select! {
+            line = lines.next_line(), if reading => match line {
+                Ok(Some(line)) => if let Some(link) = sign_in_link(&line).filter(|_| !verifying) {
+                    attempt.report(Progress { link: Some(link), ..Step::Browser.into() });
+                },
+                _ => reading = false,
+            },
+            Some(code) = codes.recv() => {
+                verifying = true;
+                attempt.report(Step::Verifying);
+                // If this fails, Claude Code has ended, which is handled below.
+                let _ = input.write_all(format!("{code}\n").as_bytes()).await;
+            }
+            exit = child.wait() => break match exit {
+                Ok(exit) if exit.success() => Ok(()),
+                _ if verifying => Err("Claude Code didn’t accept the code. Try again, then copy the new code from the sign-in page.".into()),
+                _ => Err("The Claude Code sign-in didn’t finish. Try again and complete it in your browser.".into()),
+            },
+            _ = &mut expired => break Err("The Claude Code sign-in wasn’t finished within 10 minutes. Try again.".into()),
+            _ = attempt.stopped() => break Err(String::new()),
+        }
+    };
+    drop(input);
+    finish(&mut child).await;
+    result?;
+    attempt.report(Step::Verifying);
+    tokio::select! {
+        status = state.status(app, true) => if status?.connected { Ok(()) } else {
+            Err("Claude Code finished, but it isn’t signed in. Try again.".into())
+        },
+        _ = attempt.stopped() => Err(String::new()),
+    }
 }
 
 #[tauri::command]
 pub async fn claude_login(app: tauri::AppHandle, state: State<'_, ClaudeAuth>) -> Result<Status, String> {
-    let mut slot = state.0.lock().await;
-    if let Some(login) = slot.as_ref() { return Ok(Status { pending: true, installing: login.install.is_some(), ..Status::default() }); }
     crate::profile::set_claude_enabled(app.clone(), true)?;
-    if executable(&app)?.is_some() {
-        let status = read_status(&app).await?;
-        if status.connected && status.auth_method.as_deref() == Some("claude.ai") { return Ok(status); }
-        *slot = Some(start_login(&app)?);
-        return Ok(Status { installed: true, pending: true, ..Status::default() });
-    }
-    let base = app.path().app_local_data_dir().map_err(|e| e.to_string())?;
-    let (command, install) = Provider::Claude.installer(&app, &base)?;
-    let child = prepared(command).spawn().map_err(|e| format!("Unable to start the Claude Code installer: {e}"))?;
-    *slot = Some(Login { child, install: Some(install), started: Instant::now() });
-    Ok(Status { pending: true, installing: true, ..Status::default() })
+    let installed = executable(&app)?.is_some();
+    let handle = app.clone();
+    state.login.begin(|attempt| async move {
+        let state = handle.state::<ClaudeAuth>();
+        let result = sign_in(&handle, &state, attempt).await;
+        // It may have tried several programs. Only the last answer after a success counts.
+        if result.is_err() { state.account.forget(); }
+        state.changed(&handle);
+        result
+    }).await;
+    Provider::Claude.account_changed(&app);
+    Ok(Status { pending: true, progress: state.login.progress(), installed, ..Status::default() })
+}
+
+#[tauri::command]
+pub async fn claude_login_code(state: State<'_, ClaudeAuth>, code: String) -> Result<(), String> {
+    state.login.submit(&code)
 }
 
 #[tauri::command]
 pub async fn claude_cancel_login(state: State<'_, ClaudeAuth>) -> Result<(), String> {
-    if let Some(mut login) = state.0.lock().await.take() { stop(&mut login).await; }
+    state.login.cancel().await;
     Ok(())
 }
 
 #[tauri::command]
 pub async fn claude_disconnect(app: tauri::AppHandle, state: State<'_, ClaudeAuth>) -> Result<(), String> {
-    claude_cancel_login(state).await?;
-    if let Some(path) = executable(&app)? {
-        let mut command = Command::new(path);
-        configure(&app, &mut command)?;
-        command.args(["auth", "logout"]);
-        let status = timeout(Duration::from_secs(15), prepared(command).status()).await
-            .map_err(|_| "Claude Code sign-out timed out.")?.map_err(|e| e.to_string())?;
-        if !status.success() { return Err("Claude Code could not sign out. Please retry.".into()); }
+    state.login.cancel().await;
+    let result = sign_out(&app).await;
+    state.account.forget();
+    state.changed(&app);
+    result
+}
+
+async fn sign_out(app: &tauri::AppHandle) -> Result<(), String> {
+    if executable(app)?.is_some() {
+        let output = crate::background::output(command(app, &["auth", "logout"])?, Duration::from_secs(15)).await.map_err(|error| match error.kind() {
+            std::io::ErrorKind::TimedOut => "Claude Code sign-out timed out.".into(),
+            _ => error.to_string(),
+        })?;
+        if !output.status.success() { return Err("Claude Code could not sign out. Please retry.".into()); }
     }
     // Also disable any separately configured API credentials in Build, without
     // editing them. The CLI alone removes its own native login.
-    crate::profile::set_claude_enabled(app, false)
+    crate::profile::set_claude_enabled(app.clone(), false)
 }

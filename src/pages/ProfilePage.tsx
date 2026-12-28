@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { ChartNoAxesColumn, Gauge, RefreshCw, User, Users, X } from "lucide-react";
 import HelpTooltip from "../components/HelpTooltip";
 import ProjectTokens from "../components/profile/ProjectTokens";
+import SignInStatus from "../components/providers/SignInStatus";
 import { useModalDialog } from "../hooks/useModalDialog";
 import { useOpenConversations, useProfile, type ProfileAuth } from "../hooks/useProfile";
 import type { Project } from "../hooks/useProjectActions";
@@ -43,11 +44,13 @@ export default function ProfilePage({ project, sidebar, auth, onClose }: {
   const page = selected === 2 && !connected.length ? 0 : selected;
   const conversations = useOpenConversations(page === 1);
   const missing = providerIds.filter(id => !connected.includes(id));
-  const busy = profile.loading || auth.busy || auth.account.pending || profile.claudeAuth.busy || profile.claudeAuth.account.pending;
+  const signIns = { codex: auth, claude: profile.claudeAuth };
+  const signingIn = (id: Provider) => signIns[id].busy || signIns[id].account.pending;
+  const busy = profile.loading || providerIds.some(signingIn);
   const limits = [profile.limits?.primary, profile.limits?.secondary].filter((l): l is Limit => !!l && Number.isFinite(l.usedPercent));
   const loadingLimits = page === 0 && auth.account.connected && profile.loading && !limits.length;
   const plan = chatGPTPlanName(auth.account.plan) ?? chatGPTPlanName(profile.limits?.planType);
-  const connect = (id: Provider) => <button key={id} disabled={busy} onClick={() => void profile.change(id,true)}>
+  const connect = (id: Provider) => <button key={id} disabled={signingIn(id)} onClick={() => void profile.change(id,true)}>
     <span className={"chat-model-logo chat-model-logo-" + id} />{id === "claude" ? "Sign in through Claude Code" : "Connect ChatGPT"}</button>;
   return <section className="profile-page" aria-label="Profile">
     <div className="profile-strip"><div><User />Profile<button aria-label="Close Profile" onClick={onClose}><X /></button></div></div>
@@ -68,8 +71,12 @@ export default function ProfilePage({ project, sidebar, auth, onClose }: {
               connected.length > 0 && missing.length === 1 && connect(missing[0])}
           </header>
           {profile.error && <p role="alert">{profile.error}</p>}
-          {auth.notice && <p role="status">{auth.notice} {auth.account.pending && <button onClick={() => void auth.codexAction("cancel_login")}>Cancel sign-in</button>}</p>}
-          {profile.claudeAuth.notice && <p role="status">{profile.claudeAuth.notice} {profile.claudeAuth.account.pending && <button onClick={() => void profile.claudeAuth.cancel()}>Cancel sign-in</button>}</p>}
+          {providerIds.map(id => <Fragment key={id}>
+            {signIns[id].notice && <p role="status">{signIns[id].notice}</p>}
+            {(signIns[id].account.pending || signIns[id].account.error) && <section className="profile-card profile-sign-in" aria-label={providers[id] + " sign-in"}>
+              <span className={"chat-model-logo chat-model-logo-" + id} /><SignInStatus provider={id} />
+            </section>}
+          </Fragment>)}
           {profile.loading && !loadingLimits && <p role="status">Refreshing account details…</p>}
           {!connected.length && !profile.loading && <section className="profile-card profile-empty">
             <Users /><h2>No accounts connected</h2>

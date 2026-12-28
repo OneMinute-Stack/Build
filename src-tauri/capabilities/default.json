@@ -78,6 +78,7 @@
     "allow-claude-auth-status",
     "allow-claude-login",
     "allow-claude-cancel-login",
+    "allow-claude-login-code",
     "allow-claude-disconnect",
     "allow-voice-transcribe",
     "allow-voice-prepare",

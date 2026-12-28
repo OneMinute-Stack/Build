@@ -123,7 +123,7 @@ Your provider sets the available models, limits, and charges. **Profile** shows 
 - Projects stay on your computer. The provider of the agent you choose receives your messages and the files that agent reads.
 - Research and designs are saved in the project's `.oneminute/` folder. Check it before you publish a repository.
 - Dictation sends the recording through Build's server to OpenAI, which turns it into text. Build doesn't log audio or transcripts.
-- Usage analytics contain a random ID, the first launch date, and daily active time. They never include code, chats, or file names. Turn them off in **Settings → Privacy & Data**.
+- Usage analytics include a random installation ID, operating system, Build version, the date analytics was enabled, and daily active time. They never include code, chats, or file names. Turn them off in **Settings → Privacy & Data**.
 
 ## Documentation
 

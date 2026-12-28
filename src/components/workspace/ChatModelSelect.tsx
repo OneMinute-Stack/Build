@@ -2,9 +2,11 @@ import { useEffect, useId, useState } from "react";
 import { Zap } from "lucide-react";
 import { useCodexAuth } from "../../hooks/useCodexAuth";
 import { useClaudeAuth } from "../../hooks/useClaudeAuth";
+import { useProviderSignIn } from "../../hooks/useProviderSignIn";
 import type { useHarnessModels } from "../../hooks/useHarnessModels";
 import { useModalDialog } from "../../hooks/useModalDialog";
 import { modelKey, type HarnessModel } from "../../services/chat/models";
+import SignInStatus from "../providers/SignInStatus";
 import WorkspaceSelect, { type WorkspaceOption } from "./WorkspaceSelect";
 
 function ChatGPTLogo() { return <span className="chat-model-logo" aria-hidden="true" />; }
@@ -16,8 +18,9 @@ export function ClaudeSetup({ close }: { close: () => void }) {
   return <dialog ref={dialog} className="unsaved-dialog claude-setup" aria-label="Connect Claude Code" onCancel={close}>
     <h2>Connect Claude Code</h2>
     <p>Claude Code opens your browser for sign-in and manages your credentials. Return to Build when you’re done.</p>
-    {!auth.account.installed && <p>Connecting will install Claude Code from Anthropic’s verified package.</p>}
+    {!auth.account.installed && !auth.account.pending && <p>Connecting will install Claude Code from Anthropic’s verified package.</p>}
     {auth.notice && <p role="status">{auth.notice}</p>}
+    <SignInStatus provider="claude" embedded />
     <div className="unsaved-actions">
       <button type="button" onClick={close}>Close</button>
       {auth.account.pending ? <button type="button" disabled={auth.busy} onClick={() => void auth.cancel()}>Cancel sign-in</button>
@@ -62,8 +65,10 @@ export default function ChatModelSelect({ harness, disabled, onSelect, fastMode,
   const [loginAttempted, setLoginAttempted] = useState(false);
   const codex = useCodexAuth();
   useEffect(() => { if (codex.account.connected) setLoginAttempted(false); }, [codex.account.connected]);
-  const connectCodex = () => { setLoginAttempted(true); void codex.codexAction("login"); };
-  const codexLabel = codex.busy ? "Connecting…" : codex.account.pending ? "Waiting for sign-in…" : "Continue with ChatGPT";
+  const connectCodex = () => { setLoginAttempted(true); void codex.login(); };
+  const codexSignIn = useProviderSignIn("codex"), claudeSignIn = useProviderSignIn("claude");
+  const codexLabel = codex.busy || codex.account.pending ? codexSignIn.short : "Continue with ChatGPT";
+  const claudeLabel = claudeSignIn.pending ? claudeSignIn.short : "Continue with Claude";
   const codexDisabled = disabled || codex.busy || codex.restoring || codex.account.pending;
   const disconnected = harness.connections;
   const needsCodex = disconnected?.codex === false;
@@ -73,7 +78,7 @@ export default function ChatModelSelect({ harness, disabled, onSelect, fastMode,
     <button type="button" disabled={provider === "codex" ? codexDisabled : disabled}
       onClick={provider === "codex" ? connectCodex : () => setSetup(true)}>
       {provider === "codex" ? <ChatGPTLogo /> : <ClaudeLogo />}
-      <span>{provider === "codex" ? codexLabel : "Continue with Claude"}</span>
+      <span>{provider === "codex" ? codexLabel : claudeLabel}</span>
     </button>
   </div>;
   const options: WorkspaceOption[] = harness.models.map(model => ({
@@ -81,7 +86,7 @@ export default function ChatModelSelect({ harness, disabled, onSelect, fastMode,
     icon: model.provider === "codex" ? ChatGPTLogo : ClaudeLogo,
   }));
   if (needsCodex) options.push({ value: "codex-login", label: codexLabel, group: "codex", icon: ChatGPTLogo, disabled: codexDisabled, action: connectCodex });
-  if (needsClaude) options.push({ value: "claude-login", label: "Continue with Claude", group: "claude", icon: ClaudeLogo, action: () => setSetup(true) });
+  if (needsClaude) options.push({ value: "claude-login", label: claudeLabel, group: "claude", icon: ClaudeLogo, action: () => setSetup(true) });
   return <>
     {selectedDisconnected && loginButton(harness.selectedProvider === "claude" ? "claude" : "codex")}
     {harness.models.length === 0 && !harness.loading && <>
@@ -95,16 +100,16 @@ export default function ChatModelSelect({ harness, disabled, onSelect, fastMode,
         action: () => fastMode ? onFastModeChange(false) : setConfirmSpeed(speedProvider),
       } : undefined}
       placeholder={harness.loading ? "Loading models…" : "Choose model"}
-      title={fastMode ? `${harness.model?.name} · Fast mode on` : harness.model?.description} onOpen={harness.refresh} onChange={key => {
+      title={fastMode ? `${harness.model?.name} · Fast mode on` : harness.model?.description} onOpen={() => harness.refresh()} onChange={key => {
         const model = harness.models.find(item => modelKey(item) === key);
         if (model && model !== harness.model) onSelect(model);
       }} />}
     {!harness.loading && harness.errors.length > 0 && <div className="workspace-select">
-      <button type="button" title={harness.errors.join("\n")} disabled={disabled} onClick={harness.refresh}>Retry models</button>
+      <button type="button" title={harness.errors.join("\n")} disabled={disabled} onClick={() => harness.refresh(true)}>Retry models</button>
     </div>}
     {loginAttempted && !codex.account.connected && <>
-      {codex.account.pending && <button type="button" className="agent-text-button" disabled={codex.busy} onClick={() => void codex.codexAction("cancel_login")}>Cancel sign-in</button>}
-      {codex.notice && !codex.account.pending && <span className="agent-status" role="status">{codex.notice}</span>}
+      {codex.account.pending && <button type="button" className="agent-text-button" disabled={codex.busy} onClick={() => void codex.cancel()}>Cancel sign-in</button>}
+      {!codex.account.pending && (codex.account.error || codex.notice) && <span className="agent-status" role="status">{codex.account.error || codex.notice}</span>}
     </>}
     {setup && <ClaudeSetup close={() => setSetup(false)} />}
     {confirmSpeed && !disabled && confirmSpeed === speedProvider &&

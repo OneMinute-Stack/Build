@@ -12,17 +12,16 @@ export function useHarnessModels(visible: boolean, provider?: HarnessModel["prov
   const request = useRef(0);
   const providerSelections = useRef(new Map<HarnessModel["provider"], string>());
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
-  const refresh = useCallback(() => {
+  const refresh = useCallback((again = false) => {
     if (!visible) return;
     const version = ++request.current;
     setLoading(true);
-    void loadHarnessModels(provider).then(value => { if (mounted.current && version === request.current) setCatalog(value); }).finally(() => { if (mounted.current && version === request.current) setLoading(false); });
+    void loadHarnessModels(provider, again).then(value => { if (mounted.current && version === request.current) setCatalog(value); }).finally(() => { if (mounted.current && version === request.current) setLoading(false); });
   }, [visible, provider]);
   useEffect(() => {
     if (!visible) return;
     refresh();
-    window.addEventListener("focus", refresh);
-    return () => { request.current++; window.removeEventListener("focus", refresh); };
+    return () => { request.current++; };
   }, [visible, refresh]);
   useEffect(() => {
     const changed = () => {

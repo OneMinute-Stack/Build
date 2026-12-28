@@ -4,7 +4,6 @@ import { invoke } from "@tauri-apps/api/core";
 import type { useCodexAuth } from "./useCodexAuth";
 import type { Provider } from "../services/chat/native";
 import { useClaudeAuth } from "./useClaudeAuth";
-import { clearModelCache } from "../services/chat/models";
 import { createUsageCache } from "../services/profileCache";
 import type { Limits, RecordRow } from "../services/profile";
 import { claudePlanCache, claudeUsageKey, readClaudePlanUsage } from "../services/claudePlanUsage";
@@ -52,12 +51,12 @@ export function useProfile(auth: ProfileAuth) {
     setLoading(force || !plans.fresh(key) || (claudeAuth.account.connected && !claudePlanCache.fresh(claudeKey)));
     setError("");
     const loadCodex = () => plans.read(key, async () => {
-      const account = await auth.refresh();
+      const account = await auth.refresh(force);
       if (!account.connected || accountKey(account) !== key) return null;
       return invoke<Limits>("codex_plan_limits");
     }, force);
     const loadClaude = async () => {
-      const account = await claudeAuth.refresh();
+      const account = await claudeAuth.refresh(force);
       if (!account.connected || claudeUsageKey(account) !== claudeKey) return;
       return readClaudePlanUsage(account, force);
     };
@@ -79,19 +78,8 @@ export function useProfile(auth: ProfileAuth) {
   }, []);
   async function change(provider: Provider, enabled: boolean) {
     setError("");
-    clearModelCache();
-    if (provider === "codex") {
-      await auth.codexAction(enabled ? "login" : "logout");
-      return;
-    }
-    setLoading(true);
-    try {
-      if (enabled) await claudeAuth.login(); else await claudeAuth.disconnect();
-      setLoading(false);
-    } catch {
-      setError("Couldn’t update the Claude connection.");
-      setLoading(false);
-    }
+    if (provider === "codex") await (enabled ? auth.login() : auth.logout());
+    else await (enabled ? claudeAuth.login() : claudeAuth.disconnect());
   }
   const plan = plans.peek(key);
   const claudeUsage = claudePlanCache.peek(claudeKey)?.data;

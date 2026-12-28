@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { copied, files, go, journey, openFile, replaceText, watch } from '../lib/journey.mjs';
 import { approval, ask, asked, button, idle, send, showChat } from '../lib/chat.mjs';
 import { mod } from '../lib/page.mjs';
+import { releaseVersion } from '../../scripts/release-updates.mjs';
 
 const section = { role: 'region', name: 'Settings' };
 const toggle = name => ({ role: 'switch', name, within: section });
@@ -146,6 +147,9 @@ journey('Settings', { git: true }, step => {
     await main.until(() => app.services.received.some(({ path }) => path.startsWith('/v1/telemetry')), 'the first report', 45_000);
     const [report] = app.services.received.filter(({ path }) => path.startsWith('/v1/telemetry'));
     assert.equal(report.invalid, undefined);
+    assert.deepEqual(Object.keys(report.body).sort(), ['activeSeconds', 'buildVersion', 'date', 'firstLaunchDate', 'installationId', 'os']);
+    assert.equal(report.body.os, { win32: 'windows', darwin: 'macos', linux: 'linux' }[process.platform]);
+    assert.equal(report.body.buildVersion, releaseVersion());
     assert.doesNotMatch(JSON.stringify(report.body), /shop|example\.com|home|Hello agent/i, 'no private data');
     await main.click(toggle('Usage analytics'));
     await main.until(async () => !(await main.state(toggle('Usage analytics'))).checked, 'analytics to be off');

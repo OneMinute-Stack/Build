@@ -22,7 +22,7 @@ await writeFile(new URL('YOUTUBE-TRANSCRIPT-NOTICE.md', outdir), (await readFile
 console.log('Prepared local YouTube caption extractor.');
 
 await build({
-  entryPoints: [fileURLToPath(new URL('./install-provider.mjs', import.meta.url))],
-  outfile: fileURLToPath(new URL('install-provider.mjs', outdir)),
+  entryPoints: ['install-provider.mjs', 'run-attached.mjs'].map(name => fileURLToPath(new URL(name, import.meta.url))),
+  outdir: fileURLToPath(outdir), outExtension: { '.js': '.mjs' },
   bundle: true, platform: 'node', format: 'esm', target: 'node22',
 });

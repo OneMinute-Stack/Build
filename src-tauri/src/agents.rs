@@ -200,9 +200,7 @@ impl Client {
         }
         #[cfg(windows)]
         {
-            let _ = std::process::Command::new("taskkill")
-                .args(["/PID", &self.pid.to_string(), "/T", "/F"])
-                .spawn();
+            let _ = crate::background::taskkill(self.pid).spawn();
         }
         if let Some(cancel) = self.cancel.lock().unwrap().take() {
             let _ = cancel.send(());

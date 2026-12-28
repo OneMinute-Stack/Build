@@ -62,16 +62,8 @@ impl Session {
         }
         #[cfg(windows)]
         {
-            use std::os::windows::process::CommandExt;
             if let Some(pid) = child.process_id() {
-                let taskkill = PathBuf::from(
-                    std::env::var_os("SystemRoot").unwrap_or_else(|| "C:\\Windows".into()),
-                )
-                .join("System32/taskkill.exe");
-                let _ = std::process::Command::new(taskkill)
-                    .args(["/PID", &pid.to_string(), "/T", "/F"])
-                    .creation_flags(0x08000000)
-                    .output();
+                let _ = crate::background::taskkill(pid).status();
             }
             let _ = child.kill();
         }

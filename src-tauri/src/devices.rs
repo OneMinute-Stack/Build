@@ -14,7 +14,7 @@ use std::{
 use tauri::{Manager, ipc::Channel};
 use tokio::{
     io::{AsyncBufReadExt, AsyncWriteExt, BufReader},
-    process::{Child, Command},
+    process::Child,
     sync::Mutex,
     time::timeout,
 };
@@ -217,13 +217,11 @@ async fn execute(
         return Ok(result);
     }
 
-    let mut host = Command::new(root.join(if cfg!(windows) {
+    let mut host = crate::background::command(root.join(if cfg!(windows) {
         "node/node.exe"
     } else {
         "node/bin/node"
     }));
-    #[cfg(windows)]
-    host.creation_flags(0x08000000);
     let mut child = host
         .current_dir(root)
         .env_remove("NODE_OPTIONS")

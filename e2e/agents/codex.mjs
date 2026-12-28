@@ -128,7 +128,16 @@ function serve() {
     initialize: () => ({ userAgent: 'e2e' }),
     'account/read': () => { const { connected } = account('codex'); return { account: connected ? { type: 'chatgpt', email: 'codex@example.com', planType: 'pro' } : null, requiresOpenaiAuth: true }; },
     'accountSession/list': () => ({ activeSessionId: 's', sessions: [{ sessionId: 's', email: 'codex@example.com', displayName: 'Casey Tester' }] }),
-    'account/login/start': () => { note('codex', 'login', {}); return { type: 'chatgpt', loginId: 'login-1', authUrl: 'https://auth.openai.com/oauth/authorize?e2e=1' }; },
+    'account/login/start': () => {
+      note('codex', 'login', {});
+      const timer = setInterval(() => {
+        if (!account('codex').declined) return;
+        clearInterval(timer);
+        send({ method: 'account/login/completed', params: { loginId: 'login-1', success: false, error: 'access_denied' } });
+      }, 50);
+      timer.unref();
+      return { type: 'chatgpt', loginId: 'login-1', authUrl: 'https://auth.openai.com/oauth/authorize?e2e=1' };
+    },
     'account/login/cancel': () => ({ status: 'canceled' }),
     'account/logout': () => { setAccount('codex', { connected: false }); return {}; },
     'account/rateLimits/read': () => ({ rateLimits: { primary: { usedPercent: 27, windowDurationMins: 300, resetsAt: Math.floor(Date.now() / 1000) + 3600 }, secondary: { usedPercent: 41, windowDurationMins: 10080, resetsAt: Math.floor(Date.now() / 1000) + 86400 } } }),

@@ -265,7 +265,11 @@
   fill: currentColor;
   filter: drop-shadow(0 0 2px color-mix(in srgb, currentColor 20%, transparent));
 }
-.workspace .workspace-chat :is(.claude-setup, .chat-speed-dialog) .unsaved-actions button { width: auto; height: auto; padding: 8px 14px; }
+.workspace .workspace-chat :is(.claude-setup, .chat-speed-dialog) :is(.unsaved-actions, .sign-in-status) button {
+  width: auto; height: auto; padding: 8px 14px; border: 1px solid var(--ws-border); border-radius: 6px;
+}
+.claude-setup { --sign-in-accent: var(--ws-accent); --sign-in-track: var(--ws-border); --sign-in-error: color-mix(in srgb, var(--ws-delete-bg) 56%, var(--ws-text)); }
+.claude-setup .sign-in-status { margin-top: 16px; }
 :is(.claude-setup, .chat-speed-dialog) p { line-height: 1.5; overflow-wrap: anywhere; }
 .chat-speed-dialog h2 { display: flex; align-items: center; gap: 8px; }
 .chat-speed-dialog h2 svg { flex-shrink: 0; color: var(--ws-accent); width: 1em; height: 1em; }

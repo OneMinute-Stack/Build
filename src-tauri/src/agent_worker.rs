@@ -9,7 +9,7 @@ use std::{
     io::{BufRead, BufReader, Read, Write},
     net::{TcpListener, TcpStream},
     path::{Path, PathBuf},
-    process::{Command, Stdio},
+    process::Stdio,
     sync::{Arc, Mutex},
     time::Duration,
 };
@@ -255,7 +255,7 @@ pub async fn prepare(
                 serde_json::to_vec(&launch).map_err(|e| e.to_string())?,
             )
             .map_err(|e| e.to_string())?;
-            let mut background = Command::new(std::env::current_exe().map_err(|e| e.to_string())?);
+            let mut background = crate::background::blocking(std::env::current_exe().map_err(|e| e.to_string())?);
             background
                 .args([
                     "--build-agent-worker",
@@ -272,6 +272,7 @@ pub async fn prepare(
             #[cfg(windows)]
             {
                 use std::os::windows::process::CommandExt;
+                // DETACHED_PROCESS and CREATE_NEW_PROCESS_GROUP: it outlives this window.
                 background.creation_flags(0x00000008 | 0x00000200);
             }
             let mut child = background.spawn().map_err(|e| e.to_string())?;
@@ -298,7 +299,7 @@ pub async fn prepare(
         }
     };
     let mut proxy =
-        tokio::process::Command::new(std::env::current_exe().map_err(|e| e.to_string())?);
+        crate::background::command(std::env::current_exe().map_err(|e| e.to_string())?);
     proxy.arg("--build-agent-proxy").arg(&directory);
     Ok((proxy, directory))
 }
@@ -402,7 +403,7 @@ fn worker(directory: &Path) -> Result<(), String> {
     )
     .map_err(|e| e.to_string())?;
     fs::remove_file(directory.join("launch.json")).map_err(|e| e.to_string())?;
-    let mut command = Command::new(config.program);
+    let mut command = crate::background::blocking(config.program);
     command
         .args(config.args)
         .current_dir(config.cwd)
@@ -650,9 +651,7 @@ fn worker(directory: &Path) -> Result<(), String> {
                 }
                 #[cfg(windows)]
                 {
-                    let _ = Command::new("taskkill")
-                        .args(["/PID", &runtime_pid.to_string(), "/T", "/F"])
-                        .status();
+                    let _ = crate::background::taskkill(runtime_pid).status();
                 }
                 // Let the reader reap the provider and remove the endpoint before
                 // this process exits. Returning immediately leaves a stale endpoint

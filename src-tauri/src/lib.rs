@@ -3,6 +3,9 @@ use tauri::Manager;
 mod e2e;
 mod native_ui;
 mod auth;
+mod background;
+mod provider_install;
+mod provider_login;
 mod provider_runtime;
 mod claude_auth;
 mod claude_plan_usage;
@@ -34,6 +37,7 @@ mod research_evidence;
 mod research_transcript;
 mod research_image_download;
 mod harness_models;
+mod known;
 mod model_routing;
 mod browser;
 mod browser_preview;
@@ -69,6 +73,7 @@ fn shutdown(app: &tauri::AppHandle) {
     telemetry::save(app);
     for agents in app.state::<window_state::WindowStates<agents::Agents>>().values() { agents.close(); }
     app.state::<terminal::Terminals>().close_window(None);
+    background::stop();
 }
 
 fn app_context() -> tauri::Context<tauri::Wry> {
@@ -246,6 +251,7 @@ pub fn run() {
                 claude_auth::claude_auth_status,
                 claude_auth::claude_login,
                 claude_auth::claude_cancel_login,
+                claude_auth::claude_login_code,
                 claude_auth::claude_disconnect,
                 voice::voice_transcribe,
                 voice::voice_prepare,

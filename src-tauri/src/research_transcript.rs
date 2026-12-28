@@ -174,8 +174,6 @@ async fn extract(script: PathBuf, id: &str, language: &str) -> Result<Transcript
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::null());
-    #[cfg(windows)]
-    command.creation_flags(0x08000000);
     let mut child = command
         .spawn()
         .map_err(|_| "Could not start the bundled YouTube extractor.")?;

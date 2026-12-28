@@ -53,6 +53,7 @@ export function journey(title, options, define) {
         assert.deepEqual(errors.filter(error => !options.known?.test(error)), [], 'The interface reported errors.');
         assert.doesNotMatch(app.log, /panicked at/, 'The app panicked.');
         assert.deepEqual(app.services.refused.filter(address => !expected.test(address) && !network.some(known => address.includes(known))), [], 'Build contacted an unexpected address.');
+        assert.deepEqual(app.agents.windows(), [], 'An agent opened a console window.');
         assert.deepEqual(app.agents.requests().filter(({ kind }) => kind === 'error'), [], 'Build sent a request its agent does not support.');
       } finally { await app.dispose(); }
     }, { timeout: 60_000 });

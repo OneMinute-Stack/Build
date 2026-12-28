@@ -8,11 +8,12 @@
 //   { hold }                                waits until the test calls release(name)
 //   { fail }                                ends the turn with an error
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { replaceFile } from './replace.mjs';
 
 export const state = process.env.BUILD_E2E_AGENT;
+appendFileSync(join(state, 'processes.jsonl'), JSON.stringify({ agent: basename(process.argv[1], '.mjs'), pid: process.pid, args: process.argv.slice(2) }) + '\n');
 const json = (name, fallback) => existsSync(join(state, name)) ? JSON.parse(readFileSync(join(state, name), 'utf8')) : fallback;
 export const account = name => json('accounts.json', {})[name] ?? {};
 export const setAccount = (name, value) => replaceFile(join(state, 'accounts.json'), JSON.stringify({ ...json('accounts.json', {}), [name]: { ...account(name), ...value } }));

@@ -75,6 +75,14 @@
 .profile-limit progress { width: 100%; height: 7px; appearance: none; border: 0; border-radius: 8px; overflow: hidden; background: var(--profile-line); }
 .profile-limit progress::-webkit-progress-bar { background: transparent; }
 .profile-limit progress::-webkit-progress-value { background: var(--profile-blue); border-radius: 8px; }
+.profile-sign-in {
+  --sign-in-accent: var(--profile-blue); --sign-in-track: var(--profile-line);
+  --sign-in-error: color-mix(in srgb, var(--ws-delete-bg) 56%, var(--ws-text));
+  display: flex; align-items: flex-start; gap: 16px; margin-bottom: 24px;
+}
+.profile-sign-in .chat-model-logo { width: 24px; height: 24px; flex-shrink: 0; }
+.profile-sign-in .sign-in-status { flex: 1; }
+.profile-sign-in .sign-in-details { color: var(--profile-muted); }
 .profile-empty { padding-block: 48px 64px; text-align: center; }
 .profile-empty > svg { color: var(--profile-muted); width: 24px; height: 24px; }
 .profile-empty h2 { margin: 12px 0 6px; }

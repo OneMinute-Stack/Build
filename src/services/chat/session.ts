@@ -1,5 +1,6 @@
 import { progressEvent, startProgress, type AgentProgress } from "./progress";
 import { trackConversation } from "./openConversations";
+import { providerAccounts } from "../providerAccounts";
 import { loadSelectedSkills } from "./projectSkills";
 import { conversationTransfer, transferBudget, type ContextUsage, type Transfer } from "./conversationTransfer";
 import { conversationRecords, type ConversationRecord, type ConversationSummary } from "./conversationRecords";
@@ -112,7 +113,14 @@ export function createAgentSession(workspace: string, provider: Provider, onFile
   let progress: AgentProgress | null = null;
   let progressPublishedAt = 0;
   let busy: boolean = false;
-  const setBusy = (next: boolean | ((previous: boolean) => boolean)) => { busy = typeof next === "function" ? (next as (previous: boolean) => boolean)(busy) : next; if (!busy) { finishTurn(); codingRequests.clear(); allowCommands = false; progress = null; } changedState(); };
+  const setBusy = (next: boolean | ((previous: boolean) => boolean)) => {
+    const working = busy;
+    busy = typeof next === "function" ? (next as (previous: boolean) => boolean)(busy) : next;
+    if (!busy) { finishTurn(); codingRequests.clear(); allowCommands = false; progress = null; }
+    // The sign-in may have ended since Build last looked.
+    if (working && !busy && !turnSucceeded && !stopped) void providerAccounts[provider].refresh(true).catch(() => {});
+    changedState();
+  };
   let working: boolean = false;
   const setWorking = (next: boolean | ((previous: boolean) => boolean)) => { working = typeof next === "function" ? (next as (previous: boolean) => boolean)(working) : next; changedState(); };
   let preparing: boolean = false;
