@@ -1,9 +1,9 @@
 {
-  "version": "0.1.0",
+  "version": "0.1.1",
   "platforms": {
     "windows-x86_64-nsis": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSeE1FbUdxQTFHRUVoZFBhVis4QXRKandTTmxZWTB1WHh1ZGloWVZMbUFSL2pSaVQzUTJSZEFVR1pOQzdzd284RllwTGovWmZJYk1tS0VUSHRvYXpaWEdsRWluM3pJMlFZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NDE5OTIzCWZpbGU6T25lTWludXRlIEJ1aWxkXzAuMS4wX3g2NC1zZXR1cC5leGUJdmVyc2lvbjowLjEuMApHblI1dGloTEw3enpFbWs2TmdIZDlmdzVpUWN4WTBneXl2UWNtVzZvT2FVK05seERrczhVNmFGQnA4NmVPWFFKaDRSY08rVnNvRnM0R2FXbHR0UUNBZz09Cg==",
-      "url": "https://github.com/OneMinute-Stack/Build/releases/download/windows-v0.1.0/OneMinute-Build-windows-x86_64.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSeE1FbUdxQTFHRUxvbEFrM0NaMTlQZ3RTSkRPL21rRjJqeG1sSStMUzVkNE9DZEV1UmtYdkNrQVpqNGN3ZGpxNWZvbVNDT1JYYlA2c1NVK05tZU5VeXhFM2h5YmdvOFE0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NDg5NjI4CWZpbGU6T25lTWludXRlIEJ1aWxkXzAuMS4xX3g2NC1zZXR1cC5leGUJdmVyc2lvbjowLjEuMQpoNld5ajd5Vk5vYktOV2MwVjJKSVp2djFVdFJqbmNobkJGRkF2M1UrNVFwMWRVTnNJZTJsWDVQQUNaODhJa3VFcldHTFQrdlZQOFMzUXBsVGVLKzFEUT09Cg==",
+      "url": "https://github.com/OneMinute-Stack/Build/releases/download/windows-v0.1.1/OneMinute-Build-windows-x86_64.exe"
     }
   }
 }
