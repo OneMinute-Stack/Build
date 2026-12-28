@@ -153,12 +153,17 @@ function publish(os, version) {
 if (process.argv[1] === import.meta.filename) {
   const { PLATFORM: os, RELEASE_VERSION } = process.env;
   const version = checkedVersion(RELEASE_VERSION || releaseVersion());
-  if (process.argv[2] === 'version') setVersion(process.cwd(), version);
+  if (process.argv[2] === 'bump') {
+    const previous = checkedVersion(process.argv[3]);
+    const increased = compare(version, previous) > 0;
+    console.log(`Desktop version ${previous} → ${version}. Release requested: ${increased}.`);
+    appendFileSync(process.env.GITHUB_OUTPUT, `increased=${increased}\n`);
+  } else if (process.argv[2] === 'version') setVersion(process.cwd(), version);
   else if (process.argv[2] === 'plan') {
     target(os);
     const mode = plan(os, version);
     console.log(`${os} ${version}: ${mode}`);
     appendFileSync(process.env.GITHUB_OUTPUT, `mode=${mode}\nversion=${version}\n`);
   } else if (process.argv[2] === 'publish') publish(os, version);
-  else throw new Error('Expected version, plan or publish.');
+  else throw new Error('Expected bump, version, plan or publish.');
 }

@@ -1,6 +1,6 @@
 name: End-to-end tests
 
-# Run manually, or from an explicitly requested check or release.
+# Run manually, from a requested check, or as part of a desktop release.
 on:
   workflow_dispatch:
   workflow_call:

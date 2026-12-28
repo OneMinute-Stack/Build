@@ -69,16 +69,25 @@ build with the updater public key.
    `BUILD_UPDATER_PUBLIC_KEY`. In each of the `windows-signing` and
    `linux-signing` environments, restrict deployments to the `master` branch
    and add the two Tauri secrets from step 2. Use the same key in both.
-5. Pushes and pull requests run no jobs by default, even after a version
-   increase. GitHub may list a skipped workflow for an ordinary push. Start
-   the final commit subject in the push with one of these markers to opt in.
+5. Merging or pushing a higher desktop version in the root `package.json`
+   to `master` automatically releases Windows and Linux in parallel. Each
+   platform must pass its own tests and signing checks before publishing.
+   **Desktop version change** compares the version before the entire push
+   with the checked-in version. Dependency-only edits, unchanged versions
+   and downgrades do not start builds. Other pushes and pull requests
+   remain opt-in. GitHub may list a skipped **Desktop release** run
+   alongside the automatic workflow.
+
+   To override automatic selection, start the final commit subject on the
+   destination branch with one of these markers. For a merge commit, edit
+   its subject in GitHub's merge dialog. A marker in the PR body has no effect.
 
    | Prefix | What runs |
    | --- | --- |
    | `[ci]` | Tests on all three operating systems |
    | `[ci windows]`, `[ci linux]`, `[ci macos]` | Tests on the specified system |
    | `[release windows]`, `[release linux]` | Tests, signing and publishing for that system on `master` |
-   | `[release windows-linux]` | Linux followed by Windows on `master` |
+   | `[release windows-linux]` | Windows and Linux in parallel on `master` |
 
    For example, `[release linux] Fix startup on Ubuntu` ships the checked-in
    version only if it is newer than the last Linux release. A release always

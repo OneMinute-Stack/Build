@@ -17,7 +17,8 @@ can keep working. On Linux without a screen, use `xvfb-run -a dbus-run-session -
 
 ## The gate
 
-- Ordinary pushes and pull requests run no jobs. Prefix the last commit
+- A desktop version increase on `master` starts the Windows and Linux
+  release tests in parallel. For test-only runs, prefix the last commit
   subject with `[ci]` for all systems or `[ci linux]`, `[ci windows]` or
   `[ci macos]` for one. **End-to-end tests** can also run manually.
 - Each [requested release](../DEVELOPMENT.md#signed-desktop-updates) must
