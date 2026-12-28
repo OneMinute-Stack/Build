@@ -1,18 +1,26 @@
 import { type Env, fail } from "./protocol.ts";
 
-export type TelemetryPayload = {
+type DailyUsage = {
   installationId: string;
   firstLaunchDate: string;
   date: string;
   activeSeconds: number;
 };
 
+export type TelemetryPayload = DailyUsage & (
+  | { os: "windows" | "macos" | "linux"; buildVersion: string }
+  | { os?: never; buildVersion?: never }
+);
+
 const fields = new Set([
   "installationId",
   "firstLaunchDate",
   "date",
   "activeSeconds",
+  "os",
+  "buildVersion",
 ]);
+const version = /^(?:0|[1-9]\d{0,8})\.(?:0|[1-9]\d{0,8})\.(?:0|[1-9]\d{0,8})$/;
 const uuid =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -31,12 +39,8 @@ export function parseTelemetry(
 ): TelemetryPayload | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const payload = value as Record<string, unknown>;
-  if (
-    Object.keys(payload).length !== fields.size ||
-    Object.keys(payload).some((key) => !fields.has(key))
-  )
-    return null;
-  const { installationId, firstLaunchDate, date, activeSeconds } = payload;
+  if (Object.keys(payload).some((key) => !fields.has(key))) return null;
+  const { installationId, firstLaunchDate, date, activeSeconds, os, buildVersion } = payload;
   if (typeof installationId !== "string" || !uuid.test(installationId))
     return null;
   if (
@@ -53,12 +57,17 @@ export function parseTelemetry(
     activeSeconds > 86400
   )
     return null;
-  return {
+  const usage = {
     installationId: installationId.toLowerCase(),
     firstLaunchDate,
     date,
     activeSeconds,
   };
+  // Older installations and queued reports predate both client fields.
+  if (!("os" in payload) && !("buildVersion" in payload)) return usage;
+  if (os !== "windows" && os !== "macos" && os !== "linux") return null;
+  if (typeof buildVersion !== "string" || !version.test(buildVersion)) return null;
+  return { ...usage, os, buildVersion };
 }
 
 // Same ingestion contract as the existing OML SDK, using the Worker's native fetch.

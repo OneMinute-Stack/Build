@@ -31,8 +31,9 @@ export default function PrivacyPage() {
       <h2>Usage analytics</h2>
       <p>
         Release versions enable usage analytics by default. Reports include a
-        random installation ID, the date analytics was first enabled, the usage
-        date and an estimate of active time that day. They exclude your code,
+        random installation ID, the operating system (Windows, macOS or Linux),
+        the Build app version, the date analytics was enabled, the usage date
+        and an estimate of active time that day. They exclude your code,
         file names, prompts, audio and transcripts.
       </p>
       <p>

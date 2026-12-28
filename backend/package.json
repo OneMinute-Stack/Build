@@ -9,6 +9,7 @@
   },
   "scripts": {
     "worker:check": "tsc",
+    "worker:test": "tsc --noEmit false --rewriteRelativeImportExtensions --rootDir worker --outDir dist/tests && node --test test/telemetry.test.mjs",
     "worker:dev": "wrangler dev --ip 127.0.0.1 --port 8788",
     "worker:build": "wrangler deploy --dry-run --outdir dist-worker"
   },

@@ -57,7 +57,7 @@ Telemetry sends the same minimal event directly to OML using the installed SDK's
 
 ## Telemetry privacy
 
-The OML route accepts only `installationId`, `firstLaunchDate`, `date`, and cumulative `activeSeconds`. The Worker forwards one event to OML per accepted report using native fetch and a bounded timeout. There is no additional telemetry database, buffer or queue. Automatic request logging is off; audio, transcripts, credentials, code and filenames are never telemetry fields. The desktop analytics opt-out cancels collection and pending uploads.
+The Worker accepts `installationId`, `firstLaunchDate`, `date`, and cumulative `activeSeconds`. New clients also report `os` (`windows`, `macos` or `linux`) and `buildVersion` (the app's X.Y.Z release). Older reports can omit both. The Worker forwards these fields as attributes on one `build.daily_usage` event per accepted report. There is no additional telemetry database, buffer or queue. Automatic request logging is off. Audio, transcripts, credentials, code and filenames are never telemetry fields. The desktop analytics opt-out cancels collection and pending uploads.
 
 HTTP 202 is returned only after OML accepts the HTTP request; persistence inside OML is managed by OML. Upstream failures return an error, allowing the desktop to retry a later cumulative report. Take the maximum cumulative value per installation/date rather than summing reports. Security key identities are not added to OML events. Anonymous analytics is not authoritative.
 
@@ -65,6 +65,7 @@ HTTP 202 is returned only after OML accepts the HTTP request; persistence inside
 
 ```sh
 npm run worker:check
+npm run worker:test
 npm run worker:build
 ```
 

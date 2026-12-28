@@ -271,6 +271,13 @@ Rust sends only these fields to the same backend's `POST /v1/telemetry` route:
 - `firstLaunchDate`: the UTC date analytics first became enabled on this installation.
 - `date`: the UTC usage day.
 - `activeSeconds`: the cumulative active foreground seconds for that day.
+- `os`: the desktop OS family (`windows`, `macos` or `linux`).
+- `buildVersion`: the Build release number, such as `0.1.1`.
+
+Each daily total keeps the OS and Build version that last recorded activity
+on that day. Retrying a saved report after an upgrade preserves those values.
+Older reports omit both fields. Deploy the backward-compatible Worker before
+releasing a desktop build that sends them.
 
 No chat text, code, filenames, project paths, browser URLs, audio, transcripts,
 keystrokes, account identifiers, hardware identifiers, or provider credentials are
@@ -288,6 +295,8 @@ retry, saves every thirty seconds and on normal exit, and never stores input eve
 Abrupt termination can lose the last thirty seconds. The Worker forwards each report
 to the OML v2 endpoint and returns HTTP 202 after a successful response.
 Use the maximum per installation per day when reporting cumulative samples.
+An upgrade during the day does not reset the total. For daily active installations,
+count distinct installation IDs with positive active time on the usage date.
 
 Usage analytics is on by default in release builds and off in development. Change
 it in **Settings → Privacy & Data → Usage analytics**. Turning it off stops collection,

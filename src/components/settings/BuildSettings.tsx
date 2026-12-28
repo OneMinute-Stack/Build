@@ -205,7 +205,7 @@ export function PrivacySettings({ onHistory }: { onHistory: () => void }) {
       <Row title="Browser activity" description="Remove recently visited sites from Build’s browser home."><Action label="Clear activity" run={clearBrowserHistory} confirm /></Row>
     </Group>
     <Group title="Conversation history"><Row title="Coding chats" description="Review saved conversations or delete individual sessions from chat history."><button className="pref-action" onClick={onHistory}>Manage chats</button></Row></Group>
-    <Group title="Telemetry"><Row title="Usage analytics" description="Share a random installation ID, first-launch date and daily active time. No chats, code, files, audio or account details. Pauses in the background and after one minute without interaction. Turning off clears unsent analytics on this device."><Switch label="Usage analytics" checked={analytics.enabled} disabled={!analytics.ready || analytics.saving} onChange={value => void analytics.change(value)} /></Row>
+    <Group title="Telemetry"><Row title="Usage analytics" description="Share a random installation ID, operating system, Build version, the date analytics was enabled and daily active time. No chats, code, files, audio or account details. Pauses in the background and after one minute without interaction. Turning off clears unsent analytics on this device."><Switch label="Usage analytics" checked={analytics.enabled} disabled={!analytics.ready || analytics.saving} onChange={value => void analytics.change(value)} /></Row>
       {analytics.error && <p role="status">{analytics.error}</p>}
     </Group>
   </>;

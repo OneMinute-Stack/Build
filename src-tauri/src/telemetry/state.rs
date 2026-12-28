@@ -1,11 +1,36 @@
 use chrono::{DateTime, NaiveDate, Utc};
 use serde::{Deserialize, Serialize};
-use std::{collections::BTreeMap, time::Instant};
+use std::{collections::BTreeMap, sync::LazyLock, time::Instant};
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Client {
+    os: String,
+    build_version: String,
+}
+
+static CURRENT_CLIENT: LazyLock<Client> = LazyLock::new(|| Client {
+    os: std::env::consts::OS.to_owned(),
+    build_version: env!("CARGO_PKG_VERSION").to_owned(),
+});
 
 #[derive(Clone, Deserialize, Serialize)]
 pub struct Day {
     millis: u64,
     sent_seconds: Option<u64>,
+    // Keep the last active build for this UTC day across offline retries and upgrades.
+    // Totals saved by older clients have no version information.
+    client: Option<Client>,
+}
+
+impl Day {
+    fn new() -> Self {
+        Self {
+            millis: 0,
+            sent_seconds: None,
+            client: Some(CURRENT_CLIENT.clone()),
+        }
+    }
 }
 
 #[derive(Clone, Deserialize, Serialize)]
@@ -23,6 +48,8 @@ pub struct Payload {
     pub first_launch_date: NaiveDate,
     pub date: NaiveDate,
     pub active_seconds: u64,
+    #[serde(flatten)]
+    client: Option<Client>,
 }
 
 #[derive(Deserialize, Serialize)]
@@ -62,13 +89,7 @@ impl State {
                     &hex[20..]
                 ),
                 first_launch_date: today,
-                days: BTreeMap::from([(
-                    today,
-                    Day {
-                        millis: 0,
-                        sent_seconds: None,
-                    },
-                )]),
+                days: BTreeMap::from([(today, Day::new())]),
             });
         }
         if !enabled {
@@ -121,10 +142,10 @@ impl State {
             if amount == 0 {
                 continue;
             }
-            let day = usage.days.entry(date).or_insert(Day {
-                millis: 0,
-                sent_seconds: None,
-            });
+            let day = usage.days.entry(date).or_insert_with(Day::new);
+            if day.client.as_ref() != Some(&*CURRENT_CLIENT) {
+                day.client = Some(CURRENT_CLIENT.clone());
+            }
             day.millis = (day.millis + amount).min(86_400_000);
         }
         self.dirty |= millis > 0;
@@ -155,6 +176,7 @@ impl State {
             first_launch_date: usage.first_launch_date,
             date: *date,
             active_seconds: day.millis / 1000,
+            client: day.client.clone(),
         })
     }
 
@@ -167,5 +189,54 @@ impl State {
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+    use std::time::Duration;
+
+    #[test]
+    fn offline_days_keep_their_original_client_until_new_activity() {
+        let wall = "2026-01-02T12:00:00Z".parse::<DateTime<Utc>>().unwrap();
+        let mut state: State = serde_json::from_value(json!({
+            "enabled": true,
+            "usage": {
+                "installation_id": "00000000-0000-4000-8000-000000000001",
+                "first_launch_date": "2026-01-01",
+                "days": {
+                    "2026-01-01": { "millis": 5000, "sent_seconds": null },
+                    "2026-01-02": {
+                        "millis": 12000, "sent_seconds": null,
+                        "client": { "os": "linux", "buildVersion": "0.0.1" }
+                    }
+                }
+            }
+        }))
+        .unwrap();
+
+        let legacy = state.pending().unwrap();
+        let json = serde_json::to_value(&legacy).unwrap();
+        assert!(json.get("os").is_none() && json.get("buildVersion").is_none());
+        state.acknowledge(&legacy);
+        let prior = state.pending().unwrap();
+        let json = serde_json::to_value(&prior).unwrap();
+        assert_eq!(json["os"], "linux");
+        assert_eq!(json["buildVersion"], "0.0.1");
+        state.acknowledge(&prior);
+        assert!(state.pending().is_none());
+
+        let now = Instant::now();
+        let interval = Duration::from_secs(5);
+        state.pulse("main", true, now, wall);
+        state.pulse("main", true, now + interval, wall + interval);
+        let saved = serde_json::to_vec(&state).unwrap();
+        let restored: State = serde_json::from_slice(&saved).unwrap();
+        let report = serde_json::to_value(restored.pending().unwrap()).unwrap();
+        assert_eq!(report["activeSeconds"], 17);
+        assert_eq!(report["os"], std::env::consts::OS);
+        assert_eq!(report["buildVersion"], env!("CARGO_PKG_VERSION"));
     }
 }
