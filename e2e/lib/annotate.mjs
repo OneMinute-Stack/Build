@@ -1,0 +1,16 @@
+// Shows why a test failed on the page of the GitHub run, without opening the logs.
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const escaped = text => text.replaceAll('%', '%25').replaceAll('\r', '').replaceAll('\n', '%0A');
+const end = (file, length) => existsSync(file) ? readFileSync(file, 'utf8').trim().slice(-length) : '';
+
+export function annotate(file, output) {
+  const failures = output.split('failing tests:').at(-1).split(/\n(?=test at )/).slice(1);
+  for (const failure of failures.slice(0, 10)) {
+    const [, ...lines] = failure.split('\n').filter(line => !/^\s+at .*(node:|\/lib\/)/.test(line));
+    const folder = /Screenshot and logs: (.+)/.exec(failure)?.[1].trim();
+    const more = folder ? ['main.txt', 'app.log'].map(name => `--- ${name}\n${end(join(folder, name), 1200)}`) : [];
+    console.log(`::error title=${escaped(file)}::${escaped([lines.join('\n').trim().slice(0, 1500), ...more].join('\n'))}`);
+  }
+}

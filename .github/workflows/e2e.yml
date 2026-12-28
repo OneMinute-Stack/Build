@@ -60,12 +60,12 @@ jobs:
         if: runner.os != 'Linux'
         run: node e2e/run.mjs
       - name: Compare the pinned Codex and Claude Code with their vendors
-        if: runner.os == 'Windows'
+        if: runner.os == 'Windows' && !cancelled()
         run: node scripts/agents/pin-providers.mjs
       - name: Install and start the real Codex and Claude Code
         # Windows is where installing and stopping them went wrong.
         if: runner.os == 'Windows' && !cancelled()
-        run: node --test --test-force-exit --test-reporter=spec e2e/live/providers.e2e.mjs
+        run: node e2e/run.mjs --live
       - name: Run every journey under Xvfb
         if: runner.os == 'Linux'
         # Restart tests briefly disconnect the last X client between app launches.

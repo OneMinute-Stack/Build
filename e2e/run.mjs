@@ -1,19 +1,21 @@
-// Runs the end-to-end tests: node e2e/run.mjs [--build] [name…]
+// Runs the end-to-end tests: node e2e/run.mjs [--build] [--live] [name…]
+// --live runs the checks with the real Codex and Claude Code instead (see README.md).
 // Each spec starts its own copies of Build, so several run at the same time.
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, rmSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
 import { buildApp } from './build.mjs';
+import { annotate } from './lib/annotate.mjs';
 import { gaps, untestable } from './lib/coverage.mjs';
 import { executable, reports, root } from './lib/paths.mjs';
 
 const args = process.argv.slice(2), names = args.filter(arg => !arg.startsWith('--'));
 if (args.includes('--build') || !existsSync(executable)) buildApp();
-const folder = join(root, 'e2e', 'specs');
+const live = args.includes('--live'), folder = join(root, 'e2e', live ? 'live' : 'specs');
 const specs = readdirSync(folder).filter(file => file.endsWith('.e2e.mjs') && (!names.length || names.some(name => file.includes(name)))).sort();
 if (!specs.length) { console.error('No test matches ' + names.join(', ')); process.exit(1); }
-rmSync(reports, { recursive: true, force: true });
+if (!live) rmSync(reports, { recursive: true, force: true });
 const workers = Number(process.env.BUILD_E2E_WORKERS) || Math.min(4, Math.max(1, Math.floor(availableParallelism() / 3)));
 // After every test and teardown hook completes, a leftover Windows pipe must
 // not hold the runner open. Node still reports all failures and its exit code.
@@ -30,6 +32,7 @@ if (process.env.GITHUB_ACTIONS) {
     const code = await new Promise((resolve, reject) => child.once('close', resolve).once('error', reject));
     console.log(file, output);
     if (code === 0) return 'passed';
+    annotate(file, output);
     return code === 1 && /Timed out after .*The page did not respond/.test(output) && !output.includes('AssertionError') ? 'timeout' : 'failed';
   };
   const queue = [...specs], retry = [];
@@ -50,7 +53,7 @@ if (process.env.GITHUB_ACTIONS) {
   failed = status !== 0;
 }
 // Only a full, passing run can tell which features have no test.
-if (!failed && !names.length) {
+if (!failed && !live && !names.length) {
   const problems = gaps();
   for (const problem of problems) console.error('✖ ' + problem);
   if (problems.length) failed = true;

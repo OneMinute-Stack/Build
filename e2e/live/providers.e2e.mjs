@@ -1,4 +1,4 @@
-// The real Codex and Claude Code in a test copy of Build: node --test e2e/live/providers.e2e.mjs
+// The real Codex and Claude Code in a test copy of Build: node e2e/run.mjs --live
 // Checks everything up to the account. No account is used, so a person still has to
 // finish one sign-in per provider before a release.
 import assert from 'node:assert/strict';
@@ -43,7 +43,6 @@ async function start({ app, main }) {
 journey('Real providers', fresh, step => {
   step('installs the official Codex and Claude Code', async ({ app, main }) => {
     await start({ app, main });
-    if (windows) console.log(powershell('Get-MpComputerStatus | Format-List AMRunningMode, RealTimeProtectionEnabled | Out-String'));
     const started = Date.now(), seen = new Set();
     await main.click(button('Connect Claude Code'));
     await main.click(button('Connect Codex'));

@@ -50,9 +50,8 @@ Requests that the app and its helpers send to other addresses are refused and
 recorded. Only pictures that a page loads by itself still use the network on
 macOS and Windows, such as the icons of the browser's shortcuts.
 
-`node --test e2e/live/providers.e2e.mjs` is the exception. It downloads the real
-Codex and Claude Code (about 350 MB) and starts their real sign-ins, without an
-account. The Windows checks on GitHub run it after the other journeys.
+`pnpm e2e:run --live` is the exception. It downloads the real Codex and Claude
+Code (about 350 MB) and starts their real sign-ins, without an account. The Windows checks on GitHub run it after the other journeys.
 
 Not covered: a completed sign-in with a real account, real phones and simulators,
 paid 3D generation, the quality of a model's answers, and the installers (Linux packages have `scripts/smoke-linux.sh`).
@@ -86,6 +85,7 @@ journey('Notes', { files: { 'a.txt': 'hello\n' } }, step => {
 
 When a step fails, `e2e/report/` has a screenshot, the page outline, the app log
 and everything the agents received. On GitHub, download it from the failed run.
+The page of the run also shows the reason for each failure.
 
 The test bridge (`src-tauri/src/e2e.rs`) exists only with the `e2e` Cargo feature.
 A release build with that feature does not compile.

@@ -22,7 +22,7 @@ Approvals are shown only when the native harness requests them. Review opens the
 
 ## Verification
 
-Run `pnpm build` and `cargo check --lib --manifest-path src-tauri/Cargo.toml`. `node --test e2e/live/providers.e2e.mjs` installs the real Codex and Claude Code in a test copy of Build and checks everything up to the account. It also runs in the Windows checks on GitHub. Finishing a sign-in with a real account, real subscription turns, rate-limit handling and managed SSO still need a person on each system before a release.
+Run `pnpm build` and `cargo check --lib --manifest-path src-tauri/Cargo.toml`. `pnpm e2e:run --live` installs the real Codex and Claude Code in a test copy of Build and checks everything up to the account. It also runs in the Windows checks on GitHub. Finishing a sign-in with a real account, real subscription turns, rate-limit handling and managed SSO still need a person on each system before a release.
 
 ## Interfaces and limits
 
