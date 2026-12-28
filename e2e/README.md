@@ -31,6 +31,7 @@ can keep working. On Linux without a screen, use `xvfb-run -a dbus-run-session -
   `src-tauri/capabilities/default.json`. Otherwise the app refuses them.
 - A journey also fails if the interface reports an error, the app panics, an agent
   receives a request it does not know, or Build contacts an unexpected address.
+  On Windows it also fails if an agent opens a console window.
 
 The gate cannot see a new feature that uses no new native command, such as a
 button that only changes the interface. Add a step for those as well.
@@ -49,8 +50,12 @@ Requests that the app and its helpers send to other addresses are refused and
 recorded. Only pictures that a page loads by itself still use the network on
 macOS and Windows, such as the icons of the browser's shortcuts.
 
-Not covered: real phones and simulators, paid 3D generation, the quality of a
-model's answers, and the installers (Linux packages have `scripts/smoke-linux.sh`).
+`node --test e2e/live/providers.e2e.mjs` is the exception. It downloads the real
+Codex and Claude Code (about 350 MB) and starts their real sign-ins, without an
+account. The Windows checks on GitHub run it after the other journeys.
+
+Not covered: a completed sign-in with a real account, real phones and simulators,
+paid 3D generation, the quality of a model's answers, and the installers (Linux packages have `scripts/smoke-linux.sh`).
 
 ## Writing a test
 
@@ -74,6 +79,9 @@ journey('Notes', { files: { 'a.txt': 'hello\n' } }, step => {
 - `agents.script([{ when: 'Fix it', steps: [{ edit: 'a.txt', to: 'fixed\n' }, { say: 'Done.' }] }])`
   decides what an agent does. All steps are listed in `agents/play.mjs`.
 - `app.answer('confirm', true)` answers a native dialog.
+- `installed: []` starts without Codex and Claude Code, so Connect downloads the scripted ones.
+  `app.services.state.download` pauses, cuts or refuses that download, and `agents.running('codex')`
+  lists what still runs.
 - Options for `journey` are described in `lib/journey.mjs`.
 
 When a step fails, `e2e/report/` has a screenshot, the page outline, the app log

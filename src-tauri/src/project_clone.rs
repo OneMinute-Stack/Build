@@ -1,6 +1,6 @@
 use serde::Serialize;
 use std::{path::Path, process::Stdio, time::Duration};
-use tokio::{io::AsyncReadExt, process::Command, time::timeout};
+use tokio::{io::AsyncReadExt, time::timeout};
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct CloneProgress {
@@ -64,7 +64,7 @@ pub async fn clone_into(
         stage: "connecting",
         percent: None,
     });
-    let mut child = Command::new("git")
+    let mut child = crate::background::command("git")
         .args([
             "-c",
             "credential.interactive=false",

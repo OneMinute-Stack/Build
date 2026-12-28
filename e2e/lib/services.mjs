@@ -18,9 +18,28 @@ function problem(request, url, body, nonce, token) {
   if (token && (request.headers.authorization !== `DPoP ${token}` || claim.ath !== digest(token))) return 'wrong token';
 }
 
+/** Sends a package as the registry does, or as a bad connection does (see `download` below). */
+async function sendPackage(request, response, bytes, download) {
+  const from = Number(/^bytes=(\d+)-$/.exec(request.headers.range ?? '')?.[1] ?? 0);
+  download.requests.push(from);
+  if (download.status) { response.writeHead(download.status).end(); return; }
+  if (from >= bytes.length) { response.writeHead(416, { 'content-range': `bytes */${bytes.length}` }).end(); return; }
+  response.setMaxListeners(0);
+  response.writeHead(from ? 206 : 200, { 'content-length': bytes.length - from, ...(from && { 'content-range': `bytes ${from}-${bytes.length - 1}/${bytes.length}` }) });
+  for (let at = from; at < bytes.length && !response.destroyed; at += 64 * 1024) {
+    while (download.holdAt <= at && !response.destroyed) await new Promise(resolve => setTimeout(resolve, 20));
+    if (download.cutAt <= at) { download.cutAt = undefined; await new Promise(resolve => setTimeout(resolve, 100)); response.destroy(); return; }
+    // Wait until it is sent, so a dropped connection loses nothing that came before.
+    await new Promise(resolve => { response.write(bytes.subarray(at, at + 64 * 1024), resolve); response.once('close', resolve); });
+  }
+  response.end();
+}
+
 export async function startServices() {
   const received = [], refused = [];
-  const state = { transcript: 'hello from the microphone', voiceStatus: 200, telemetryStatus: 202, skills: {} };
+  const state = { transcript: 'hello from the microphone', voiceStatus: 200, telemetryStatus: 202, skills: {},
+    // Official packages by file name. `holdAt` stops sending at that byte, `cutAt` drops the connection there once.
+    packages: {}, download: { requests: [], holdAt: undefined, cutAt: undefined, status: undefined } };
   let origin;
   const backend = createServer(async (request, response) => {
     const body = await read(request);
@@ -29,6 +48,8 @@ export async function startServices() {
     const skill = /^\/raw\.githubusercontent\.com\/.*\/skills\/([^/]+)$/.exec(request.url)?.[1];
     if (request.url.startsWith('/api.github.com/')) { reply(200, Object.entries(state.skills).map(([name, text]) => ({ name, type: 'file', size: text.length }))); return; }
     if (skill) { response.end(state.skills[decodeURIComponent(skill)]); return; }
+    const offered = /^\/packages\/(.+)$/.exec(request.url)?.[1];
+    if (offered) { await sendPackage(request, response, state.packages[offered], state.download); return; }
     const invalid = request.url === '/v1/auth/challenge' ? undefined
       : problem(request, origin + request.url, body, request.url === '/v1/auth/token' && 'e2e-nonce', request.url !== '/v1/auth/token' && 'e2e-token');
     const type = request.headers['content-type'];

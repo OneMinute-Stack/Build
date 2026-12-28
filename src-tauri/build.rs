@@ -72,6 +72,7 @@ fn main() {
             "claude_auth_status",
             "claude_login",
             "claude_cancel_login",
+            "claude_login_code",
             "claude_disconnect",
             "voice_transcribe",
             "voice_prepare",

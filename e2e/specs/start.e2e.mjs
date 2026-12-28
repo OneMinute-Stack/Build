@@ -34,11 +34,11 @@ journey('First start', { project: false, connected: [] }, step => {
   });
   step('connects Codex through its own sign-in page', async ({ app, main, agents }) => {
     await main.click(button('Connect Codex'));
-    await main.see(button('Cancel Codex sign-in'));
+    await main.see('Finish signing in to Codex in your browser');
     assert.match((await app.opened()).at(-1), /^https:\/\/auth\.openai\.com\//);
     await main.click(button('Cancel Codex sign-in'));
     await main.click(button('Connect Codex'));
-    await main.see(button('Cancel Codex sign-in'));
+    await main.see('Finish signing in to Codex in your browser');
     await agents.setAccount('codex', { connected: true });
     await main.gone({ role: 'button', name: /Codex/ }, 20_000);
     await main.see('Signed in with ChatGPT Pro');

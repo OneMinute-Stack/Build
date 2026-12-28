@@ -80,18 +80,8 @@ export function useProfile(auth: ProfileAuth) {
   async function change(provider: Provider, enabled: boolean) {
     setError("");
     clearModelCache();
-    if (provider === "codex") {
-      await auth.codexAction(enabled ? "login" : "logout");
-      return;
-    }
-    setLoading(true);
-    try {
-      if (enabled) await claudeAuth.login(); else await claudeAuth.disconnect();
-      setLoading(false);
-    } catch {
-      setError("Couldn’t update the Claude connection.");
-      setLoading(false);
-    }
+    if (provider === "codex") await (enabled ? auth.login() : auth.logout());
+    else await (enabled ? claudeAuth.login() : claudeAuth.disconnect());
   }
   const plan = plans.peek(key);
   const claudeUsage = claudePlanCache.peek(claudeKey)?.data;

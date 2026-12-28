@@ -22,7 +22,22 @@ if (args[0] === 'auth') {
     process.exit(connected ? 0 : 1);
   }
   if (args[1] === 'logout') setAccount('claude', { connected: false });
-  if (args[1] === 'login') { note('claude', 'login', {}); while (!account('claude').connected) await sleep(50); }
+  if (args[1] === 'login') {
+    note('claude', 'login', {});
+    // Like the real one: a wrong code ends the sign-in, half a code only gets a complaint.
+    console.log(`If the browser didn't open, visit:\nhttps://claude.ai/oauth/authorize?e2e=${process.pid}`);
+    createInterface({ input: process.stdin }).on('line', code => {
+      note('claude', 'code', { code });
+      if (code === `good#${process.pid}`) setAccount('claude', { connected: true });
+      else if (code.includes('#')) process.exit(1);
+    });
+    while (!account('claude').connected) {
+      if (account('claude').declined) process.exit(1);
+      // On Windows this runs below the native stand-in, which Build stops.
+      if (process.platform === 'win32') try { process.kill(process.ppid, 0); } catch { process.exit(1); }
+      await sleep(50);
+    }
+  }
   process.exit(0);
 }
 

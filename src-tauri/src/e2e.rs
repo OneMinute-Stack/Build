@@ -47,6 +47,13 @@ pub fn address(url: &str) -> String {
     url.replacen("https:/", &required("BUILD_BACKEND_URL"), 1)
 }
 
+/// The package a test offers instead of the official one.
+pub fn package(provider: &str) -> Option<crate::provider_runtime::Package> {
+    let packages: Value = serde_json::from_slice(&std::fs::read(directory().join("packages.json")).ok()?).ok()?;
+    let text = |name: &str| packages[provider][name].as_str().map(str::to_owned);
+    Some(crate::provider_runtime::Package { version: text("version")?, url: text("url")?, integrity: text("integrity")?, vendor: packages[provider]["vendor"].clone() })
+}
+
 /// Give every run its own identity, so it can never open a real profile.
 pub fn isolate(context: &mut tauri::Context<tauri::Wry>) {
     let run = required("BUILD_E2E_RUN");

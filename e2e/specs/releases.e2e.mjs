@@ -57,12 +57,14 @@ test('Manual releases use the selected version throughout the runner checkout', 
 
 test('The landing page sends each download to its own published release and rejects foreign assets', async t => {
   const dir = temporary(t);
-  const source = readFileSync(new URL('../../landing/app/SiteNavigation.tsx', import.meta.url), 'utf8');
   const config = JSON.parse(readFileSync(new URL('../../src-tauri/tauri.conf.json', import.meta.url)));
   const [endpoint] = config.plugins.updater.endpoints;
-  const bundle = await build({ entryPoints: ['landing/app/download/[filename]/route.ts'], bundle: true,
-    platform: 'node', format: 'esm', write: false });
-  const { GET } = await import('data:text/javascript;base64,' + Buffer.from(bundle.outputFiles[0].contents).toString('base64'));
+  const load = async file => {
+    const bundle = await build({ entryPoints: [file], bundle: true, platform: 'node', format: 'esm', write: false });
+    return import('data:text/javascript;base64,' + Buffer.from(bundle.outputFiles[0].contents).toString('base64'));
+  };
+  const { GET } = await load('landing/app/download/[filename]/route.ts');
+  const { installers } = await load('landing/app/downloads.ts');
   const repo = 'https://github.com/OneMinute-Stack/Build';
   const fetch = t.mock.method(globalThis, 'fetch', () => { throw new Error('Unexpected feed'); });
   const download = async filename => (await GET(null, { params: Promise.resolve({ filename }) })).headers.get('location');
@@ -82,7 +84,7 @@ test('The landing page sends each download to its own published release and reje
       manifest.platforms[key] = { url, signature: 'fixture' };
       writeFileSync(join(dir, name), 'installer');
       if (os === 'macos') continue;
-      assert.ok(source.includes('${downloads}/' + name));
+      assert.ok(installers.some(({ href }) => href === '/download/' + name));
       fetch.mock.mockImplementation(async () => Response.json(manifest));
       assert.equal(await download(name), url);
       assert.equal(fetch.mock.calls.at(-1).arguments[0], endpoint.replaceAll('{{target}}', target).replace('{{arch}}', arch));

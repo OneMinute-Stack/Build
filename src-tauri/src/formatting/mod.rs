@@ -11,7 +11,6 @@ use std::{
 use tauri::Manager;
 use tokio::{
     io::{AsyncReadExt, AsyncWriteExt},
-    process::Command,
     sync::Semaphore,
 };
 
@@ -166,7 +165,7 @@ async fn run(
         serde_json::to_vec(&local_config).map_err(|e| e.to_string())?,
     )
     .map_err(|e| e.to_string())?;
-    let mut command = Command::new(binary);
+    let mut command = crate::background::command(binary);
     command
         .current_dir(base)
         .env_clear()
@@ -213,7 +212,6 @@ async fn run(
         if let Some(root) = std::env::var_os("SystemRoot") {
             command.env("SystemRoot", root);
         }
-        command.creation_flags(0x08000000);
     }
     let mut child = command
         .spawn()

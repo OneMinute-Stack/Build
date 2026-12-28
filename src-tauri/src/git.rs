@@ -6,7 +6,7 @@ use std::{
     time::Duration,
 };
 use tauri::State;
-use tokio::{io::AsyncReadExt, process::Command, sync::Mutex, time::timeout};
+use tokio::{io::AsyncReadExt, sync::Mutex, time::timeout};
 
 const OUTPUT_LIMIT: u64 = 8 * 1024 * 1024;
 const DIFF_LIMIT: u64 = 2 * 1024 * 1024;
@@ -50,7 +50,7 @@ pub struct Diff {
 }
 
 async fn command(root: &Path, args: &[&str]) -> Result<Output, String> {
-    let mut command = Command::new("git");
+    let mut command = crate::background::command("git");
     command
         .args([
             "--literal-pathspecs",
@@ -76,8 +76,6 @@ async fn command(root: &Path, args: &[&str]) -> Result<Output, String> {
         .env("GIT_OPTIONAL_LOCKS", "0")
         .env("GCM_INTERACTIVE", "never")
         .env("LC_ALL", "C");
-    #[cfg(windows)]
-    command.creation_flags(0x08000000);
     let mut child = command.spawn().map_err(|e| {
         format!("Could not start Git. Install Git and make sure it is on PATH. {e}")
     })?;

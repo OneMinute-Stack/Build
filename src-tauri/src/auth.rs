@@ -1,8 +1,10 @@
+use crate::provider_install::ensure;
+use crate::provider_login::{Attempt, BROWSER_LIMIT, Login, Progress, Step, finish};
 use crate::provider_runtime::Provider;
 use crate::profile_cache::ProfileCache;
 use serde::Serialize;
 use serde_json::{Value, json};
-use std::{path::PathBuf, process::Stdio, time::Duration};
+use std::{path::PathBuf, process::Stdio, sync::Arc, time::Duration};
 use tauri::{Manager, State};
 use tokio::{
     io::{AsyncBufReadExt, AsyncWriteExt, BufReader, Lines},
@@ -11,16 +13,39 @@ use tokio::{
     time::{Instant, timeout},
 };
 
+type Slot = Arc<Mutex<Option<Client>>>;
+
+const TOO_OLD: &str = "The Codex on this computer is too old. Connect it again to install the current version.";
+
 #[derive(Default)]
-pub struct CodexAuth(Mutex<Option<Client>>);
+pub struct CodexAuth {
+    client: Slot,
+    login: Login,
+}
 
 impl CodexAuth {
     // Reading local history must not start a new client or refresh credentials.
     pub(crate) async fn connected_for_usage(&self) -> bool {
-        let mut slot = self.0.lock().await;
+        if self.login.progress().is_some() { return false; }
+        let mut slot = self.client.lock().await;
         let Some(client) = slot.as_mut() else { return false; };
-        client.login.is_none() && client.rpc("account/read", json!({"refreshToken": false})).await
+        client.rpc("account/read", json!({"refreshToken": false})).await
             .is_ok_and(|response| response["account"]["type"] == "chatgpt")
+    }
+}
+
+async fn stop(slot: &mut Option<Client>) {
+    if let Some(Client { mut child, stdin, .. }) = slot.take() {
+        // Codex saves its state and leaves when its input closes.
+        drop(stdin);
+        finish(&mut child).await;
+    }
+}
+
+/// Codex only stays in the background while someone is signed in.
+async fn release(slot: &mut Option<Client>) {
+    if slot.as_ref().is_some_and(|client| !client.connected) {
+        stop(slot).await;
     }
 }
 
@@ -29,6 +54,7 @@ impl CodexAuth {
 pub struct AuthStatus {
     connected: bool,
     pending: bool,
+    progress: Option<Progress>,
     email: Option<String>,
     name: Option<String>,
     plan: Option<String>,
@@ -40,7 +66,8 @@ struct Client {
     stdin: ChildStdin,
     stdout: Lines<BufReader<ChildStdout>>,
     next_id: u64,
-    login: Option<(String, Instant)>,
+    connected: bool,
+    login: Option<String>,
     login_error: Option<String>,
     profile_cache: ProfileCache,
 }
@@ -86,6 +113,7 @@ impl Client {
             stdin,
             stdout,
             next_id: 0,
+            connected: false,
             login: None,
             login_error: None,
             profile_cache: ProfileCache::load(home.join("profile.json")),
@@ -111,12 +139,14 @@ impl Client {
             if self
                 .login
                 .as_ref()
-                .is_some_and(|(id, _)| params["loginId"].as_str() == Some(id))
+                .is_some_and(|id| params["loginId"].as_str() == Some(id))
             {
                 self.login = None;
                 if params["success"] != true {
                     // Never forward raw provider errors: they can contain sensitive context.
-                    self.login_error = Some("Sign-in failed or secure credential storage was unavailable. Please retry and allow access to your OS keychain.".into());
+                    let declined = params["error"].as_str().is_some_and(|error| error.contains("access_denied"));
+                    self.login_error = Some(if declined { "The ChatGPT sign-in was declined in your browser. Try again to connect." }
+                        else { "The ChatGPT sign-in failed. If your computer asks whether Build may save the login, allow it, then try again." }.into());
                 }
             }
         }
@@ -132,7 +162,10 @@ impl Client {
                     .ok_or("Codex disconnected. Please retry.")?;
                 let message: Value = serde_json::from_str(&line).map_err(|_| "Invalid response from Codex.")?;
                 if message["id"].as_u64() == Some(id) {
-                    if message.get("error").is_some() {
+                    if let Some(error) = message.get("error") {
+                        if error["code"] == -32601 || error["message"].as_str().is_some_and(|text| text.contains("unknown variant")) {
+                            return Err(TOO_OLD.into());
+                        }
                         return Err("Codex could not complete the request. Check that the CLI is up to date and your OS keychain is available.".into());
                     }
                     return message.get("result").cloned().ok_or("Missing Codex response.".into());
@@ -147,15 +180,6 @@ impl Client {
                 Err("Codex timed out. Please retry.".into())
             }
         }
-    }
-
-    async fn cancel(&mut self) -> Result<(), String> {
-        if let Some((id, _)) = self.login.take() {
-            self.rpc("account/login/cancel", json!({"loginId":id}))
-                .await?;
-        }
-        self.login_error = None;
-        Ok(())
     }
 
     async fn display_name(&mut self, email: Option<&str>) -> Option<String> {
@@ -184,14 +208,6 @@ impl Client {
     }
 
     async fn status(&mut self) -> Result<AuthStatus, String> {
-        if self
-            .login
-            .as_ref()
-            .is_some_and(|(_, start)| start.elapsed() > Duration::from_secs(600))
-        {
-            self.cancel().await?;
-            self.login_error = Some("Sign-in expired. Please try again.".into());
-        }
         let response = self
             .rpc(
                 "account/read",
@@ -200,6 +216,7 @@ impl Client {
             .await?;
         let account = &response["account"];
         let connected = account["type"] == "chatgpt";
+        self.connected = connected;
         if connected {
             self.login = None;
             self.login_error = None;
@@ -217,7 +234,6 @@ impl Client {
         };
         Ok(AuthStatus {
             connected,
-            pending: self.login.is_some(),
             email: email.map(str::to_owned),
             name,
             plan: if connected {
@@ -225,7 +241,7 @@ impl Client {
             } else {
                 None
             },
-            error: self.login_error.take(),
+            ..AuthStatus::default()
         })
     }
 }
@@ -265,20 +281,16 @@ async fn ensure_client<'a>(
         .is_some_and(|client| matches!(client.child.try_wait(), Ok(None)));
     if !running {
         *slot = None;
-        let home = app
-            .path()
-            .app_local_data_dir()
-            .map_err(|_| "Unable to locate application storage.")?
-            .join("codex");
-        *slot = Some(Client::start(home).await?);
+        *slot = Some(Client::start(base(app)?.join("codex")).await?);
     }
     slot.as_mut().ok_or("Codex is unavailable.".into())
 }
 
-#[tauri::command]
-pub async fn codex_models(app: tauri::AppHandle, state: State<'_, CodexAuth>) -> Result<Vec<crate::harness_models::HarnessModel>, String> {
-    let mut slot = state.0.lock().await;
-    let client = ensure_client(&mut slot, &app).await?;
+fn base(app: &tauri::AppHandle) -> Result<PathBuf, String> {
+    app.path().app_local_data_dir().map_err(|_| "Unable to locate application storage.".into())
+}
+
+async fn list_models(client: &mut Client) -> Result<Vec<crate::harness_models::HarnessModel>, String> {
     let mut models = Vec::new();
     let mut cursor = Value::Null;
     let mut seen = std::collections::HashSet::new();
@@ -294,11 +306,19 @@ pub async fn codex_models(app: tauri::AppHandle, state: State<'_, CodexAuth>) ->
 }
 
 #[tauri::command]
+pub async fn codex_models(app: tauri::AppHandle, state: State<'_, CodexAuth>) -> Result<Vec<crate::harness_models::HarnessModel>, String> {
+    let mut slot = state.client.lock().await;
+    let models = list_models(ensure_client(&mut slot, &app).await?).await;
+    release(&mut slot).await;
+    models
+}
+
+#[tauri::command]
 pub async fn codex_plan_limits(app: tauri::AppHandle, state: State<'_, CodexAuth>) -> Result<Value, String> {
-    let mut slot = state.0.lock().await;
-    let client = ensure_client(&mut slot, &app).await?;
-    let response = client.rpc("account/rateLimits/read", Value::Null).await?;
-    Ok(response["rateLimits"].clone())
+    let mut slot = state.client.lock().await;
+    let response = ensure_client(&mut slot, &app).await?.rpc("account/rateLimits/read", Value::Null).await;
+    release(&mut slot).await;
+    Ok(response?["rateLimits"].clone())
 }
 
 #[tauri::command]
@@ -306,12 +326,90 @@ pub async fn codex_auth_status(
     app: tauri::AppHandle,
     state: State<'_, CodexAuth>,
 ) -> Result<AuthStatus, String> {
-    let mut slot = state.0.lock().await;
-    let base = app.path().app_local_data_dir().map_err(|e| e.to_string())?;
-    if slot.is_none() && Provider::Codex.executable(&base).is_none() {
-        return Ok(AuthStatus::default());
+    // Never wait for a download or the browser here: every window asks this.
+    if let Some(progress) = state.login.progress() {
+        return Ok(AuthStatus { pending: true, progress: Some(progress), ..AuthStatus::default() });
     }
-    ensure_client(&mut slot, &app).await?.status().await
+    let mut slot = state.client.lock().await;
+    let error = state.login.error();
+    if slot.is_none() && Provider::Codex.executable(&base(&app)?).is_none() {
+        return Ok(AuthStatus { error, ..AuthStatus::default() });
+    }
+    let status = match ensure_client(&mut slot, &app).await {
+        Ok(client) => client.status().await,
+        Err(error) => Err(error),
+    };
+    release(&mut slot).await;
+    match status {
+        Ok(status) => Ok(AuthStatus { error: error.filter(|_| !status.connected), ..status }),
+        // The reason why signing in failed says more than a second failure.
+        Err(_) if error.is_some() => Ok(AuthStatus { error, ..AuthStatus::default() }),
+        Err(error) => Err(error),
+    }
+}
+
+/// Find or install a Codex that works, then wait until the browser sign-in ends.
+async fn sign_in(app: tauri::AppHandle, slot: Slot, attempt: Attempt) -> Result<(), String> {
+    let base = base(&app)?;
+    let mut result = ensure(Provider::Codex, &app, &base, &attempt, || open_client(&app, &slot)).await;
+    if result.is_ok() {
+        result = tokio::select! {
+            result = browser_sign_in(&app, &slot, &attempt) => result,
+            _ = attempt.stopped() => Err(String::new()),
+        };
+    }
+    if result.is_err() {
+        stop(&mut *slot.lock().await).await;
+    }
+    result
+}
+
+/// Starts Codex. A version that is too old cannot answer what the sign-in asks first.
+async fn open_client(app: &tauri::AppHandle, slot: &Slot) -> Result<(), String> {
+    let mut slot = slot.lock().await;
+    let result = match ensure_client(&mut slot, app).await {
+        // Other problems, such as a locked keychain, say nothing about the program.
+        Ok(client) => client.status().await.map(|_| ()).or_else(|error| if error == TOO_OLD { Err(error) } else { Ok(()) }),
+        Err(error) => Err(error),
+    };
+    if result.is_err() {
+        stop(&mut slot).await;
+    }
+    result
+}
+
+async fn browser_sign_in(app: &tauri::AppHandle, slot: &Slot, attempt: &Attempt) -> Result<(), String> {
+    let url = {
+        let mut slot = slot.lock().await;
+        let client = ensure_client(&mut slot, app).await?;
+        if client.status().await?.connected {
+            return Ok(());
+        }
+        client.login_error = None;
+        let response = client.rpc("account/login/start", json!({"type":"chatgpt"})).await?;
+        client.login = Some(response["loginId"].as_str().ok_or("Codex returned no login identifier.")?.to_owned());
+        let url = response["authUrl"]
+            .as_str()
+            .filter(|url| trusted_auth_url(url))
+            .ok_or("Codex returned an untrusted login address.")?;
+        // If this fails, the user can still copy the link.
+        let _ = crate::native_ui::open_url(app, url);
+        url.to_owned()
+    };
+    attempt.report(Progress { link: Some(url), ..Step::Browser.into() });
+    let started = Instant::now();
+    while started.elapsed() < BROWSER_LIMIT {
+        tokio::time::sleep(Duration::from_secs(1)).await;
+        let mut slot = slot.lock().await;
+        let client = slot.as_mut().ok_or("Codex stopped before the sign-in finished. Please retry.")?;
+        if client.status().await?.connected {
+            return Ok(());
+        }
+        if let Some(error) = client.login_error.take() {
+            return Err(error);
+        }
+    }
+    Err("The ChatGPT sign-in wasn’t finished within 10 minutes. Try again.".into())
 }
 
 #[tauri::command]
@@ -319,43 +417,14 @@ pub async fn codex_login(
     app: tauri::AppHandle,
     state: State<'_, CodexAuth>,
 ) -> Result<AuthStatus, String> {
-    let mut slot = state.0.lock().await;
-    let base = app.path().app_local_data_dir().map_err(|e| e.to_string())?;
-    Provider::Codex.ensure(&app, &base).await?;
-    let client = ensure_client(&mut slot, &app).await?;
-    let status = client.status().await?;
-    if status.connected || status.pending {
-        return Ok(status);
-    }
-    client.login_error = None;
-    let response = client
-        .rpc("account/login/start", json!({"type":"chatgpt"}))
-        .await?;
-    let id = response["loginId"]
-        .as_str()
-        .ok_or("Codex returned no login identifier.")?
-        .to_owned();
-    client.login = Some((id, Instant::now()));
-    let url = response["authUrl"]
-        .as_str()
-        .filter(|url| trusted_auth_url(url));
-    let Some(url) = url else {
-        client.cancel().await?;
-        return Err("Codex returned an untrusted login address.".into());
-    };
-    if crate::native_ui::open_url(&app, url).is_err() {
-        client.cancel().await?;
-        return Err("Unable to open your default browser. Please retry.".into());
-    }
-    client.status().await
+    let slot = state.client.clone();
+    state.login.begin(|attempt| sign_in(app, slot, attempt)).await;
+    Ok(AuthStatus { pending: true, progress: state.login.progress(), ..AuthStatus::default() })
 }
 
 #[tauri::command]
 pub async fn codex_cancel_login(state: State<'_, CodexAuth>) -> Result<(), String> {
-    let mut slot = state.0.lock().await;
-    if let Some(client) = slot.as_mut() {
-        client.cancel().await?;
-    }
+    state.login.cancel().await;
     Ok(())
 }
 
@@ -364,10 +433,14 @@ pub async fn codex_logout(
     app: tauri::AppHandle,
     state: State<'_, CodexAuth>,
 ) -> Result<(), String> {
-    let mut slot = state.0.lock().await;
+    state.login.cancel().await;
+    let mut slot = state.client.lock().await;
     let client = ensure_client(&mut slot, &app).await?;
-    client.cancel().await?;
-    client.rpc("account/logout", json!({})).await?;
-    client.profile_cache.clear();
-    Ok(())
+    let result = client.rpc("account/logout", json!({})).await;
+    if result.is_ok() {
+        client.connected = false;
+        client.profile_cache.clear();
+    }
+    release(&mut slot).await;
+    result.map(|_| ())
 }

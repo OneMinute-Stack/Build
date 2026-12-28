@@ -1,10 +1,9 @@
 // Resolve before changing cwd or starting detached workers. Never source shell profiles.
 use std::{
+    collections::HashSet,
     env, fs,
     io::Read,
     path::{Path, PathBuf},
-    process::Stdio,
-    time::Duration,
 };
 use tauri::Manager;
 use tokio::process::Command;
@@ -15,46 +14,13 @@ pub(crate) enum Provider {
     Claude,
 }
 
-// Keep the staging directory alive exactly as long as the installer. Cancellation
-// and failed downloads must not leave a partial CLI visible to the next launch.
-pub(crate) struct Installation {
-    staging: tempfile::TempDir,
-    destination: PathBuf,
-    provider: Provider,
-}
-
-impl Installation {
-    fn new(provider: Provider, base: &Path) -> Result<Self, String> {
-        let destination = provider.managed(base);
-        let parent = destination.parent().unwrap();
-        fs::create_dir_all(parent).map_err(|e| e.to_string())?;
-        let staging = tempfile::Builder::new()
-            .prefix(".install-")
-            .tempdir_in(parent)
-            .map_err(|e| e.to_string())?;
-        Ok(Self {
-            staging,
-            destination,
-            provider,
-        })
-    }
-
-    pub fn publish(&self) -> Result<(), String> {
-        let package = self.staging.path().join("package");
-        let cli = self.provider.relative();
-        if !native(&package.join(&cli)) {
-            return Err("Provider download did not contain a native executable.".into());
-        }
-        if native(&self.destination.join(cli)) {
-            return Ok(()); // Another Build instance already finished installing.
-        }
-        if self.destination.exists() {
-            fs::rename(&self.destination, self.staging.path().join("incomplete"))
-                .map_err(|e| format!("Unable to replace incomplete provider installation: {e}"))?;
-        }
-        fs::rename(package, &self.destination)
-            .map_err(|e| format!("Unable to finish provider installation: {e}"))
-    }
+/// The pinned official package for this computer.
+pub(crate) struct Package {
+    pub version: String,
+    pub url: String,
+    pub integrity: String,
+    /// The SHA-256 that the vendor itself publishes, of the archive or of the program in it.
+    pub vendor: serde_json::Value,
 }
 
 fn version(path: &Path) -> Vec<u32> {
@@ -65,6 +31,22 @@ fn version(path: &Path) -> Vec<u32> {
         .split('.')
         .filter_map(|s| s.parse().ok())
         .collect()
+}
+
+// WinGet may only link to a program with a script, which cannot be started directly.
+#[cfg(windows)]
+const WINGET_CLAUDE: &str = "Microsoft/WinGet/Packages/Anthropic.ClaudeCode_Microsoft.Winget.Source_8wekyb3d8bbwe";
+
+/// pnpm keeps the packages of `pnpm add -g` in `global/<version>`, newer ones one folder deeper.
+fn pnpm_globals(home: &Path) -> Vec<PathBuf> {
+    let mut roots = vec![home.join(".local/share/pnpm"), home.join("Library/pnpm")];
+    for (var, suffix) in [("PNPM_HOME", ""), ("LOCALAPPDATA", "pnpm")] {
+        roots.extend(env::var_os(var).map(|root| PathBuf::from(root).join(suffix)));
+    }
+    let folders = |root: PathBuf| fs::read_dir(root).into_iter().flatten().flatten().map(|entry| entry.path());
+    let versions: Vec<_> = roots.into_iter().flat_map(|root| folders(root.join("global"))).collect();
+    let deeper: Vec<_> = versions.iter().cloned().flat_map(folders).collect();
+    versions.into_iter().chain(deeper).filter(|dir| dir.join("node_modules").is_dir()).collect()
 }
 
 fn versions(dirs: &mut Vec<PathBuf>, root: PathBuf, suffix: &str) {
@@ -106,7 +88,11 @@ fn directories(home: &Path) -> Vec<PathBuf> {
         for (var, suffix) in [
             ("APPDATA", "npm"),
             ("LOCALAPPDATA", "pnpm"),
+            // The official Codex installer.
+            ("LOCALAPPDATA", "Programs/OpenAI/Codex/bin"),
             ("LOCALAPPDATA", "Microsoft/WinGet/Links"),
+            ("LOCALAPPDATA", WINGET_CLAUDE),
+            ("ProgramFiles", "WinGet/Links"),
             ("ProgramFiles", "nodejs"),
             ("NVM_SYMLINK", ""),
         ] {
@@ -141,7 +127,7 @@ fn directories(home: &Path) -> Vec<PathBuf> {
     dirs
 }
 
-fn native(path: &Path) -> bool {
+pub(crate) fn native(path: &Path) -> bool {
     let Ok(meta) = fs::metadata(path) else {
         return false;
     };
@@ -193,13 +179,11 @@ pub(crate) fn node() -> Result<Command, String> {
     if !native(&path) {
         return Err("Build’s bundled Node runtime is missing or invalid. Reinstall Build.".into());
     }
-    let mut cmd = Command::new(path);
+    let mut cmd = crate::background::command(path);
     cmd.env_remove("NODE_OPTIONS").env_remove("NODE_PATH");
     // A hardened, re-signed macOS sidecar has no JIT entitlement.
     #[cfg(target_os = "macos")]
     cmd.arg("--jitless");
-    #[cfg(windows)]
-    cmd.creation_flags(0x08000000);
     Ok(cmd)
 }
 
@@ -216,17 +200,51 @@ pub(crate) fn script(app: &tauri::AppHandle, name: &str) -> Result<PathBuf, Stri
     Ok(file)
 }
 
+/// This computer in the names of npm packages.
+fn platform() -> (&'static str, &'static str) {
+    let os = match env::consts::OS {
+        "macos" => "darwin",
+        "windows" => "win32",
+        os => os,
+    };
+    (os, if cfg!(target_arch = "aarch64") { "arm64" } else { "x64" })
+}
+
 impl Provider {
-    fn name(self) -> &'static str {
+    pub fn name(self) -> &'static str {
         match self {
             Self::Codex => "codex",
             Self::Claude => "claude",
         }
     }
+    pub fn title(self) -> &'static str {
+        match self {
+            Self::Codex => "Codex",
+            Self::Claude => "Claude Code",
+        }
+    }
+    pub fn package(self) -> Package {
+        #[cfg(feature = "e2e")]
+        if let Some(package) = crate::e2e::package(self.name()) {
+            return package;
+        }
+        let manifest: serde_json::Value =
+            serde_json::from_str(include_str!("../../scripts/agents/providers.json")).unwrap();
+        let provider = &manifest[self.name()];
+        let (os, arch) = platform();
+        let platform = format!("{os}-{arch}");
+        let text = |value: &serde_json::Value| value.as_str().unwrap().to_owned();
+        Package {
+            version: text(&provider["version"]),
+            url: text(&provider["packages"][&platform]["url"]),
+            integrity: text(&provider["packages"][&platform]["integrity"]),
+            vendor: provider["packages"][&platform]["vendor"].clone(),
+        }
+    }
     fn file(self) -> String {
         format!("{}{}", self.name(), env::consts::EXE_SUFFIX)
     }
-    fn relative(self) -> PathBuf {
+    pub fn relative(self) -> PathBuf {
         match self {
             Self::Claude => self.file().into(),
             Self::Codex => Path::new("vendor")
@@ -235,84 +253,90 @@ impl Provider {
                 .join(self.file()),
         }
     }
-    fn managed(self, base: &Path) -> PathBuf {
-        let manifest: serde_json::Value =
-            serde_json::from_str(include_str!("../../scripts/agents/providers.json")).unwrap();
-        let version = manifest[self.name()]["version"].as_str().unwrap();
-        base.join("providers")
-            .join(format!("{}-{version}-{}", self.name(), env!("OMB_TARGET")))
+    pub fn managed(self, base: &Path) -> PathBuf {
+        base.join("providers").join(format!(
+            "{}-{}-{}",
+            self.name(),
+            self.package().version,
+            env!("OMB_TARGET")
+        ))
     }
-    fn find(self, base: &Path, dirs: &[PathBuf]) -> Option<PathBuf> {
+    /// Whether Build installed this version itself.
+    pub fn is_managed(self, base: &Path) -> bool {
+        native(&self.managed(base).join(self.relative()))
+    }
+    /// This provider's program in a folder with programs or npm packages.
+    fn within(self, dir: &Path) -> Option<PathBuf> {
+        let direct = dir.join(self.file());
+        if native(&direct) {
+            return Some(direct);
+        }
+        // npm and pnpm hide the native program behind a script.
+        let modules = dir.join("node_modules");
+        let (os, arch) = platform();
+        let (package, program) = match self {
+            Self::Claude => (modules.join("@anthropic-ai/claude-code"), Path::new("bin/claude.exe").to_owned()),
+            Self::Codex => {
+                // On macOS and Linux, npm links to the script inside the package.
+                let linked = direct.canonicalize().ok().filter(|script| script.ends_with("codex/bin/codex.js"));
+                let package = linked.as_deref().and_then(|script| script.parent()?.parent());
+                (package.map_or_else(|| modules.join("@openai/codex"), Path::to_owned), self.relative())
+            }
+        };
+        let native_package = match self {
+            Self::Claude => format!("@anthropic-ai/claude-code-{os}-{arch}"),
+            Self::Codex => format!("@openai/codex-{os}-{arch}"),
+        };
+        // pnpm links to its store, where the native package lies next to the main one.
+        let stored = dunce::canonicalize(&package).ok();
+        [
+            Some(package.join("node_modules").join(&native_package)),
+            Some(modules.join(&native_package)),
+            stored.as_deref().and_then(|package| Some(package.parent()?.parent()?.join(&native_package))),
+        ]
+        .into_iter()
+        .flatten()
+        .map(|root| root.join(self.relative()))
+        .chain([package.join(program)])
+        .find(|program| native(program))
+    }
+    /// The programs already on this computer, the likeliest first.
+    fn found(self, dirs: Vec<PathBuf>) -> impl Iterator<Item = PathBuf> {
+        let mut seen = HashSet::new();
+        dirs.into_iter()
+            .filter_map(move |dir| self.within(&dir))
+            .filter(move |path| seen.insert(dunce::canonicalize(path).unwrap_or_else(|_| path.clone())))
+    }
+    pub fn installed(self) -> Vec<PathBuf> {
+        let Some(home) = env::home_dir() else { return Vec::new() };
+        self.found(directories(&home).into_iter().chain(pnpm_globals(&home)).collect()).collect()
+    }
+    fn choice(self, base: &Path) -> PathBuf {
+        base.join("providers").join(format!(".{}.path", self.name()))
+    }
+    /// Remember which program works. The first one found may be too old.
+    pub fn choose(self, base: &Path, program: &Path) -> std::io::Result<()> {
+        let choice = self.choice(base);
+        fs::create_dir_all(choice.parent().unwrap())?;
+        fs::write(choice, program.to_str().ok_or(std::io::ErrorKind::InvalidFilename)?)
+    }
+    fn find(self, base: &Path, dirs: impl FnOnce() -> Vec<PathBuf>) -> Option<PathBuf> {
         let managed = self.managed(base).join(self.relative());
-        if native(&managed) {
-            return Some(managed);
-        }
-        for dir in dirs {
-            let path = dir.join(self.file());
-            if native(&path) {
-                return Some(path);
-            }
-            // npm installs native binaries behind JS symlinks or Windows .cmd shims.
-            let modules = dir.join("node_modules");
-            match self {
-                Self::Claude => {
-                    let exe = modules.join("@anthropic-ai/claude-code/bin/claude.exe");
-                    if native(&exe) {
-                        return Some(exe);
-                    }
-                }
-                Self::Codex => {
-                    let package = if cfg!(windows) {
-                        modules.join("@openai/codex")
-                    } else {
-                        let Ok(real) = path.canonicalize() else {
-                            continue;
-                        };
-                        if !real.ends_with("codex/bin/codex.js") {
-                            continue;
-                        }
-                        real.parent()?.parent()?.to_owned()
-                    };
-                    let os = if cfg!(windows) {
-                        "win32"
-                    } else if cfg!(target_os = "macos") {
-                        "darwin"
-                    } else {
-                        "linux"
-                    };
-                    let arch = if cfg!(target_arch = "aarch64") {
-                        "arm64"
-                    } else {
-                        "x64"
-                    };
-                    let platform = format!("@openai/codex-{os}-{arch}");
-                    for root in [
-                        package.join("node_modules").join(&platform),
-                        modules.join(&platform),
-                        package,
-                    ] {
-                        let exe = root.join(self.relative());
-                        if native(&exe) {
-                            return Some(exe);
-                        }
-                    }
-                }
-            }
-        }
-        None
+        let chosen = || fs::read_to_string(self.choice(base)).ok().map(PathBuf::from);
+        Some(managed)
+            .filter(|path| native(path))
+            .or_else(|| chosen().filter(|path| native(path)))
+            .or_else(|| self.found(dirs()).next())
     }
     pub fn executable(self, base: &Path) -> Option<PathBuf> {
-        self.find(base, &directories(&env::home_dir()?))
+        let home = env::home_dir()?;
+        self.find(base, || directories(&home).into_iter().chain(pnpm_globals(&home)).collect())
     }
     pub fn command(self, base: &Path) -> Result<Command, String> {
-        let dirs = directories(&env::home_dir().ok_or("User home unavailable.")?);
-        let path = self.find(base, &dirs).ok_or_else(|| {
-            format!(
-                "Connect {} in Profile to install the provider.",
-                self.name()
-            )
+        let path = self.executable(base).ok_or_else(|| {
+            format!("Connect {} in Profile to install the provider.", self.title())
         })?;
-        let mut cmd = Command::new(&path);
+        let mut cmd = crate::background::command(&path);
         let bin = path.parent().unwrap();
         let mut paths = vec![bin.to_owned()];
         if let Some(root) = bin.parent() {
@@ -321,50 +345,17 @@ impl Provider {
                 paths.push(tools);
             }
         }
-        paths.extend(dirs);
+        paths.extend(directories(&env::home_dir().ok_or("User home unavailable.")?));
         cmd.env("PATH", env::join_paths(paths).map_err(|e| e.to_string())?);
-        #[cfg(windows)]
-        cmd.creation_flags(0x08000000);
         Ok(cmd)
-    }
-    pub fn installer(
-        self,
-        app: &tauri::AppHandle,
-        base: &Path,
-    ) -> Result<(Command, Installation), String> {
-        let install = Installation::new(self, base)?;
-        let mut cmd = node()?;
-        cmd.arg(script(app, "install-provider.mjs")?)
-            .arg(self.name())
-            .arg(self.relative())
-            .current_dir(install.staging.path())
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .kill_on_drop(true);
-        Ok((cmd, install))
-    }
-    pub async fn ensure(self, app: &tauri::AppHandle, base: &Path) -> Result<(), String> {
-        if self.executable(base).is_some() {
-            return Ok(());
-        }
-        let (mut command, install) = self.installer(app, base)?;
-        let result = tokio::time::timeout(Duration::from_secs(330), command.status())
-            .await
-            .map_err(|_| "Provider installation timed out. Retry Connect.")?
-            .map_err(|e| format!("Could not start the provider installer: {e}"))?;
-        if !result.success() {
-            return Err("Unable to install the verified provider package. Check network access and free disk space, then retry Connect.".into());
-        }
-        install.publish()
     }
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
-    fn executable_fixture(path: &Path) {
+    pub(crate) fn executable_fixture(path: &Path) {
         fs::create_dir_all(path.parent().unwrap()).unwrap();
         fs::hard_link(env::current_exe().unwrap(), path)
             .or_else(|_| fs::copy(env::current_exe().unwrap(), path).map(|_| ()))
@@ -372,32 +363,15 @@ mod tests {
     }
 
     #[test]
-    fn incomplete_install_is_hidden_cleaned_and_repairable() {
-        let temp = tempfile::tempdir().unwrap();
-        let provider = Provider::Codex;
-        let pending = Installation::new(provider, temp.path()).unwrap();
-        let stage = pending.staging.path().to_owned();
-        fs::write(stage.join("provider.tgz"), b"partial").unwrap();
-        assert!(pending.publish().is_err());
-        assert!(provider.find(temp.path(), &[]).is_none());
-        drop(pending);
-        assert!(!stage.exists());
-
-        let retry = Installation::new(provider, temp.path()).unwrap();
-        fs::create_dir_all(&retry.destination).unwrap();
-        fs::write(retry.destination.join("package.json"), b"{}").unwrap();
-        executable_fixture(
-            &retry
-                .staging
-                .path()
-                .join("package")
-                .join(provider.relative()),
-        );
-        retry.publish().unwrap();
-        assert_eq!(
-            provider.find(temp.path(), &[]),
-            Some(retry.destination.join(provider.relative()))
-        );
+    fn this_platform_has_a_pinned_package() {
+        for provider in [Provider::Codex, Provider::Claude] {
+            let package = provider.package();
+            assert!(package.url.starts_with("https://registry.npmjs.org/"));
+            assert!(package.url.contains(&package.version));
+            assert!(package.integrity.starts_with("sha512-"));
+            let vendor = package.vendor["archive"].as_str().or(package.vendor["program"].as_str());
+            assert!(vendor.is_some_and(|sum| sum.len() == 64 && sum.bytes().all(|c| c.is_ascii_hexdigit())));
+        }
     }
 
     #[test]
@@ -405,10 +379,10 @@ mod tests {
         let temp = tempfile::tempdir().unwrap();
         let base = temp.path().join("Application Support");
         for provider in [Provider::Codex, Provider::Claude] {
-            assert!(provider.find(&base, &[]).is_none());
+            assert!(provider.find(&base, Vec::new).is_none());
             let cli = provider.managed(&base).join(provider.relative());
             executable_fixture(&cli);
-            assert_eq!(provider.find(&base, &[]), Some(cli));
+            assert_eq!(provider.find(&base, Vec::new), Some(cli));
         }
     }
 
@@ -425,9 +399,49 @@ mod tests {
         fs::write(broken.join(Provider::Claude.file()), b"#!/usr/bin/env node").unwrap();
         versions(&mut dirs, root.clone(), "bin");
         assert_eq!(
-            Provider::Claude.find(temp.path(), &dirs),
+            Provider::Claude.find(temp.path(), || dirs),
             Some(root.join("v22.12.0/bin").join(Provider::Claude.file()))
         );
+    }
+
+    #[test]
+    fn a_working_program_is_remembered_until_it_disappears() {
+        let temp = tempfile::tempdir().unwrap();
+        let folders: Vec<_> = ["old", "new"].map(|name| temp.path().join(name)).into();
+        for folder in &folders { executable_fixture(&folder.join(Provider::Claude.file())); }
+        let find = || Provider::Claude.find(temp.path(), || folders.clone());
+        assert_eq!(find(), Some(folders[0].join(Provider::Claude.file())));
+        let working = folders[1].join(Provider::Claude.file());
+        Provider::Claude.choose(temp.path(), &working).unwrap();
+        assert_eq!(find(), Some(working.clone()));
+        assert!(Provider::Codex.find(temp.path(), Vec::new).is_none());
+        fs::remove_file(working).unwrap();
+        assert_eq!(find(), Some(folders[0].join(Provider::Claude.file())));
+    }
+
+    // The folders that pnpm 10 (global/5) and 11 (global/v11/<id>) make. The package is a
+    // link to pnpm's store. Its own program is a script, because pnpm skips install scripts.
+    #[cfg(unix)]
+    #[test]
+    fn pnpm_programs_are_found_next_to_their_package_in_the_store() {
+        let temp = tempfile::tempdir().unwrap();
+        let (os, arch) = platform();
+        for (global, provider, package) in [
+            ("5", Provider::Claude, "@anthropic-ai/claude-code"),
+            ("v11/6c5a-1a2b", Provider::Codex, "@openai/codex"),
+        ] {
+            let modules = temp.path().join(".local/share/pnpm/global").join(global).join("node_modules");
+            let store = temp.path().join("store").join(provider.name()).join("node_modules");
+            fs::create_dir_all(store.join(package).join("bin")).unwrap();
+            fs::write(store.join(package).join("bin/claude.exe"), b"echo not native").unwrap();
+            let exe = store.join(format!("{package}-{os}-{arch}")).join(provider.relative());
+            executable_fixture(&exe);
+            let link = modules.join(package);
+            fs::create_dir_all(link.parent().unwrap()).unwrap();
+            std::os::unix::fs::symlink(store.join(package), link).unwrap();
+            let found = provider.found(pnpm_globals(temp.path())).next().unwrap();
+            assert_eq!(found.canonicalize().unwrap(), exe.canonicalize().unwrap());
+        }
     }
 
     #[cfg(unix)]
@@ -448,7 +462,7 @@ mod tests {
         executable_fixture(&exe);
         assert_eq!(
             Provider::Codex
-                .find(temp.path(), &[bin])
+                .find(temp.path(), || vec![bin])
                 .unwrap()
                 .canonicalize()
                 .unwrap(),

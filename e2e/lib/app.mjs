@@ -23,7 +23,7 @@ export async function launch(options = {}) {
     for (const folder of ['Local', 'Roaming']) await mkdir(join(home, 'AppData', folder), { recursive: true });
   }
   const services = await startServices();
-  const agents = await installAgents(directory, data, options);
+  const agents = await installAgents(directory, data, options, services);
   const app = new App({ run, directory, home, data, services, agents, options });
   try { await app.start(); } catch (error) { await app.dispose(); throw error; }
   return app;
@@ -116,6 +116,9 @@ class App {
   /** Stop without a chance to save anything, then start again. */
   async crash() { this.child.kill('SIGKILL'); await this.exited; this.bridge.close(); await this.start(); }
 
+  /** Command lines of everything this run started that is still alive. */
+  processes() { return strays(this.directory, this.data).map(({ command }) => command); }
+
   /** Keep evidence of a failure: a screenshot, the page outline and the logs. */
   async evidence(name) {
     const folder = join(reports, name.replace(/[^a-z0-9]+/gi, '-').toLowerCase().slice(0, 90));
@@ -141,13 +144,18 @@ class App {
 
 // Agent workers outlive the app on purpose. Stop the ones belonging to this run.
 function stopStrays(...folders) {
+  for (const { pid } of strays(...folders)) try { process.kill(pid, 'SIGKILL'); } catch { /* already gone */ }
+}
+function strays(...folders) {
   if (process.platform === 'win32') {
     const filter = folders.map(folder => `$_.CommandLine -like '*${folder.replaceAll("'", "''")}*'`).join(' -or ');
-    try { execFileSync('powershell', ['-NoProfile', '-Command', `Get-CimInstance Win32_Process | Where-Object { $_.ProcessId -ne $PID -and (${filter}) } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }`], { stdio: 'ignore', windowsHide: true }); } catch { /* already gone */ }
-    return;
+    try {
+      const list = execFileSync('powershell', ['-NoProfile', '-Command', `Get-CimInstance Win32_Process | Where-Object { $_.ProcessId -ne $PID -and (${filter}) } | ForEach-Object { "$($_.ProcessId) $($_.CommandLine)" }`], { encoding: 'utf8', windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] });
+      return list.split(/\r?\n/).flatMap(line => { const match = /^(\d+) (.*)$/.exec(line); return match ? [{ pid: Number(match[1]), command: match[2] }] : []; });
+    } catch { return []; }
   }
-  for (const line of execFileSync('ps', ['-axo', 'pid=,command='], { encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n')) {
+  return execFileSync('ps', ['-axo', 'pid=,command='], { encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').flatMap(line => {
     const match = /^\s*(\d+) (.*)$/.exec(line);
-    if (match && Number(match[1]) !== process.pid && folders.some(folder => match[2].includes(folder))) try { process.kill(Number(match[1]), 'SIGKILL'); } catch { /* already gone */ }
-  }
+    return match && Number(match[1]) !== process.pid && folders.some(folder => match[2].includes(folder)) ? [{ pid: Number(match[1]), command: match[2] }] : [];
+  });
 }
