@@ -1,0 +1,113 @@
+.section {
+  width: var(--page-width);
+  margin-inline: auto;
+  padding-block: 56px 120px;
+  letter-spacing: -.15px;
+}
+
+.eyebrow, .comparison th {
+  font: 400 12px/18px var(--font-geist-mono), monospace;
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+  color: var(--accent);
+}
+
+.intro {
+  display: grid;
+  grid-template-columns: 53% 45%;
+  justify-content: space-between;
+  margin-block: 14px 40px;
+  min-height: 108px;
+}
+
+.intro h2 {
+  font-size: clamp(30px, 3.6vw, 44px);
+  font-weight: 600;
+  line-height: 1.14;
+  letter-spacing: -.034em;
+}
+
+.intro p {
+  padding-top: 8px;
+  color: var(--secondary);
+  font-size: 16px;
+  line-height: 1.6;
+  font-weight: 420;
+}
+
+.comparison {
+  --divider: #232326;
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  border: 1px solid var(--divider);
+  border-radius: 14px;
+  background: #121213;
+  color: #8a8a92;
+  font-size: 15px;
+  font-weight: 430;
+  line-height: 1.2;
+  text-align: left;
+}
+
+.comparison :is(th, td) {
+  height: 56px;
+  padding: 12px 27px;
+}
+
+.comparison :is(th, td):last-child {
+  background: #151517;
+  border-left: 1px solid var(--divider);
+}
+
+.comparison th {
+  font-size: 11px;
+  letter-spacing: 1.2px;
+  text-align: inherit;
+  border-bottom: 1px solid var(--divider);
+}
+
+.comparison th:first-child { color: #6c6c74; }
+.comparison td:last-child { color: #e6e6ea; font-weight: 470; }
+.comparison tbody tr + tr td { border-top: 1px solid #1e1e20; }
+
+.comparison span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.comparison th span { gap: 10px; }
+
+.comparison svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: #5f5f66;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.comparison td:last-child svg { stroke: var(--accent); stroke-width: 2.2; }
+
+@media (max-width: 900px) {
+  .section { padding-block: 40px 72px; }
+  .intro { grid-template-columns: 1fr; gap: 8px; margin-bottom: 28px; }
+  .intro p { max-width: 60ch; }
+  .comparison :is(th, td) { padding-inline: 16px; }
+}
+
+@media (max-width: 600px) {
+  .intro br { display: none; }
+  .intro h2 { text-wrap: balance; }
+  .comparison { font-size: 14px; line-height: 1.4; }
+  .comparison :is(th, td) { padding: 14px 12px; }
+  .comparison th { font-size: 10px; letter-spacing: .6px; }
+  .comparison th span { gap: 6px; }
+  .comparison td { vertical-align: top; }
+  .comparison td span { flex-direction: column; align-items: start; gap: 6px; }
+}

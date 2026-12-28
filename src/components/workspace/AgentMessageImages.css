@@ -1,0 +1,19 @@
+.agent-message-images { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.workspace .workspace-chat :is(.agent-message-images, .agent-markdown-image) button { width: 72px; height: 72px; padding: 0; overflow: hidden; border: 1px solid var(--ws-border); border-radius: 8px; cursor: zoom-in; }
+.agent-message-images img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.workspace .workspace-chat .agent-markdown-image button { display: inline-flex; vertical-align: middle; width: auto; max-width: 100%; height: auto; background: var(--ws-panel); }
+.agent-markdown-image img { display: block; max-width: 100%; max-height: 160px; object-fit: contain; }
+.agent-tool-image { min-width: 0; font-size: var(--ui-text-11); color: var(--ws-muted); }
+.agent-tool-image-path { overflow-wrap: anywhere; white-space: pre-wrap; user-select: text; }
+.workspace .workspace-chat .agent-tool-image .agent-message-images button { display: flex; box-sizing: border-box; width: min(100%, 240px); min-width: 0; height: auto; background: var(--ws-panel); }
+.agent-tool-image .agent-message-images img { height: auto; max-height: 160px; object-fit: contain; }
+.workspace .workspace-chat .agent-image-dialog { position: fixed; inset: 0; margin: auto; box-sizing: border-box; width: 90vw; height: 85dvh; max-width: none; max-height: none; padding: 0; overflow: hidden; border: 1px solid var(--ws-border); border-radius: 12px; background: var(--ws-bg); color: var(--ws-text); white-space: normal; }
+.agent-image-dialog::backdrop { background: color-mix(in srgb, var(--ws-bg) 80%, transparent); }
+.agent-image-dialog header { height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 16px; border-bottom: 1px solid var(--ws-border); }
+.agent-image-dialog header > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.agent-image-dialog header > div { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.workspace .workspace-chat .agent-image-dialog button { width: auto; min-width: 32px; height: 32px; padding: 4px 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; white-space: nowrap; border-radius: 6px; }
+.agent-image-dialog button svg { width: 18px; height: 18px; }
+.agent-image-viewport { height: calc(100% - 57px); overflow: auto; display: flex; }
+.agent-image-stage { flex-shrink: 0; margin: auto; display: flex; align-items: center; justify-content: center; }
+.agent-image-stage img { display: block; width: 100%; height: 100%; object-fit: contain; }

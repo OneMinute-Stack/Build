@@ -1,0 +1,17 @@
+/* Physical device artwork has its own materials, independent of editor theme tokens. */
+.design-device-hardware { position: absolute; inset: -12px; border-radius: 56px; background: #090909; border: 3px solid #9b9d9c; box-shadow: 0 0 0 1px #555856, inset 0 0 0 2px #272a28, 0 8px 20px #00000030; pointer-events: none; }
+.design-device-hardware i { position: absolute; width: 4px; background: linear-gradient(90deg, #626563, #b5b8b6, #555855); border-radius: 2px; }
+.design-device-mute { left: -7px; top: 104px; height: 24px; }
+.design-device-volume-up { left: -7px; top: 151px; height: 49px; }
+.design-device-volume-down { left: -7px; top: 214px; height: 49px; }
+.design-device-power { right: -7px; top: 174px; height: 78px; }
+.design-device-screen { position: absolute; inset: 0; overflow: hidden; border-radius: 44px; isolation: isolate; }
+.design-device-status { position: absolute; top: 0; left: 0; right: 0; height: 59px; color: #111111; pointer-events: none; z-index: 2; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+.design-device-status[data-mode="dark"] { color: #ffffff; }
+.design-device-time { position: absolute; top: 20px; left: 28px; font-size: 14px; line-height: 18px; font-weight: 600; }
+.design-device-island { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 116px; height: 31px; border-radius: 20px; background: #030303; box-shadow: inset 0 0 1px 1px #161616; }
+.design-device-island i { position: absolute; right: 12px; top: 12px; width: 7px; height: 7px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #172b50, #070a12 65%); }
+.design-device-status .design-device-indicators { position: absolute; right: 24px; top: 22px; width: 65px; height: 15px; }
+.design-device-home { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 134px; height: 5px; border-radius: 4px; background: #111111; z-index: 2; pointer-events: none; }
+.design-device-home[data-mode="dark"] { background: #ffffff; }
+.design-node[data-device="iphone"] > .design-frame-label { top: -38px; }

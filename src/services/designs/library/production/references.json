@@ -1,0 +1,177 @@
+[
+  {
+    "id": "cycle-progress",
+    "reference": "https://linear.app/",
+    "relationship": "Original Build composition informed by reference UI patterns; no third-party code, logos or assets copied."
+  },
+  {
+    "id": "deployment-summary",
+    "reference": "https://vercel.com/geist",
+    "relationship": "Original Build composition informed by reference UI patterns; no third-party code, logos or assets copied."
+  },
+  {
+    "id": "revenue-insight",
+    "reference": "https://stripe.com/payments",
+    "relationship": "Original Build composition informed by reference UI patterns; no third-party code, logos or assets copied."
+  },
+  {
+    "id": "review-request",
+    "reference": "https://primer.style/product/components/",
+    "relationship": "Original Build composition informed by reference UI patterns; no third-party code, logos or assets copied."
+  },
+  {
+    "id": "invoice-receipt",
+    "reference": "https://stripe.com/payments",
+    "relationship": "Original Build composition informed by reference UI patterns; no third-party code, logos or assets copied."
+  },
+  {
+    "id": "storage-budget",
+    "reference": "https://vercel.com/geist",
+    "relationship": "Original Build composition informed by reference UI patterns; no third-party code, logos or assets copied."
+  },
+  {
+    "id": "team-directory",
+    "reference": "https://linear.app/",
+    "relationship": "Original Build composition informed by reference UI patterns; no third-party code, logos or assets copied."
+  },
+  {
+    "id": "release-note",
+    "reference": "https://linear.app/",
+    "relationship": "Original Build composition informed by reference UI patterns; no third-party code, logos or assets copied."
+  },
+  {
+    "id": "product-header",
+    "reference": "https://linear.app/",
+    "relationship": "Original Build composition informed by reference UI patterns; no third-party code, logos or assets copied."
+  },
+  {
+    "id": "workspace-sidebar",
+    "reference": "https://linear.app/",
+    "relationship": "Original Build composition informed by reference UI patterns; no third-party code, logos or assets copied."
+  },
+  {
+    "id": "repository-tabs",
+    "reference": "https://primer.style/product/components/",
+    "relationship": "Original Build composition informed by reference UI patterns; no third-party code, logos or assets copied."
+  },
+  {
+    "id": "page-breadcrumbs",
+    "reference": "https://primer.style/product/components/",
+    "relationship": "Original Build composition informed by reference UI patterns; no third-party code, logos or assets copied."
+  },
+  {
+    "id": "settings-navigation",
+    "reference": "https://vercel.com/geist",
+    "relationship": "Original Build composition informed by reference UI patterns; no third-party code, logos or assets copied."
+  },
+  {
+    "id": "documentation-index",
+    "reference": "https://vercel.com/geist",
+    "relationship": "Original Build composition informed by reference UI patterns; no third-party code, logos or assets copied."
+  },
+  {
+    "id": "badges",
+    "reference": "https://primer.style/product/components/",
+    "relationship": "Original status, metadata and identity designs informed by Primer labels; no source code or assets copied."
+  },
+  {
+    "id": "email-sign-in",
+    "reference": "https://github.com/login",
+    "relationship": "Original Build composition informed by reference UI patterns; no third-party code, logos or assets copied."
+  },
+  {
+    "id": "magic-link",
+    "reference": "https://github.com/login",
+    "relationship": "Original Build composition informed by reference UI patterns; no third-party code, logos or assets copied."
+  },
+  {
+    "id": "workspace-signup",
+    "reference": "https://github.com/login",
+    "relationship": "Original Build composition informed by reference UI patterns; no third-party code, logos or assets copied."
+  },
+  {
+    "id": "verification-code",
+    "reference": "https://github.com/login",
+    "relationship": "Original Build composition informed by reference UI patterns; no third-party code, logos or assets copied."
+  },
+  {
+    "id": "profile-settings",
+    "reference": "https://primer.style/product/components/text-input/",
+    "relationship": "Original Build composition informed by reference UI patterns; no third-party code, logos or assets copied."
+  },
+  {
+    "id": "billing-details",
+    "reference": "https://primer.style/product/components/text-input/",
+    "relationship": "Original Build composition informed by reference UI patterns; no third-party code, logos or assets copied."
+  },
+  {
+    "id": "invite-members",
+    "reference": "https://primer.style/product/components/text-input/",
+    "relationship": "Original Build composition informed by reference UI patterns; no third-party code, logos or assets copied."
+  },
+  {
+    "id": "api-key-creation",
+    "reference": "https://primer.style/product/components/text-input/",
+    "relationship": "Original Build composition informed by reference UI patterns; no third-party code, logos or assets copied."
+  },
+  {
+    "id": "notification-preferences",
+    "reference": "https://primer.style/product/components/text-input/",
+    "relationship": "Original Build composition informed by reference UI patterns; no third-party code, logos or assets copied."
+  },
+  {
+    "id": "issue-submission",
+    "reference": "https://primer.style/product/components/text-input/",
+    "relationship": "Original Build composition informed by reference UI patterns; no third-party code, logos or assets copied."
+  },
+  {
+    "id": "product-manifesto",
+    "reference": "https://linear.app/",
+    "relationship": "Original Build composition informed by reference UI patterns; no third-party code, logos or assets copied."
+  },
+  {
+    "id": "developer-platform",
+    "reference": "https://vercel.com/geist",
+    "relationship": "Original Build composition informed by reference UI patterns; no third-party code, logos or assets copied."
+  },
+  {
+    "id": "enterprise-introduction",
+    "reference": "https://stripe.com/payments",
+    "relationship": "Original Build composition informed by reference UI patterns; no third-party code, logos or assets copied."
+  },
+  {
+    "id": "documentation-hero",
+    "reference": "https://vercel.com/geist",
+    "relationship": "Original Build composition informed by reference UI patterns; no third-party code, logos or assets copied."
+  },
+  {
+    "id": "open-source-hero",
+    "reference": "https://primer.style/product/components/",
+    "relationship": "Original Build composition informed by reference UI patterns; no third-party code, logos or assets copied."
+  },
+  {
+    "id": "release-announcement",
+    "reference": "https://linear.app/",
+    "relationship": "Original Build composition informed by reference UI patterns; no third-party code, logos or assets copied."
+  },
+  {
+    "id": "individual-plan",
+    "reference": "https://linear.app/pricing",
+    "relationship": "Original Build composition informed by reference UI patterns; no third-party code, logos or assets copied."
+  },
+  {
+    "id": "team-plan",
+    "reference": "https://linear.app/pricing",
+    "relationship": "Original Build composition informed by reference UI patterns; no third-party code, logos or assets copied."
+  },
+  {
+    "id": "usage-pricing",
+    "reference": "https://stripe.com/pricing",
+    "relationship": "Original Build composition informed by reference UI patterns; no third-party code, logos or assets copied."
+  },
+  {
+    "id": "enterprise-plan",
+    "reference": "https://linear.app/pricing",
+    "relationship": "Original Build composition informed by reference UI patterns; no third-party code, logos or assets copied."
+  }
+]

@@ -1,0 +1,13 @@
+.design-model, .design-model-controls { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
+.design-canvas:not(.hand-tool, .placement-tool) .design-node:not(.locked) > .design-model { cursor: grab; }
+.design-model img, .design-model canvas { width: 100%; height: 100%; object-fit: contain; }
+.design-model img { pointer-events: none; }
+.design-model canvas { cursor: grab; touch-action: none; pointer-events: auto; }
+.design-model canvas:active { cursor: grabbing; }
+.design-model-controls { outline: none; pointer-events: none; }
+.design-model-tools > div { display: flex; flex-wrap: wrap; gap: inherit; align-items: center; }
+.design-model-tools label { display: flex; align-items: center; gap: 6px; }
+.design-model-tools input { width: 60px; accent-color: var(--ws-text); }
+.design-model > canvas { position: absolute; inset: 0; pointer-events: none; }
+.design-model:has(> canvas) > img { visibility: hidden; }
+.design-canvas .design-node:not(.locked) > .design-model:active { cursor: grabbing; }

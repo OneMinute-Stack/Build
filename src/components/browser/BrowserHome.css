@@ -1,0 +1,172 @@
+.browser-new-tab {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  container-type: inline-size;
+  padding: 24px clamp(12px, 3vw, 32px) calc(24px + 10vh);
+}
+.browser-home {
+  --browser-secondary: color-mix(in srgb, var(--ws-text) 38%, var(--ws-muted));
+  --browser-divider: color-mix(in srgb, var(--ws-text) 7%, var(--browser-card));
+  --browser-highlight: color-mix(in srgb, var(--ws-text) 6%, var(--browser-card));
+  width: min(100%, 646px);
+  margin: auto;
+  flex: none;
+  border: 1px solid color-mix(in srgb, var(--ws-text) 13%, var(--browser-card));
+  border-radius: 15px;
+  background: var(--browser-card);
+  color: var(--ws-text);
+}
+.browser-home .browser-address {
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--browser-secondary);
+}
+.browser-home .browser-address label {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 60px;
+  padding: 14px 20px;
+  gap: 12px;
+  cursor: text;
+}
+.browser-home .browser-address:focus-within svg { color: var(--ws-accent); }
+.browser-home .browser-address svg { width: 21px; height: 21px; }
+.workspace .browser-home .browser-address input { font-size: var(--ui-text-15); }
+.browser-home .browser-address input::placeholder { color: var(--browser-secondary); }
+.browser-home kbd {
+  flex: none;
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--browser-divider);
+  background: color-mix(in srgb, var(--ws-text) 3%, var(--browser-card));
+  font: inherit;
+  font-size: var(--ui-text-12);
+}
+.browser-site-icon { display: grid; flex: none; width: 16px; height: 16px; color: var(--browser-secondary); }
+.browser-site-icon > * { grid-area: 1 / 1; width: 100%; height: 100%; }
+.browser-site-icon img { background: var(--build-light); object-fit: contain; border-radius: 50%; }
+.browser-site-icon svg + img { opacity: 0; }
+
+.browser-recent, .browser-shortcut-footer { border-top: 1px solid var(--browser-divider); }
+.browser-recent {
+  --visit-height: 40px;
+  --visit-gap: 2px;
+  padding: 8px 8px 12px;
+}
+.browser-recent ul, .browser-recent-empty {
+  min-height: calc(4 * var(--visit-height) + 3 * var(--visit-gap));
+  display: grid;
+  margin: 0;
+}
+.browser-recent-empty {
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  color: var(--browser-secondary);
+  font-size: var(--ui-text-13);
+  text-align: center;
+}
+.browser-recent header, .workspace .browser-recent header button {
+  display: flex;
+  align-items: center;
+  font-size: var(--ui-text-12);
+  color: var(--browser-secondary);
+}
+.browser-recent header { justify-content: space-between; gap: 6px; margin: 0 12px 6px; min-height: 28px; }
+.browser-recent h2 { margin: 0; font: inherit; font-weight: 500; }
+.workspace .browser-recent header button { padding: 5px 0; gap: 5px; background: transparent; }
+.workspace .browser-recent header button:hover { color: var(--ws-text); }
+.browser-recent header [aria-expanded=true] svg { transform: rotate(180deg); order: -1; }
+.browser-recent ul { list-style: none; padding: 0; align-content: start; gap: var(--visit-gap); }
+.browser-recent li { position: relative; min-width: 0; border-radius: 7px; }
+.workspace .browser-recent-open {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: var(--visit-height);
+  padding: 8px 12px;
+  border-radius: inherit;
+  background: transparent;
+  text-align: left;
+}
+.browser-recent li:is(:hover, :focus-within) { background: var(--browser-highlight); }
+.workspace .browser-recent-open:focus-visible { outline: none; }
+.browser-recent-details { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 14px; }
+.browser-recent-details > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.browser-recent-details small, .browser-recent time { color: var(--browser-secondary); font-size: var(--ui-text-12); }
+.browser-recent-details small { max-width: 46%; flex-shrink: 0; }
+.browser-recent time { flex-shrink: 0; }
+.browser-recent-enter { display: none; position: absolute; right: 12px; }
+.browser-recent li:is(:hover, :focus-within) time { visibility: hidden; }
+.browser-recent li:is(:hover, :focus-within) .browser-recent-enter { display: block; }
+.browser-recent[data-expanded=true] .browser-recent-details { display: grid; gap: 4px; }
+.browser-recent[data-expanded=true] small { max-width: 100%; }
+
+.browser-shortcuts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  min-height: 50px;
+  padding: 8px 12px;
+}
+.browser-shortcut { position: relative; min-width: 0; max-width: min(160px, 100%); }
+.workspace .browser-tile {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  min-height: 32px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-size: var(--ui-text-12);
+}
+.browser-tile > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.workspace .browser-add-shortcut { margin-left: auto; color: var(--browser-secondary); }
+.browser-add-shortcut svg { flex: none; width: 16px; height: 16px; }
+.workspace .browser-tile:hover { background: var(--browser-highlight); color: var(--ws-text); }
+.workspace .browser-shortcut-remove, .workspace .browser-recent-delete {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+  color: var(--browser-secondary);
+}
+.workspace .browser-shortcut-remove {
+  top: -4px;
+  right: -6px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--browser-card);
+  border: 1px solid var(--browser-divider);
+}
+.workspace .browser-recent-delete { right: 6px; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; border-radius: 6px; }
+.browser-recent-delete svg { width: 16px; height: 16px; }
+.browser-shortcut:is(:hover, :focus-within) .browser-shortcut-remove,
+.browser-recent li:is(:hover, :focus-within) .browser-recent-delete { opacity: 1; pointer-events: auto; }
+.workspace :is(.browser-shortcut-remove, .browser-recent-delete):hover { color: var(--ws-text); background: var(--ws-border); }
+.browser-shortcut-dialog label { display: grid; gap: 6px; margin-top: 14px; }
+@container (max-width: 480px) {
+  .browser-recent-details { display: grid; gap: 3px; }
+  .browser-recent-details small { max-width: 100%; }
+  .browser-home .browser-address label { padding-inline: 12px; gap: 8px; }
+  .workspace .browser-home .browser-address input { font-size: var(--ui-text-14); }
+}
+@container (max-width: 340px) {
+  .browser-home kbd, .browser-recent time { display: none; }
+  .workspace .browser-recent-open { padding-right: 36px; }
+}
+@media (hover: none) {
+  .workspace .browser-shortcut-remove, .workspace .browser-recent-delete { opacity: 1; pointer-events: auto; }
+  .browser-recent[data-expanded=true] .browser-recent-open { padding-right: 38px; }
+}

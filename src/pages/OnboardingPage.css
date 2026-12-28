@@ -1,0 +1,141 @@
+.onboarding {
+  --tour-scale: .8;
+  --tour-bg: #101011;
+  --tour-text: #ededf0;
+  --tour-muted: #8a8a92;
+  --tour-dim: #6c6c74;
+  --tour-accent: var(--ws-default-accent);
+  --tour-mono: "Geist Mono", Menlo, Consolas, monospace;
+  --tour-inset: clamp(16px, 4.45vw, 64px);
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  /* Fill the window while scaling only the onboarding UI. Engines disagree on
+     how zoom affects viewport units, but not on percentages. */
+  zoom: var(--tour-scale);
+  height: 100%;
+  min-height: 490px;
+  padding: clamp(48px, 10.22svh, 92px) var(--tour-inset) 0;
+  background: var(--tour-bg);
+  color: var(--tour-text);
+  font: 430 var(--ui-text-13)/1.4 "Build Design Inter", system-ui, sans-serif;
+}
+
+:is(html, body, #root):has(.onboarding) { height: 100%; }
+:where(.onboarding) :is(h1, h2, p) { margin: 0; }
+:where(.onboarding) button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font-weight: 500;
+}
+.onboarding button:focus-visible { outline: 2px solid var(--tour-accent); outline-offset: 3px; }
+.onboarding button:disabled { cursor: default; opacity: .6; }
+.onboarding button:enabled:hover { filter: brightness(1.15); }
+.onboarding .tour-skip {
+  position: absolute;
+  z-index: 1001; /* Keep the entire hit area above the macOS drag strip. */
+  top: 12px;
+  right: var(--tour-inset);
+  width: 56px;
+  height: 28px;
+  justify-content: end;
+  color: var(--tour-muted);
+}
+.onboarding header { text-align: center; margin-bottom: clamp(18px, 3.78svh, 34px); }
+.tour-label {
+  color: var(--tour-accent);
+  font: var(--ui-text-12)/18px var(--tour-mono);
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+}
+.onboarding h1 {
+  margin: 10px 0;
+  font-size: clamp(var(--ui-text-24), min(4.6vw, 5svh), calc(var(--ui-text-14) * 3));
+  font-weight: 600;
+  line-height: 1.238;
+  letter-spacing: -.038em;
+  text-wrap: balance;
+}
+.onboarding header p {
+  font-size: clamp(var(--ui-text-14), 2svh, var(--ui-text-16));
+  line-height: 1.5;
+  color: #9a9aa3;
+  letter-spacing: -.2px;
+  text-wrap: balance;
+}
+
+.tour-stage {
+  --sidebar-width: 4%; /* 44 of the artwork's 1100 units */
+  position: relative;
+  width: min(100%, 1100px, 136svh);
+  margin-inline: auto;
+  border-radius: 12px 12px 0 0;
+  overflow: hidden;
+  background: #131314;
+  mask: linear-gradient(black calc(100% - min(28%, 160px)), transparent),
+    linear-gradient(black 98%, transparent) left / var(--sidebar-width) 100% no-repeat;
+}
+.tour-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px #27272a;
+  pointer-events: none;
+}
+.tour-stage > img { position: absolute; width: 100%; pointer-events: none; }
+.tour-stage > .tour-sidebar { inset: 0 auto 0 0; width: var(--sidebar-width); height: 100%; }
+
+.onboarding footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: clamp(64px, 8.89svh, 80px);
+  padding-bottom: 4px;
+}
+.tour-progress { display: flex; align-items: center; gap: 6px; margin-right: auto; }
+.tour-progress span { width: 28px; height: 3px; border-radius: 2px; background: #2a2a2e; }
+.tour-progress .done { background: #4a4a50; }
+.tour-progress .current { background: var(--tour-accent); }
+.tour-progress small { margin-left: 10px; color: var(--tour-dim); font: .885em var(--tour-mono); }
+.onboarding footer p { color: var(--tour-dim); margin-right: 4px; }
+.onboarding footer button {
+  width: 116px;
+  height: 36px;
+  gap: 6px;
+  border-radius: 8px;
+  font-size: var(--ui-text-14);
+  letter-spacing: -.15px;
+}
+.onboarding .tour-next { color: #111113; background: var(--tour-text); font-weight: 560; }
+.onboarding .tour-next:hover { opacity: .9; }
+.onboarding .tour-start { color: #0b1a14; background: var(--tour-accent); font-weight: 600; }
+.onboarding .tour-back { width: 80px; border: 1px solid #2e2e32; color: #c4c4cb; font-weight: 520; }
+.onboarding .tour-back:hover { background: #1e1e21; }
+
+@media (max-height: 720px) {
+  .onboarding { padding-top: 46px; }
+  .onboarding header { margin-bottom: 18px; }
+  .onboarding h1 { margin: 6px 0; }
+}
+@media (max-width: 850px) {
+  .onboarding footer p { display: none; }
+}
+@media (max-width: 600px) {
+  .onboarding { padding-top: 52px; }
+  .onboarding:has(.tour-agents) { min-height: 590px; }
+  .tour-progress small { display: none; }
+  .tour-progress span { width: 5vw; }
+  .tour-stage:not(:has(.tour-agents)) { align-self: center; aspect-ratio: 1100 / 620; }
+}
+@media (max-width: 360px) {
+  .onboarding footer { gap: 6px; }
+  .onboarding .tour-back { width: 56px; }
+  .onboarding footer button { width: 100px; }
+}

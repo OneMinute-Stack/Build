@@ -1,0 +1,108 @@
+name: Sign Windows release
+
+on:
+  workflow_call:
+    secrets:
+      TAURI_SIGNING_PRIVATE_KEY: { required: true }
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: { required: true }
+      AZURE_CLIENT_ID: { required: true }
+      AZURE_TENANT_ID: { required: true }
+      AZURE_SUBSCRIPTION_ID: { required: true }
+      AZURE_SIGNING_METADATA: { required: true }
+    inputs:
+      version:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    if: github.repository == 'OneMinute-Stack/Build' && github.ref == 'refs/heads/master'
+    runs-on: windows-2025
+    environment: windows-signing
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AZURE_CORE_OUTPUT: none
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Set the tested version
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: node scripts/github-release.mjs version
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Prepare the Windows build and Microsoft signing tools
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          npm install --global pnpm@10
+          rustup update stable --no-self-update
+          rustup default stable
+          pnpm install --frozen-lockfile
+          $sdk = "${env:ProgramFiles(x86)}\Windows Kits\10\bin"
+          $signTool = Get-ChildItem "$sdk\10.*\x64\signtool.exe" |
+            Where-Object { [version]$_.Directory.Parent.Name -ge [version]'10.0.22621.0' } |
+            Sort-Object { [version]$_.Directory.Parent.Name } -Descending | Select-Object -First 1
+          if (!$signTool) { throw 'Windows SDK x64 SignTool was not found.' }
+          nuget install Microsoft.ArtifactSigning.Client -Version 1.0.151 -ExcludeVersion -NonInteractive -Source https://api.nuget.org/v3/index.json -OutputDirectory $env:RUNNER_TEMP
+          $dlib = Join-Path $env:RUNNER_TEMP 'Microsoft.ArtifactSigning.Client\bin\x64\Azure.CodeSigning.Dlib.dll'
+          if (!(Test-Path -LiteralPath $dlib)) { throw 'Microsoft Artifact Signing client was not found.' }
+          "WINDOWS_SIGNTOOL_PATH=$($signTool.FullName)" >> $env:GITHUB_ENV
+          "AZURE_ARTIFACT_SIGNING_DLIB=$dlib" >> $env:GITHUB_ENV
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          key: windows-release
+          cache-on-failure: true
+      # Compile before Azure login. The federated assertion is short-lived
+      # and the first cold Rust build can take over twenty minutes.
+      - name: Compile the tested app with the public updater key
+        env:
+          WINDOWS_RELEASE_PHASE: compile
+          BUILD_UPDATER_PUBLIC_KEY: ${{ vars.BUILD_UPDATER_PUBLIC_KEY }}
+        run: pnpm release:desktop
+      - name: Sign in with the federated Azure identity
+        uses: azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e # v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Request the Artifact Signing token
+        run: az account get-access-token --scope https://codesigning.azure.net/.default --output none
+      - name: Sign the app, NSIS installer and updater package
+        env:
+          WINDOWS_RELEASE_PHASE: bundle
+          AZURE_SIGNING_METADATA: ${{ secrets.AZURE_SIGNING_METADATA }}
+          BUILD_UPDATER_PUBLIC_KEY: ${{ vars.BUILD_UPDATER_PUBLIC_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        shell: pwsh
+        run: |
+          # GitHub masks the JSON secret as a whole. The signing client may
+          # also mention individual fields in its diagnostics.
+          $metadata = $env:AZURE_SIGNING_METADATA | ConvertFrom-Json
+          foreach ($name in ($metadata.CodeSigningAccountName, $metadata.CertificateProfileName)) {
+            if (!$name -or $name -match '[\r\n]') { throw 'Invalid Artifact Signing metadata.' }
+            Write-Output "::add-mask::$name"
+          }
+          pnpm release:desktop
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OneMinute-Build-windows-x86_64
+          # Upload this directory's contents directly at the artifact root.
+          path: src-tauri/target/release/bundle/updates/v${{ inputs.version }}/windows-x86_64/
+          if-no-files-found: error
+          compression-level: 0

@@ -1,0 +1,60 @@
+:root {
+  --ui-background: #0d0d0c;
+  --ui-raised: #181817;
+  --ws-default-accent: #4fd1a1;
+  --ws-accent: var(--ui-accent-dark, var(--ws-default-accent));
+  --ws-selected: color-mix(in srgb, var(--ws-accent) 12%, var(--ui-raised));
+  accent-color: var(--ws-accent);
+  --ui-font-size: 13px;
+  --ui-text-9: calc(var(--ui-font-size) * 9 / 13);
+  --ui-text-10: calc(var(--ui-font-size) * 10 / 13);
+  --ui-text-11: calc(var(--ui-font-size) * 11 / 13);
+  --ui-text-12: calc(var(--ui-font-size) * 12 / 13);
+  --ui-text-13: var(--ui-font-size);
+  --ui-text-14: calc(var(--ui-font-size) * 14 / 13);
+  --ui-text-15: calc(var(--ui-font-size) * 15 / 13);
+  --ui-text-16: calc(var(--ui-font-size) * 16 / 13);
+  --ui-text-18: calc(var(--ui-font-size) * 18 / 13);
+  --ui-text-20: calc(var(--ui-font-size) * 20 / 13);
+  --ui-text-24: calc(var(--ui-font-size) * 24 / 13);
+  --ui-text-26: calc(var(--ui-font-size) * 26 / 13);
+  --ui-text-28: calc(var(--ui-font-size) * 28 / 13);
+  font-size: var(--ui-text-16);
+  font-family: var(--ui-family, Inter), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #e8e8e8;
+  background: var(--ui-background);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color-scheme: dark;
+  font-weight: 400;
+}
+
+.workspace, .release-notes {
+  --ws-bg: var(--ui-background); --ws-panel: #131312; --ws-raised: var(--ui-raised);
+  --ws-border: #2d2d2d; --ws-text: #e8e8e8; --ws-muted: #858585;
+  --ws-delete-bg: #a83232; --ws-warning: #efaa47;
+}
+.workspace[data-theme="light"], .release-notes[data-theme="light"] {
+  color-scheme: light;
+  --ws-bg: #fff; --ws-panel: #f7f7f6; --ws-raised: #eee; --ws-border: #dededc;
+  --ws-text: #202020; --ws-muted: #686866; --ws-default-accent: #286951; --ws-accent: var(--ui-accent-light, var(--ws-default-accent)); --ws-warning: #985500;
+  --ws-selected: color-mix(in srgb, var(--ws-accent) 11%, var(--ws-bg));
+  accent-color: var(--ws-accent);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 280px; }
+button { font: inherit; }
+.window-drag-region { position: fixed; top: 0; left: 0; right: 0; height: 28px; z-index: 1000; user-select: none; }
+/* The IDE provides its own title-bar drag region. The fallback must not cover its controls. */
+.window-drag-region:has(~ .workspace) { display: none; }
+
+.session-loading {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  color: #929292;
+  font-size: var(--ui-text-14);
+}

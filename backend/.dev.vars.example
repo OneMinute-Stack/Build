@@ -1,0 +1,6 @@
+# Worker-only secrets. Never distribute these to desktop clients.
+# Generate AUTH_SIGNING_KEY as 32 random bytes encoded as hex.
+AUTH_SIGNING_KEY=
+OPENAI_API_KEY=
+ONE_MINUTE_LOGS_API_KEY=
+# NODE_ENV is configured in wrangler.jsonc: development locally, production when deployed.

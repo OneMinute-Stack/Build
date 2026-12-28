@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 620" font-family="Inter, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<style>.mono { font-family: "Geist Mono", Menlo, Consolas, monospace }</style>
+<rect x="44" y="0" width="1056" height="38" fill="#111112"/>
+<rect x="44" y="38" width="1056" height="1" fill="#232326"/>
+<rect x="52.5" y="6.5" width="135" height="25" rx="6" fill="#1c1c1f" stroke="#2b2b2f"/>
+<svg x="62" y="12" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a4a4ad" stroke-width="1.8"><path d="M3 4H21V20H3Z M9 4V20 M15 4V20"/></svg>
+<text x="82" y="23.38" fill="#ededf0" font-size="12.5" font-weight="500">Checkout flow</text>
+<rect x="44" y="39" width="352" height="581" fill="#131314"/>
+<svg x="60" y="52" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a4a4ad" stroke-width="1.5"><rect x="3" y="3" width="7" height="6" rx="1"/><rect x="14" y="3" width="7" height="9" rx="1"/><rect x="3" y="12" width="7" height="9" rx="1"/><rect x="14" y="15" width="7" height="6" rx="1"/></svg>
+<text x="82" y="63.55" fill="#e6e6ea" font-size="13" font-weight="530">Research</text>
+<text x="380" y="62.85" fill="#5f5f66" font-size="11" text-anchor="end" class="mono">01</text>
+<rect x="44" y="79" width="352" height="1" fill="#232326"/>
+<text x="62" y="115.25" fill="#ededf0" font-size="15" font-weight="600" letter-spacing="-0.2">Checkout research</text>
+<text x="62" y="137.85" fill="#5f5f66" font-size="11" class="mono">3 sources · updated 2m ago</text>
+<text x="62" y="169.63" fill="#a4a4ad" font-size="13" font-weight="430">Guest checkout reduces drop-off. Keep the form</text>
+<text x="62" y="189.78" fill="#a4a4ad" font-size="13" font-weight="430">to a single column and confirm the total before</text>
+<text x="62" y="209.93" fill="#a4a4ad" font-size="13" font-weight="430">payment.</text>
+<rect x="62" y="233" width="316" height="58" fill="#4fd1a10d"/>
+<rect x="62" y="233" width="2" height="58" fill="#4fd1a1"/>
+<text x="76" y="252.68" fill="#4fd1a1" font-size="10.5" class="mono" letter-spacing="1">FINDING</text>
+<text x="76" y="276.55" fill="#e6e6ea" font-size="13" font-weight="500">Show the order total right above Pay.</text>
+<text x="62" y="324.68" fill="#5f5f66" font-size="10.5" class="mono" letter-spacing="1">SOURCES</text>
+<svg x="62" y="342" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6c6c74" stroke-width="1.8"><path d="M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0 M2 12h20 M12 2q-8 10 0 20q8-10 0-20"/></svg>
+<text x="84" y="353.38" fill="#8a8a92" font-size="12.5" font-weight="430">baymard.com/blog/checkout-flow</text>
+<svg x="62" y="370" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6c6c74" stroke-width="1.8"><path d="M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0 M2 12h20 M12 2q-8 10 0 20q8-10 0-20"/></svg>
+<text x="84" y="381.38" fill="#8a8a92" font-size="12.5" font-weight="430">docs.stripe.com/payments/checkout</text>
+<svg x="62" y="398" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6c6c74" stroke-width="1.8"><path d="M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0 M2 12h20 M12 2q-8 10 0 20q8-10 0-20"/></svg>
+<text x="84" y="409.38" fill="#8a8a92" font-size="12.5" font-weight="430">web.dev/learn/forms</text>
+<rect x="396" y="39" width="352" height="581" fill="#0e0e0f"/>
+<rect x="396" y="39" width="352" height="40" fill="#131314"/>
+<rect x="396" y="39" width="1" height="581" fill="#232326"/>
+<svg x="412" y="52" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a4a4ad" stroke-width="1.5"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"></path><circle cx="13.5" cy="6.5" r=".5" fill="#a4a4ad"></circle><circle cx="17.5" cy="10.5" r=".5" fill="#a4a4ad"></circle><circle cx="6.5" cy="12.5" r=".5" fill="#a4a4ad"></circle><circle cx="8.5" cy="7.5" r=".5" fill="#a4a4ad"></circle></svg>
+<text x="434" y="63.55" fill="#e6e6ea" font-size="13" font-weight="530">Design</text>
+<text x="732" y="62.85" fill="#5f5f66" font-size="11" text-anchor="end" class="mono">02</text>
+<rect x="396" y="79" width="352" height="1" fill="#232326"/>
+<rect x="447.5" y="109.5" width="249" height="329" rx="10" fill="#18181a" stroke="#2c2c30"/>
+<text x="465" y="141.25" fill="#ededf0" font-size="15" font-weight="600" letter-spacing="-0.2">Checkout</text>
+<text x="465" y="169.85" fill="#6c6c74" font-size="11" font-weight="500">Email</text>
+<rect x="465.5" y="177.5" width="213" height="29" rx="6" fill="#141416" stroke="#2c2c30"/>
+<text x="475" y="196.2" fill="#5f5f66" font-size="12" font-weight="430">you@domain.com</text>
+<text x="465" y="227.85" fill="#6c6c74" font-size="11" font-weight="500">Card</text>
+<rect x="465.5" y="235.5" width="213" height="29" rx="6" fill="#141416" stroke="#2c2c30"/>
+<text x="475" y="254.03" fill="#5f5f66" font-size="11.5" class="mono">4242 4242 4242 4242</text>
+<rect x="465" y="281" width="214" height="1" fill="#26262a"/>
+<text x="465" y="305.38" fill="#8a8a92" font-size="12.5" font-weight="430">Subtotal</text>
+<text x="679" y="305.38" fill="#a4a4ad" font-size="12.5" text-anchor="end" font-weight="450">$128.00</text>
+<text x="465" y="327.38" fill="#8a8a92" font-size="12.5" font-weight="430">Tax</text>
+<text x="679" y="327.38" fill="#a4a4ad" font-size="12.5" text-anchor="end" font-weight="450">$8.40</text>
+<text x="465" y="357.55" fill="#ededf0" font-size="13" font-weight="600">Total</text>
+<text x="679" y="357.55" fill="#ededf0" font-size="13" text-anchor="end" font-weight="600">$136.40</text>
+<rect x="458.5" y="337.5" width="227" height="31" fill="#00000000" stroke="#4fd1a1"/>
+<rect x="455.5" y="334.5" width="5" height="5" fill="#18181a" stroke="#4fd1a1"/>
+<rect x="683.5" y="334.5" width="5" height="5" fill="#18181a" stroke="#4fd1a1"/>
+<rect x="455.5" y="366.5" width="5" height="5" fill="#18181a" stroke="#4fd1a1"/>
+<rect x="683.5" y="366.5" width="5" height="5" fill="#18181a" stroke="#4fd1a1"/>
+<rect x="465" y="383" width="214" height="36" rx="7" fill="#ededf0"/>
+<text x="572" y="405.55" fill="#111113" font-size="13" text-anchor="middle" font-weight="600">Pay $136.40</text>
+<rect x="748" y="39" width="352" height="581" fill="#131314"/>
+<rect x="748" y="39" width="1" height="581" fill="#232326"/>
+<svg x="764" y="52" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a4a4ad" stroke-width="1.8"><path d="M8 7L3 12L8 17 M16 7L21 12L16 17"/></svg>
+<text x="786" y="63.55" fill="#e6e6ea" font-size="13" font-weight="530">Code</text>
+<text x="1084" y="62.85" fill="#5f5f66" font-size="11" text-anchor="end" class="mono">03</text>
+<rect x="748" y="79" width="352" height="1" fill="#232326"/>
+<text x="764" y="102.85" fill="#5f5f66" font-size="11" class="mono">components / summary.tsx</text>
+<rect x="749" y="229" width="351" height="22" fill="#4fd1a10f"/>
+<rect x="749" y="229" width="2" height="22" fill="#4fd1a1"/>
+<text x="774" y="134.02" fill="#45454b" font-size="11.5" text-anchor="end" class="mono">1</text>
+<text x="774" y="156.02" fill="#45454b" font-size="11.5" text-anchor="end" class="mono">2</text>
+<text x="774" y="178.02" fill="#45454b" font-size="11.5" text-anchor="end" class="mono">3</text>
+<text x="774" y="200.02" fill="#45454b" font-size="11.5" text-anchor="end" class="mono">4</text>
+<text x="774" y="222.02" fill="#45454b" font-size="11.5" text-anchor="end" class="mono">5</text>
+<text x="774" y="244.02" fill="#45454b" font-size="11.5" text-anchor="end" class="mono">6</text>
+<text x="774" y="266.02" fill="#45454b" font-size="11.5" text-anchor="end" class="mono">7</text>
+<text x="774" y="288.02" fill="#45454b" font-size="11.5" text-anchor="end" class="mono">8</text>
+<text x="774" y="310.02" fill="#45454b" font-size="11.5" text-anchor="end" class="mono">9</text>
+<text x="782" y="134.03" fill="#b39df3" font-size="11.5" class="mono">export function</text>
+<text x="892.4" y="134.03" fill="#7fb4f5" font-size="11.5" class="mono">Summary</text>
+<text x="940.7" y="134.03" fill="#cfcfd6" font-size="11.5" class="mono">({ cart }) {</text>
+<text x="795.8" y="156.03" fill="#b39df3" font-size="11.5" class="mono">const</text>
+<text x="837.2" y="156.03" fill="#cfcfd6" font-size="11.5" class="mono">total = cart.sub + cart.tax</text>
+<text x="795.8" y="200.03" fill="#b39df3" font-size="11.5" class="mono">return</text>
+<text x="844.1" y="200.03" fill="#cfcfd6" font-size="11.5" class="mono">(</text>
+<text x="809.6" y="222.03" fill="#7fb4f5" font-size="11.5" class="mono">&lt;Row</text>
+<text x="844.1" y="222.03" fill="#9ccfd8" font-size="11.5" class="mono">label</text>
+<text x="878.6" y="222.03" fill="#e3b97f" font-size="11.5" class="mono">="Items"</text>
+<text x="940.7" y="222.03" fill="#9ccfd8" font-size="11.5" class="mono">value</text>
+<text x="975.2" y="222.03" fill="#cfcfd6" font-size="11.5" class="mono">={cart.sub} /></text>
+<text x="809.6" y="244.03" fill="#7fb4f5" font-size="11.5" class="mono">&lt;Row</text>
+<text x="844.1" y="244.03" fill="#9ccfd8" font-size="11.5" class="mono">label</text>
+<text x="878.6" y="244.03" fill="#e3b97f" font-size="11.5" class="mono">="Total"</text>
+<text x="940.7" y="244.03" fill="#9ccfd8" font-size="11.5" class="mono">value</text>
+<text x="975.2" y="244.03" fill="#cfcfd6" font-size="11.5" class="mono">={total} /></text>
+<text x="809.6" y="266.02" fill="#7fb4f5" font-size="11.5" class="mono">&lt;Pay</text>
+<text x="844.1" y="266.02" fill="#9ccfd8" font-size="11.5" class="mono">amount</text>
+<text x="885.5" y="266.02" fill="#cfcfd6" font-size="11.5" class="mono">={total} /></text>
+<text x="795.8" y="288.02" fill="#cfcfd6" font-size="11.5" class="mono">)</text>
+<text x="782" y="310.02" fill="#cfcfd6" font-size="11.5" class="mono">}</text>
+<rect x="766" y="346" width="6" height="6" rx="3" fill="#4fd1a1"/>
+<text x="780" y="352.85" fill="#8a8a92" font-size="11" class="mono">Linked to Design · Total row</text>
+<rect x="386.5" y="49.5" width="19" height="19" rx="10" fill="#131314" stroke="#2e2e32"/>
+<svg x="390" y="53" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8a8a92" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>
+<rect x="738.5" y="49.5" width="19" height="19" rx="10" fill="#131314" stroke="#2e2e32"/>
+<svg x="742" y="53" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8a8a92" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>
+</svg>

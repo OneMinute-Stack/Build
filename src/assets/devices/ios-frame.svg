@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="334" height="650" viewBox="0 0 334 650" font-family="Inter, -apple-system, Arial, sans-serif">
+  <defs>
+    <linearGradient id="ios-key0-fill" gradientUnits="userSpaceOnUse" x1="-1.1102e-15" y1="13.5" x2="5.0000" y2="13.5">
+      <stop offset="0" stop-color="#3b3937"/>
+      <stop offset="0.3333" stop-color="#dfdfda"/>
+      <stop offset="0.6666" stop-color="#716f6a"/>
+      <stop offset="1" stop-color="#383737"/>
+    </linearGradient>
+    <linearGradient id="ios-key1-fill" gradientUnits="userSpaceOnUse" x1="-1.1102e-15" y1="24.5" x2="5.0000" y2="24.5">
+      <stop offset="0" stop-color="#3b3937"/>
+      <stop offset="0.3333" stop-color="#dfdfda"/>
+      <stop offset="0.6666" stop-color="#716f6a"/>
+      <stop offset="1" stop-color="#383737"/>
+    </linearGradient>
+    <linearGradient id="ios-key2-fill" gradientUnits="userSpaceOnUse" x1="-1.1102e-15" y1="24.5" x2="5.0000" y2="24.5">
+      <stop offset="0" stop-color="#3b3937"/>
+      <stop offset="0.3333" stop-color="#dfdfda"/>
+      <stop offset="0.6666" stop-color="#716f6a"/>
+      <stop offset="1" stop-color="#383737"/>
+    </linearGradient>
+    <linearGradient id="ios-key3-fill" gradientUnits="userSpaceOnUse" x1="-2.2204e-15" y1="38.5" x2="5.0000" y2="38.5">
+      <stop offset="0" stop-color="#3b3937"/>
+      <stop offset="0.3333" stop-color="#dfdfda"/>
+      <stop offset="0.6666" stop-color="#716f6a"/>
+      <stop offset="1" stop-color="#383737"/>
+    </linearGradient>
+    <linearGradient id="ios-wall-fill" gradientUnits="userSpaceOnUse" x1="163.9999" y1="0" x2="164.0000" y2="650">
+      <stop offset="0" stop-color="#524f4d"/>
+      <stop offset="0.019" stop-color="#928f8c"/>
+      <stop offset="0.038" stop-color="#f4f2ea"/>
+      <stop offset="0.05" stop-color="#c1bdb7"/>
+      <stop offset="0.068" stop-color="#77716a"/>
+      <stop offset="0.082" stop-color="#514e4b"/>
+      <stop offset="0.11" stop-color="#716c67"/>
+      <stop offset="0.26" stop-color="#a39f99"/>
+      <stop offset="0.51" stop-color="#746f6b"/>
+      <stop offset="0.75" stop-color="#53504d"/>
+      <stop offset="0.9" stop-color="#817d7a"/>
+      <stop offset="0.924" stop-color="#44403e"/>
+      <stop offset="0.951" stop-color="#a9a7a3"/>
+      <stop offset="0.969" stop-color="#d1d0ce"/>
+      <stop offset="0.988" stop-color="#646462"/>
+      <stop offset="1" stop-color="#383636"/>
+    </linearGradient>
+    <linearGradient id="ios-rim-fill" gradientUnits="userSpaceOnUse" x1="-99.6500" y1="187.4145" x2="415.0500" y2="461.0854">
+      <stop offset="0" stop-color="#f4efeb"/>
+      <stop offset="0.08" stop-color="#807b76"/>
+      <stop offset="0.17" stop-color="#d5cfc7"/>
+      <stop offset="0.39" stop-color="#514c47"/>
+      <stop offset="0.67" stop-color="#c4beb7"/>
+      <stop offset="0.81" stop-color="#f8f3ed"/>
+      <stop offset="1" stop-color="#7c7770"/>
+    </linearGradient>
+    <linearGradient id="ios-gasket-stroke" gradientUnits="userSpaceOnUse" x1="-67.0567" y1="56.2672" x2="378.0567" y2="586.7327">
+      <stop offset="0" stop-color="#5b5957"/>
+      <stop offset="0.3333" stop-color="#0e0d0c"/>
+      <stop offset="0.6666" stop-color="#1e1c1b"/>
+      <stop offset="1" stop-color="#636260"/>
+    </linearGradient>
+    <linearGradient id="ios-rail-highlight-fill" gradientUnits="userSpaceOnUse" x1="0.4999" y1="0" x2="0.5000" y2="551">
+      <stop offset="0" stop-color="#ffffff00"/>
+      <stop offset="0.3333" stop-color="#ffffff5c"/>
+      <stop offset="0.6666" stop-color="#ffffff12"/>
+      <stop offset="1" stop-color="#ffffff00"/>
+    </linearGradient>
+    <linearGradient id="ios-key-inset-0-fill" gradientUnits="userSpaceOnUse" x1="-1.9984e-15" y1="38.5" x2="6.0000" y2="38.5">
+      <stop offset="0" stop-color="#e4e1dc"/>
+      <stop offset="0.3333" stop-color="#b4b3af"/>
+      <stop offset="0.6666" stop-color="#807f7b"/>
+      <stop offset="1" stop-color="#696764"/>
+    </linearGradient>
+    <radialGradient id="ios-lens-fill" gradientUnits="userSpaceOnUse" gradientTransform="translate(0 0) scale(8 8)" cx="0.6" cy="0.4" r="0.6">
+      <stop offset="0" stop-color="#193560"/>
+      <stop offset="0.5" stop-color="#10101f"/>
+      <stop offset="1" stop-color="#05050a"/>
+    </radialGradient>
+    <linearGradient id="ios-reflection-fill" gradientUnits="userSpaceOnUse" x1="-74.4048" y1="66.9944" x2="370.4048" y2="561.0055">
+      <stop offset="0" stop-color="#ffffff24"/>
+      <stop offset="0.19" stop-color="#ffffff06"/>
+      <stop offset="0.35" stop-color="#ffffff00"/>
+      <stop offset="0.78" stop-color="#ffffff00"/>
+      <stop offset="1" stop-color="#ffffff0c"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(0 0)">
+    <g transform="translate(0 119)">
+      <rect width="5" height="27" rx="2" fill="url(#ios-key0-fill)" stroke="#262626" stroke-width="0.5"/>
+    </g>
+    <g transform="translate(0 168)">
+      <rect width="5" height="49" rx="2" fill="url(#ios-key1-fill)" stroke="#262626" stroke-width="0.5"/>
+    </g>
+    <g transform="translate(0 231)">
+      <rect width="5" height="49" rx="2" fill="url(#ios-key2-fill)" stroke="#262626" stroke-width="0.5"/>
+    </g>
+    <g transform="translate(319 195)">
+      <rect width="5" height="77" rx="2" fill="url(#ios-key3-fill)" stroke="#262626" stroke-width="0.5"/>
+    </g>
+    <g transform="translate(3 0)">
+      <rect width="328" height="650" rx="55" fill="url(#ios-wall-fill)" stroke="#131313" stroke-width="0.6"/>
+    </g>
+    <g transform="translate(3.8 0.5)">
+      <rect width="315.4" height="648.5" rx="55" fill="url(#ios-rim-fill)" stroke="#f3f1e788" stroke-width="0.75"/>
+    </g>
+    <g transform="translate(3.2 69)">
+      <rect width="3.5" height="3" rx="0.4" fill="#484542"/>
+    </g>
+    <g transform="translate(316.5 69)">
+      <rect width="14" height="3" rx="0.4" fill="#484542"/>
+    </g>
+    <g transform="translate(3.2 575)">
+      <rect width="3.5" height="3" rx="0.4" fill="#484542"/>
+    </g>
+    <g transform="translate(316.5 575)">
+      <rect width="14" height="3" rx="0.4" fill="#484542"/>
+    </g>
+    <g transform="translate(6 3)">
+      <rect width="311" height="643" rx="53" fill="#060606" stroke="url(#ios-gasket-stroke)" stroke-width="1.1"/>
+    </g>
+    <g transform="translate(8 5)">
+      <rect width="307" height="639" rx="51" fill="#020204" stroke="#ffffff18" stroke-width="0.65"/>
+    </g>
+    <g transform="translate(329 49)">
+      <rect width="1" height="551" rx="0" fill="url(#ios-rail-highlight-fill)"/>
+    </g>
+    <g transform="translate(322 195)">
+      <rect width="6" height="77" rx="3" fill="url(#ios-key-inset-0-fill)" stroke="#363431" stroke-width="1"/>
+    </g>
+  </g>
+  <g transform="translate(118 20)">
+    <g transform="translate(0 0)">
+      <rect width="86" height="25" rx="16" fill="#030304"/>
+    </g>
+    <g transform="translate(69 8.5)">
+      <rect width="8" height="8" rx="4" fill="url(#ios-lens-fill)"/>
+    </g>
+    <g transform="translate(73 10)">
+      <rect width="1.7" height="1.7" rx="0.85" fill="#6168a555"/>
+    </g>
+  </g>
+  <g transform="translate(13 11)">
+    <rect width="296" height="628" rx="44" fill="url(#ios-reflection-fill)"/>
+  </g>
+</svg>

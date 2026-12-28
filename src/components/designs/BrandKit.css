@@ -1,0 +1,60 @@
+.brand-kit-workspace { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--ws-bg); }
+.brand-kit-workspace[hidden] { display: none; }
+.brand-kit-toolbar { display: flex; align-items: center; gap: 4px; min-height: 48px; flex-shrink: 0; padding: 8px 16px; border-bottom: 1px solid var(--ws-border); }
+.workspace .brand-kit-toolbar button { padding: 6px 16px; border-radius: 20px; color: var(--ws-muted); white-space: nowrap; }
+.workspace .brand-kit-toolbar button[aria-selected=true] { background: var(--ws-raised); color: var(--ws-text); }
+.brand-kit-content { flex: 1; min-height: 0; overflow: auto; padding: 32px; }
+.brand-kit-heading { margin-bottom: 32px; }
+.brand-kit-heading > span, .brand-kit-heading p { color: var(--ws-muted); }
+.brand-kit-heading > span { overflow-wrap: anywhere; }
+.brand-kit-heading h1 { margin: 8px 0; font-size: var(--ui-text-24); font-weight: 600; }
+.brand-kit-heading p { margin: 0; line-height: 1.5; }
+.brand-kit-content h2 { margin: 0 0 8px; font-size: var(--ui-text-16); font-weight: 500; }
+.brand-kit-intro { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 24px; }
+.brand-kit-intro > svg { width: 24px; height: 24px; flex-shrink: 0; color: var(--ws-accent); }
+.brand-kit-intro p { margin: 0; color: var(--ws-muted); line-height: 1.5; }
+.brand-kit-overview-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; max-width: 720px; }
+.workspace .brand-kit-overview-links button { display: flex; align-items: center; gap: 12px; padding: 20px; border: 1px solid var(--ws-border); border-radius: 8px; text-align: left; }
+.brand-kit-overview-links button > svg { width: 18px; height: 18px; flex-shrink: 0; color: var(--ws-muted); }
+.brand-kit-overview-links button > svg:last-child { width: 14px; height: 14px; margin-left: auto; }
+.brand-kit-overview-links button > span { display: grid; gap: 6px; }
+.brand-kit-overview-links strong { font-weight: 500; }
+.brand-kit-overview-links span span { color: var(--ws-muted); line-height: 1.5; }
+.brand-kit-empty { display: flex; align-items: center; flex-direction: column; justify-content: center; min-height: 240px; padding: 24px; text-align: center; border: 1px dashed var(--ws-border); border-radius: 8px; max-width: 720px; }
+.brand-kit-empty > svg { width: 28px; height: 28px; margin-bottom: 16px; color: var(--ws-muted); }
+.brand-kit-empty p { margin: 0; color: var(--ws-muted); line-height: 1.5; }
+.brand-kit-empty > span { margin-top: 16px; color: var(--ws-muted); font-size: var(--ui-text-12); }
+@media (max-width: 640px) { .brand-kit-content { padding: 20px; } .brand-kit-toolbar { padding-inline: 8px; gap: 0; } .workspace .brand-kit-toolbar button { padding-inline: 12px; } }
+.brand-variables { max-width: 1040px; }
+.brand-variables > header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 20px; }
+.brand-variables > header p { margin: 0; }
+.workspace .brand-variables > header > button { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--ws-border); border-radius: 6px; white-space: nowrap; }
+.brand-variable-table { overflow-x: auto; }
+.brand-variable-table table { width: 100%; border-collapse: collapse; text-align: left; }
+.brand-variable-table th, .brand-variable-table td { padding: 12px; border-bottom: 1px solid var(--ws-border); font-weight: 400; }
+.brand-variable-table thead { color: var(--ws-muted); }
+.brand-variable-table th[scope=row] { overflow-wrap: anywhere; min-width: 120px; }
+.brand-variable-values { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 4px 0; }
+.brand-variable-values > span { display: inline-flex; align-items: center; gap: 8px; overflow-wrap: anywhere; }
+.brand-variable-values i { width: 18px; height: 18px; border: 1px solid var(--ws-border); border-radius: 4px; flex-shrink: 0; }
+.brand-variable-dialog { width: min(600px, calc(100vw - 32px)); max-height: calc(100svh - 48px); overflow: auto; }
+.brand-variable-dialog label { display: grid; gap: 8px; margin: 12px 0; }
+.brand-variable-dialog input, .brand-variable-dialog select { width: 100%; min-width: 0; padding: 8px; font: inherit; color: var(--ws-text); background: var(--ws-bg); border: 1px solid var(--ws-border); border-radius: 4px; }
+.brand-variable-theme-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+.brand-variable-theme-fields fieldset { min-width: 0; border: 1px solid var(--ws-border); border-radius: 6px; padding: 12px; }
+.brand-variable-color { display: flex; gap: 8px; }
+.brand-variable-color input[type=color] { width: 36px; height: 36px; padding: 3px; flex-shrink: 0; }
+.brand-variable-dialog select { min-height: 40px; }
+.brand-variable-background { display: grid; gap: 8px; margin: 12px 0; }
+.workspace .brand-color-swatch { width: 36px; height: 36px; padding: 4px; border: 1px solid var(--ws-border); border-radius: 4px; flex-shrink: 0; }
+.brand-color-swatch span { display: block; width: 100%; height: 100%; border-radius: 2px; }
+.brand-color-controls { margin-top: 12px; padding: 12px; border: 1px solid var(--ws-border); border-radius: 6px; background: var(--ws-panel); }
+.brand-color-controls-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; font-size: var(--ui-text-11); color: var(--ws-muted); }
+.brand-color-controls-heading > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.workspace .brand-color-controls-heading button { display: grid; place-items: center; flex-shrink: 0; width: 20px; height: 20px; padding: 0; border-radius: 4px; color: var(--ws-muted); }
+.brand-variable-dialog .brand-color-controls input[type=range] { padding: 0; height: 16px; border: 0; accent-color: var(--ws-accent); }
+.brand-variable-dialog .brand-color-hue { appearance: none; background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); border-radius: 8px; }
+.brand-color-sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.brand-variable-dialog .brand-color-controls label { font-size: var(--ui-text-12); color: var(--ws-muted); }
+.workspace .brand-color-controls > button { padding: 6px 12px; border: 1px solid var(--ws-border); border-radius: 4px; }
+.workspace .brand-kit-content > [role=tabpanel]:focus-visible { outline: none; }

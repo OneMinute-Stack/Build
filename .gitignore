@@ -1,0 +1,56 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.tsbuildinfo
+public/excalidraw/
+*.local
+
+# Local credentials (never commit development environment files)
+.env
+.env.*
+!.env.example
+
+# Editor directories and files
+.vscode/
+/.codex/
+/.mcp.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Verified build-time formatter artifacts
+src-tauri/binaries/dprint-*
+src-tauri/formatting/plugins/*.wasm
+
+# Local OMA release candidate runtime
+/.oma-local/
+
+# Generated official agent SDK bundle
+/src-tauri/agents/*.mjs
+/src-tauri/agents/*NOTICE.md
+/tests
+
+# Screenshots and logs of the last end-to-end run
+/e2e/report/
+
+# Local workspace data (boards, designs, preferences). Only shared skills are
+# public: the app downloads them from .oneminute/skills on master.
+/.oneminute/*
+!/.oneminute/skills/
+
+# Pinned private Node runtime for desktop provider bridges
+/src-tauri/binaries/build-node-*
+/src-tauri/binaries/node-v*

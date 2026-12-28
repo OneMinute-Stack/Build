@@ -1,0 +1,3594 @@
+[
+  {
+    "id": "individual-plan",
+    "name": "Individual plan",
+    "category": "Pricing",
+    "description": "",
+    "newest": 51,
+    "trending": false,
+    "node": {
+      "id": "layer-715",
+      "name": "Individual plan",
+      "kind": "frame",
+      "children": [
+        {
+          "id": "layer-696",
+          "name": "PERSONAL",
+          "kind": "text",
+          "children": [],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 51,
+            "height": 16
+          },
+          "layout": {
+            "mode": "free",
+            "gap": 0,
+            "padding": 0,
+            "width": "hug",
+            "height": "hug"
+          },
+          "style": {
+            "fill": "#a5acb8",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false,
+          "bindings": {
+            "fill": {
+              "token": "library.muted",
+              "light": "#606875",
+              "dark": "#a5acb8"
+            }
+          },
+          "text": "PERSONAL",
+          "typography": {
+            "fontFamily": "Arial, sans-serif",
+            "fontSize": 11,
+            "fontWeight": 600,
+            "lineHeight": 1.45,
+            "align": "left",
+            "wrap": "nowrap"
+          }
+        },
+        {
+          "id": "layer-697",
+          "name": "A space for your ideas",
+          "kind": "text",
+          "children": [],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 280,
+            "height": 27
+          },
+          "layout": {
+            "mode": "free",
+            "gap": 0,
+            "padding": 0,
+            "width": "fixed",
+            "height": "hug"
+          },
+          "style": {
+            "fill": "#f2f3f5",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false,
+          "bindings": {
+            "fill": {
+              "token": "library.ink",
+              "light": "#20242c",
+              "dark": "#f2f3f5"
+            }
+          },
+          "text": "A space for your ideas",
+          "typography": {
+            "fontFamily": "Arial, sans-serif",
+            "fontSize": 18,
+            "fontWeight": 600,
+            "lineHeight": 1.45,
+            "align": "left",
+            "wrap": "wrap"
+          }
+        },
+        {
+          "id": "layer-698",
+          "name": "For independent makers getting their next project off the ground.",
+          "kind": "text",
+          "children": [],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 280,
+            "height": 19
+          },
+          "layout": {
+            "mode": "free",
+            "gap": 0,
+            "padding": 0,
+            "width": "fixed",
+            "height": "hug"
+          },
+          "style": {
+            "fill": "#a5acb8",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false,
+          "bindings": {
+            "fill": {
+              "token": "library.muted",
+              "light": "#606875",
+              "dark": "#a5acb8"
+            }
+          },
+          "text": "For independent makers getting their next project off the ground.",
+          "typography": {
+            "fontFamily": "Arial, sans-serif",
+            "fontSize": 13,
+            "fontWeight": 400,
+            "lineHeight": 1.45,
+            "align": "left",
+            "wrap": "wrap"
+          }
+        },
+        {
+          "id": "layer-701",
+          "name": "Row",
+          "kind": "frame",
+          "children": [
+            {
+              "id": "layer-699",
+              "name": "$0",
+              "kind": "text",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 80,
+                "height": 53
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "fixed",
+                "height": "hug"
+              },
+              "style": {
+                "fill": "#f2f3f5",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.ink",
+                  "light": "#20242c",
+                  "dark": "#f2f3f5"
+                }
+              },
+              "text": "$0",
+              "typography": {
+                "fontFamily": "Arial, sans-serif",
+                "fontSize": 36,
+                "fontWeight": 600,
+                "lineHeight": 1.45,
+                "align": "left",
+                "wrap": "wrap"
+              }
+            },
+            {
+              "id": "layer-700",
+              "name": "forever",
+              "kind": "text",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 52,
+                "height": 19
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "hug",
+                "height": "hug"
+              },
+              "style": {
+                "fill": "#a5acb8",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.muted",
+                  "light": "#606875",
+                  "dark": "#a5acb8"
+                }
+              },
+              "text": "forever",
+              "typography": {
+                "fontFamily": "Arial, sans-serif",
+                "fontSize": 13,
+                "fontWeight": 400,
+                "lineHeight": 1.45,
+                "align": "left",
+                "wrap": "nowrap"
+              }
+            }
+          ],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 280,
+            "height": 53
+          },
+          "layout": {
+            "mode": "horizontal",
+            "gap": 12,
+            "padding": 0,
+            "width": "fixed",
+            "height": "hug",
+            "align": "center"
+          },
+          "style": {
+            "fill": "#00000000",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false
+        },
+        {
+          "id": "layer-703",
+          "name": "Get started free",
+          "kind": "frame",
+          "children": [
+            {
+              "id": "layer-702",
+              "name": "Get started free",
+              "kind": "text",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 119,
+                "height": 19
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "hug",
+                "height": "hug"
+              },
+              "style": {
+                "fill": "#f2f3f5",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.ink",
+                  "light": "#20242c",
+                  "dark": "#f2f3f5"
+                }
+              },
+              "text": "Get started free",
+              "typography": {
+                "fontFamily": "Arial, sans-serif",
+                "fontSize": 13,
+                "fontWeight": 500,
+                "lineHeight": 1.45,
+                "align": "left",
+                "wrap": "nowrap"
+              }
+            }
+          ],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 280,
+            "height": 39
+          },
+          "layout": {
+            "mode": "horizontal",
+            "gap": 8,
+            "padding": 10,
+            "width": "fixed",
+            "height": "hug",
+            "align": "center",
+            "justify": "center"
+          },
+          "style": {
+            "fill": "#17181b",
+            "opacity": 1,
+            "radius": 6,
+            "stroke": "#34373e",
+            "strokeWidth": 1
+          },
+          "hidden": false,
+          "locked": false,
+          "bindings": {
+            "fill": {
+              "token": "library.surface",
+              "light": "#ffffff",
+              "dark": "#17181b"
+            },
+            "stroke": {
+              "token": "library.edge",
+              "light": "#dce0e5",
+              "dark": "#34373e"
+            }
+          },
+          "semantics": {
+            "tag": "button",
+            "slot": "button"
+          }
+        },
+        {
+          "id": "layer-704",
+          "name": "Divider",
+          "kind": "rectangle",
+          "children": [],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 280,
+            "height": 1
+          },
+          "layout": {
+            "mode": "free",
+            "gap": 0,
+            "padding": 0,
+            "width": "fixed",
+            "height": "fixed"
+          },
+          "style": {
+            "fill": "#34373e",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false,
+          "bindings": {
+            "fill": {
+              "token": "library.edge",
+              "light": "#dce0e5",
+              "dark": "#34373e"
+            }
+          }
+        },
+        {
+          "id": "layer-707",
+          "name": "Row",
+          "kind": "frame",
+          "children": [
+            {
+              "id": "layer-705",
+              "name": "Status indicator",
+              "kind": "ellipse",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 4,
+                "height": 4
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "fixed",
+                "height": "fixed"
+              },
+              "style": {
+                "fill": "#a5acb8",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.muted",
+                  "light": "#606875",
+                  "dark": "#a5acb8"
+                }
+              }
+            },
+            {
+              "id": "layer-706",
+              "name": "3 active projects",
+              "kind": "text",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 264,
+                "height": 19
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "fixed",
+                "height": "hug"
+              },
+              "style": {
+                "fill": "#f2f3f5",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.ink",
+                  "light": "#20242c",
+                  "dark": "#f2f3f5"
+                }
+              },
+              "text": "3 active projects",
+              "typography": {
+                "fontFamily": "Arial, sans-serif",
+                "fontSize": 13,
+                "fontWeight": 400,
+                "lineHeight": 1.45,
+                "align": "left",
+                "wrap": "wrap"
+              }
+            }
+          ],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 280,
+            "height": 19
+          },
+          "layout": {
+            "mode": "horizontal",
+            "gap": 12,
+            "padding": 0,
+            "width": "fixed",
+            "height": "hug",
+            "align": "center"
+          },
+          "style": {
+            "fill": "#00000000",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false
+        },
+        {
+          "id": "layer-710",
+          "name": "Row",
+          "kind": "frame",
+          "children": [
+            {
+              "id": "layer-708",
+              "name": "Status indicator",
+              "kind": "ellipse",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 4,
+                "height": 4
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "fixed",
+                "height": "fixed"
+              },
+              "style": {
+                "fill": "#a5acb8",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.muted",
+                  "light": "#606875",
+                  "dark": "#a5acb8"
+                }
+              }
+            },
+            {
+              "id": "layer-709",
+              "name": "Unlimited drafts",
+              "kind": "text",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 264,
+                "height": 19
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "fixed",
+                "height": "hug"
+              },
+              "style": {
+                "fill": "#f2f3f5",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.ink",
+                  "light": "#20242c",
+                  "dark": "#f2f3f5"
+                }
+              },
+              "text": "Unlimited drafts",
+              "typography": {
+                "fontFamily": "Arial, sans-serif",
+                "fontSize": 13,
+                "fontWeight": 400,
+                "lineHeight": 1.45,
+                "align": "left",
+                "wrap": "wrap"
+              }
+            }
+          ],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 280,
+            "height": 19
+          },
+          "layout": {
+            "mode": "horizontal",
+            "gap": 12,
+            "padding": 0,
+            "width": "fixed",
+            "height": "hug",
+            "align": "center"
+          },
+          "style": {
+            "fill": "#00000000",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false
+        },
+        {
+          "id": "layer-713",
+          "name": "Row",
+          "kind": "frame",
+          "children": [
+            {
+              "id": "layer-711",
+              "name": "Status indicator",
+              "kind": "ellipse",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 4,
+                "height": 4
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "fixed",
+                "height": "fixed"
+              },
+              "style": {
+                "fill": "#a5acb8",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.muted",
+                  "light": "#606875",
+                  "dark": "#a5acb8"
+                }
+              }
+            },
+            {
+              "id": "layer-712",
+              "name": "Community support",
+              "kind": "text",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 264,
+                "height": 19
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "fixed",
+                "height": "hug"
+              },
+              "style": {
+                "fill": "#f2f3f5",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.ink",
+                  "light": "#20242c",
+                  "dark": "#f2f3f5"
+                }
+              },
+              "text": "Community support",
+              "typography": {
+                "fontFamily": "Arial, sans-serif",
+                "fontSize": 13,
+                "fontWeight": 400,
+                "lineHeight": 1.45,
+                "align": "left",
+                "wrap": "wrap"
+              }
+            }
+          ],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 280,
+            "height": 19
+          },
+          "layout": {
+            "mode": "horizontal",
+            "gap": 12,
+            "padding": 0,
+            "width": "fixed",
+            "height": "hug",
+            "align": "center"
+          },
+          "style": {
+            "fill": "#00000000",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false
+        },
+        {
+          "id": "layer-714",
+          "name": "No credit card required.",
+          "kind": "text",
+          "children": [],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 280,
+            "height": 16
+          },
+          "layout": {
+            "mode": "free",
+            "gap": 0,
+            "padding": 0,
+            "width": "fixed",
+            "height": "hug"
+          },
+          "style": {
+            "fill": "#a5acb8",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false,
+          "bindings": {
+            "fill": {
+              "token": "library.muted",
+              "light": "#606875",
+              "dark": "#a5acb8"
+            }
+          },
+          "text": "No credit card required.",
+          "typography": {
+            "fontFamily": "Arial, sans-serif",
+            "fontSize": 11,
+            "fontWeight": 400,
+            "lineHeight": 1.45,
+            "align": "left",
+            "wrap": "wrap"
+          }
+        }
+      ],
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 328,
+        "height": 454.24
+      },
+      "layout": {
+        "mode": "vertical",
+        "gap": 18,
+        "padding": 24,
+        "width": "fixed",
+        "height": "hug",
+        "align": "start"
+      },
+      "style": {
+        "fill": "#17181b",
+        "opacity": 1,
+        "radius": 10,
+        "stroke": "#34373e",
+        "strokeWidth": 1
+      },
+      "hidden": false,
+      "locked": false,
+      "bindings": {
+        "fill": {
+          "token": "library.surface",
+          "light": "#ffffff",
+          "dark": "#17181b"
+        },
+        "stroke": {
+          "token": "library.edge",
+          "light": "#dce0e5",
+          "dark": "#34373e"
+        }
+      },
+      "semantics": {
+        "tag": "section",
+        "slot": "pricing"
+      }
+    }
+  },
+  {
+    "id": "team-plan",
+    "name": "Team plan",
+    "category": "Pricing",
+    "description": "",
+    "newest": 52,
+    "trending": false,
+    "node": {
+      "id": "layer-742",
+      "name": "Team plan",
+      "kind": "frame",
+      "children": [
+        {
+          "id": "layer-719",
+          "name": "Row",
+          "kind": "frame",
+          "children": [
+            {
+              "id": "layer-716",
+              "name": "TEAM",
+              "kind": "text",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 26,
+                "height": 16
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "hug",
+                "height": "hug"
+              },
+              "style": {
+                "fill": "#c4b5fd",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.violet",
+                  "light": "#6941bf",
+                  "dark": "#c4b5fd"
+                }
+              },
+              "text": "TEAM",
+              "typography": {
+                "fontFamily": "Arial, sans-serif",
+                "fontSize": 11,
+                "fontWeight": 600,
+                "lineHeight": 1.45,
+                "align": "left",
+                "wrap": "nowrap"
+              }
+            },
+            {
+              "id": "layer-718",
+              "name": "Most popular",
+              "kind": "frame",
+              "children": [
+                {
+                  "id": "layer-717",
+                  "name": "Most popular",
+                  "kind": "text",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 76,
+                    "height": 16
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "hug",
+                    "height": "hug"
+                  },
+                  "style": {
+                    "fill": "#c4b5fd",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.violet",
+                      "light": "#6941bf",
+                      "dark": "#c4b5fd"
+                    }
+                  },
+                  "text": "Most popular",
+                  "typography": {
+                    "fontFamily": "Arial, sans-serif",
+                    "fontSize": 11,
+                    "fontWeight": 500,
+                    "lineHeight": 1.45,
+                    "align": "left",
+                    "wrap": "nowrap"
+                  }
+                }
+              ],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 104,
+                "height": 28
+              },
+              "layout": {
+                "mode": "horizontal",
+                "gap": 0,
+                "padding": 6,
+                "width": "fixed",
+                "height": "hug",
+                "align": "center"
+              },
+              "style": {
+                "fill": "#30273e",
+                "opacity": 1,
+                "radius": 4
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.violetBg",
+                  "light": "#f1edfb",
+                  "dark": "#30273e"
+                }
+              }
+            }
+          ],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 280,
+            "height": 28
+          },
+          "layout": {
+            "mode": "horizontal",
+            "gap": 12,
+            "padding": 0,
+            "width": "fixed",
+            "height": "hug",
+            "align": "center",
+            "justify": "space-between"
+          },
+          "style": {
+            "fill": "#00000000",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false
+        },
+        {
+          "id": "layer-720",
+          "name": "Better work, together",
+          "kind": "text",
+          "children": [],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 280,
+            "height": 27
+          },
+          "layout": {
+            "mode": "free",
+            "gap": 0,
+            "padding": 0,
+            "width": "fixed",
+            "height": "hug"
+          },
+          "style": {
+            "fill": "#f2f3f5",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false,
+          "bindings": {
+            "fill": {
+              "token": "library.ink",
+              "light": "#20242c",
+              "dark": "#f2f3f5"
+            }
+          },
+          "text": "Better work, together",
+          "typography": {
+            "fontFamily": "Arial, sans-serif",
+            "fontSize": 18,
+            "fontWeight": 600,
+            "lineHeight": 1.45,
+            "align": "left",
+            "wrap": "wrap"
+          }
+        },
+        {
+          "id": "layer-721",
+          "name": "Shared tools for teams turning ambitious ideas into shipped work.",
+          "kind": "text",
+          "children": [],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 280,
+            "height": 19
+          },
+          "layout": {
+            "mode": "free",
+            "gap": 0,
+            "padding": 0,
+            "width": "fixed",
+            "height": "hug"
+          },
+          "style": {
+            "fill": "#a5acb8",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false,
+          "bindings": {
+            "fill": {
+              "token": "library.muted",
+              "light": "#606875",
+              "dark": "#a5acb8"
+            }
+          },
+          "text": "Shared tools for teams turning ambitious ideas into shipped work.",
+          "typography": {
+            "fontFamily": "Arial, sans-serif",
+            "fontSize": 13,
+            "fontWeight": 400,
+            "lineHeight": 1.45,
+            "align": "left",
+            "wrap": "wrap"
+          }
+        },
+        {
+          "id": "layer-726",
+          "name": "Row",
+          "kind": "frame",
+          "children": [
+            {
+              "id": "layer-722",
+              "name": "$18",
+              "kind": "text",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 80,
+                "height": 53
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "fixed",
+                "height": "hug"
+              },
+              "style": {
+                "fill": "#f2f3f5",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.ink",
+                  "light": "#20242c",
+                  "dark": "#f2f3f5"
+                }
+              },
+              "text": "$18",
+              "typography": {
+                "fontFamily": "Arial, sans-serif",
+                "fontSize": 36,
+                "fontWeight": 600,
+                "lineHeight": 1.45,
+                "align": "left",
+                "wrap": "wrap"
+              }
+            },
+            {
+              "id": "layer-725",
+              "name": "Content",
+              "kind": "frame",
+              "children": [
+                {
+                  "id": "layer-723",
+                  "name": "per member / month",
+                  "kind": "text",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 124,
+                    "height": 18
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "hug",
+                    "height": "hug"
+                  },
+                  "style": {
+                    "fill": "#a5acb8",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.muted",
+                      "light": "#606875",
+                      "dark": "#a5acb8"
+                    }
+                  },
+                  "text": "per member / month",
+                  "typography": {
+                    "fontFamily": "Arial, sans-serif",
+                    "fontSize": 12,
+                    "fontWeight": 400,
+                    "lineHeight": 1.45,
+                    "align": "left",
+                    "wrap": "nowrap"
+                  }
+                },
+                {
+                  "id": "layer-724",
+                  "name": "Billed annually",
+                  "kind": "text",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 95,
+                    "height": 16
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "hug",
+                    "height": "hug"
+                  },
+                  "style": {
+                    "fill": "#a5acb8",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.muted",
+                      "light": "#606875",
+                      "dark": "#a5acb8"
+                    }
+                  },
+                  "text": "Billed annually",
+                  "typography": {
+                    "fontFamily": "Arial, sans-serif",
+                    "fontSize": 11,
+                    "fontWeight": 400,
+                    "lineHeight": 1.45,
+                    "align": "left",
+                    "wrap": "nowrap"
+                  }
+                }
+              ],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 180,
+                "height": 36
+              },
+              "layout": {
+                "mode": "vertical",
+                "gap": 2,
+                "padding": 0,
+                "width": "fixed",
+                "height": "hug",
+                "align": "start"
+              },
+              "style": {
+                "fill": "#00000000",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false
+            }
+          ],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 280,
+            "height": 53
+          },
+          "layout": {
+            "mode": "horizontal",
+            "gap": 12,
+            "padding": 0,
+            "width": "fixed",
+            "height": "hug",
+            "align": "center"
+          },
+          "style": {
+            "fill": "#00000000",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false
+        },
+        {
+          "id": "layer-728",
+          "name": "Start a 14-day trial",
+          "kind": "frame",
+          "children": [
+            {
+              "id": "layer-727",
+              "name": "Start a 14-day trial",
+              "kind": "text",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 149,
+                "height": 19
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "hug",
+                "height": "hug"
+              },
+              "style": {
+                "fill": "#17181b",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.onStrong",
+                  "light": "#ffffff",
+                  "dark": "#17181b"
+                }
+              },
+              "text": "Start a 14-day trial",
+              "typography": {
+                "fontFamily": "Arial, sans-serif",
+                "fontSize": 13,
+                "fontWeight": 500,
+                "lineHeight": 1.45,
+                "align": "left",
+                "wrap": "nowrap"
+              }
+            }
+          ],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 280,
+            "height": 39
+          },
+          "layout": {
+            "mode": "horizontal",
+            "gap": 8,
+            "padding": 10,
+            "width": "fixed",
+            "height": "hug",
+            "align": "center",
+            "justify": "center"
+          },
+          "style": {
+            "fill": "#f1f3f6",
+            "opacity": 1,
+            "radius": 6
+          },
+          "hidden": false,
+          "locked": false,
+          "bindings": {
+            "fill": {
+              "token": "library.strong",
+              "light": "#252932",
+              "dark": "#f1f3f6"
+            }
+          },
+          "semantics": {
+            "tag": "button",
+            "slot": "button"
+          }
+        },
+        {
+          "id": "layer-729",
+          "name": "Divider",
+          "kind": "rectangle",
+          "children": [],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 280,
+            "height": 1
+          },
+          "layout": {
+            "mode": "free",
+            "gap": 0,
+            "padding": 0,
+            "width": "fixed",
+            "height": "fixed"
+          },
+          "style": {
+            "fill": "#34373e",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false,
+          "bindings": {
+            "fill": {
+              "token": "library.edge",
+              "light": "#dce0e5",
+              "dark": "#34373e"
+            }
+          }
+        },
+        {
+          "id": "layer-732",
+          "name": "Row",
+          "kind": "frame",
+          "children": [
+            {
+              "id": "layer-730",
+              "name": "Status indicator",
+              "kind": "ellipse",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 4,
+                "height": 4
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "fixed",
+                "height": "fixed"
+              },
+              "style": {
+                "fill": "#a5acb8",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.muted",
+                  "light": "#606875",
+                  "dark": "#a5acb8"
+                }
+              }
+            },
+            {
+              "id": "layer-731",
+              "name": "Unlimited projects",
+              "kind": "text",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 264,
+                "height": 19
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "fixed",
+                "height": "hug"
+              },
+              "style": {
+                "fill": "#f2f3f5",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.ink",
+                  "light": "#20242c",
+                  "dark": "#f2f3f5"
+                }
+              },
+              "text": "Unlimited projects",
+              "typography": {
+                "fontFamily": "Arial, sans-serif",
+                "fontSize": 13,
+                "fontWeight": 400,
+                "lineHeight": 1.45,
+                "align": "left",
+                "wrap": "wrap"
+              }
+            }
+          ],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 280,
+            "height": 19
+          },
+          "layout": {
+            "mode": "horizontal",
+            "gap": 12,
+            "padding": 0,
+            "width": "fixed",
+            "height": "hug",
+            "align": "center"
+          },
+          "style": {
+            "fill": "#00000000",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false
+        },
+        {
+          "id": "layer-735",
+          "name": "Row",
+          "kind": "frame",
+          "children": [
+            {
+              "id": "layer-733",
+              "name": "Status indicator",
+              "kind": "ellipse",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 4,
+                "height": 4
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "fixed",
+                "height": "fixed"
+              },
+              "style": {
+                "fill": "#a5acb8",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.muted",
+                  "light": "#606875",
+                  "dark": "#a5acb8"
+                }
+              }
+            },
+            {
+              "id": "layer-734",
+              "name": "Shared libraries & templates",
+              "kind": "text",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 264,
+                "height": 19
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "fixed",
+                "height": "hug"
+              },
+              "style": {
+                "fill": "#f2f3f5",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.ink",
+                  "light": "#20242c",
+                  "dark": "#f2f3f5"
+                }
+              },
+              "text": "Shared libraries & templates",
+              "typography": {
+                "fontFamily": "Arial, sans-serif",
+                "fontSize": 13,
+                "fontWeight": 400,
+                "lineHeight": 1.45,
+                "align": "left",
+                "wrap": "wrap"
+              }
+            }
+          ],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 280,
+            "height": 19
+          },
+          "layout": {
+            "mode": "horizontal",
+            "gap": 12,
+            "padding": 0,
+            "width": "fixed",
+            "height": "hug",
+            "align": "center"
+          },
+          "style": {
+            "fill": "#00000000",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false
+        },
+        {
+          "id": "layer-738",
+          "name": "Row",
+          "kind": "frame",
+          "children": [
+            {
+              "id": "layer-736",
+              "name": "Status indicator",
+              "kind": "ellipse",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 4,
+                "height": 4
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "fixed",
+                "height": "fixed"
+              },
+              "style": {
+                "fill": "#a5acb8",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.muted",
+                  "light": "#606875",
+                  "dark": "#a5acb8"
+                }
+              }
+            },
+            {
+              "id": "layer-737",
+              "name": "Advanced permissions",
+              "kind": "text",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 264,
+                "height": 19
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "fixed",
+                "height": "hug"
+              },
+              "style": {
+                "fill": "#f2f3f5",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.ink",
+                  "light": "#20242c",
+                  "dark": "#f2f3f5"
+                }
+              },
+              "text": "Advanced permissions",
+              "typography": {
+                "fontFamily": "Arial, sans-serif",
+                "fontSize": 13,
+                "fontWeight": 400,
+                "lineHeight": 1.45,
+                "align": "left",
+                "wrap": "wrap"
+              }
+            }
+          ],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 280,
+            "height": 19
+          },
+          "layout": {
+            "mode": "horizontal",
+            "gap": 12,
+            "padding": 0,
+            "width": "fixed",
+            "height": "hug",
+            "align": "center"
+          },
+          "style": {
+            "fill": "#00000000",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false
+        },
+        {
+          "id": "layer-741",
+          "name": "Row",
+          "kind": "frame",
+          "children": [
+            {
+              "id": "layer-739",
+              "name": "Status indicator",
+              "kind": "ellipse",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 4,
+                "height": 4
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "fixed",
+                "height": "fixed"
+              },
+              "style": {
+                "fill": "#a5acb8",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.muted",
+                  "light": "#606875",
+                  "dark": "#a5acb8"
+                }
+              }
+            },
+            {
+              "id": "layer-740",
+              "name": "Priority email support",
+              "kind": "text",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 264,
+                "height": 19
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "fixed",
+                "height": "hug"
+              },
+              "style": {
+                "fill": "#f2f3f5",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.ink",
+                  "light": "#20242c",
+                  "dark": "#f2f3f5"
+                }
+              },
+              "text": "Priority email support",
+              "typography": {
+                "fontFamily": "Arial, sans-serif",
+                "fontSize": 13,
+                "fontWeight": 400,
+                "lineHeight": 1.45,
+                "align": "left",
+                "wrap": "wrap"
+              }
+            }
+          ],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 280,
+            "height": 19
+          },
+          "layout": {
+            "mode": "horizontal",
+            "gap": 12,
+            "padding": 0,
+            "width": "fixed",
+            "height": "hug",
+            "align": "center"
+          },
+          "style": {
+            "fill": "#00000000",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false
+        }
+      ],
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 328,
+        "height": 469.14
+      },
+      "layout": {
+        "mode": "vertical",
+        "gap": 18,
+        "padding": 24,
+        "width": "fixed",
+        "height": "hug",
+        "align": "start"
+      },
+      "style": {
+        "fill": "#17181b",
+        "opacity": 1,
+        "radius": 10,
+        "stroke": "#34373e",
+        "strokeWidth": 1
+      },
+      "hidden": false,
+      "locked": false,
+      "bindings": {
+        "fill": {
+          "token": "library.surface",
+          "light": "#ffffff",
+          "dark": "#17181b"
+        },
+        "stroke": {
+          "token": "library.edge",
+          "light": "#dce0e5",
+          "dark": "#34373e"
+        }
+      },
+      "semantics": {
+        "tag": "section",
+        "slot": "pricing"
+      }
+    }
+  },
+  {
+    "id": "usage-pricing",
+    "name": "Usage pricing",
+    "category": "Pricing",
+    "description": "",
+    "newest": 53,
+    "trending": false,
+    "node": {
+      "id": "layer-765",
+      "name": "Usage pricing",
+      "kind": "frame",
+      "children": [
+        {
+          "id": "layer-743",
+          "name": "PAY AS YOU GO",
+          "kind": "text",
+          "children": [],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 82,
+            "height": 16
+          },
+          "layout": {
+            "mode": "free",
+            "gap": 0,
+            "padding": 0,
+            "width": "hug",
+            "height": "hug"
+          },
+          "style": {
+            "fill": "#a4bfff",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false,
+          "bindings": {
+            "fill": {
+              "token": "library.blue",
+              "light": "#2458c7",
+              "dark": "#a4bfff"
+            }
+          },
+          "text": "PAY AS YOU GO",
+          "typography": {
+            "fontFamily": "Arial, sans-serif",
+            "fontSize": 11,
+            "fontWeight": 600,
+            "lineHeight": 1.45,
+            "align": "left",
+            "wrap": "nowrap"
+          }
+        },
+        {
+          "id": "layer-744",
+          "name": "Only pay for what you use",
+          "kind": "text",
+          "children": [],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 280,
+            "height": 27
+          },
+          "layout": {
+            "mode": "free",
+            "gap": 0,
+            "padding": 0,
+            "width": "fixed",
+            "height": "hug"
+          },
+          "style": {
+            "fill": "#f2f3f5",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false,
+          "bindings": {
+            "fill": {
+              "token": "library.ink",
+              "light": "#20242c",
+              "dark": "#f2f3f5"
+            }
+          },
+          "text": "Only pay for what you use",
+          "typography": {
+            "fontFamily": "Arial, sans-serif",
+            "fontSize": 18,
+            "fontWeight": 600,
+            "lineHeight": 1.45,
+            "align": "left",
+            "wrap": "wrap"
+          }
+        },
+        {
+          "id": "layer-745",
+          "name": "Start small. Scale without changing plans.",
+          "kind": "text",
+          "children": [],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 280,
+            "height": 19
+          },
+          "layout": {
+            "mode": "free",
+            "gap": 0,
+            "padding": 0,
+            "width": "fixed",
+            "height": "hug"
+          },
+          "style": {
+            "fill": "#a5acb8",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false,
+          "bindings": {
+            "fill": {
+              "token": "library.muted",
+              "light": "#606875",
+              "dark": "#a5acb8"
+            }
+          },
+          "text": "Start small. Scale without changing plans.",
+          "typography": {
+            "fontFamily": "Arial, sans-serif",
+            "fontSize": 13,
+            "fontWeight": 400,
+            "lineHeight": 1.45,
+            "align": "left",
+            "wrap": "wrap"
+          }
+        },
+        {
+          "id": "layer-746",
+          "name": "Divider",
+          "kind": "rectangle",
+          "children": [],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 280,
+            "height": 1
+          },
+          "layout": {
+            "mode": "free",
+            "gap": 0,
+            "padding": 0,
+            "width": "fixed",
+            "height": "fixed"
+          },
+          "style": {
+            "fill": "#34373e",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false,
+          "bindings": {
+            "fill": {
+              "token": "library.edge",
+              "light": "#dce0e5",
+              "dark": "#34373e"
+            }
+          }
+        },
+        {
+          "id": "layer-751",
+          "name": "Row",
+          "kind": "frame",
+          "children": [
+            {
+              "id": "layer-749",
+              "name": "Content",
+              "kind": "frame",
+              "children": [
+                {
+                  "id": "layer-747",
+                  "name": "Successful requests",
+                  "kind": "text",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 141,
+                    "height": 19
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "hug",
+                    "height": "hug"
+                  },
+                  "style": {
+                    "fill": "#f2f3f5",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.ink",
+                      "light": "#20242c",
+                      "dark": "#f2f3f5"
+                    }
+                  },
+                  "text": "Successful requests",
+                  "typography": {
+                    "fontFamily": "Arial, sans-serif",
+                    "fontSize": 13,
+                    "fontWeight": 500,
+                    "lineHeight": 1.45,
+                    "align": "left",
+                    "wrap": "nowrap"
+                  }
+                },
+                {
+                  "id": "layer-748",
+                  "name": "First 10,000 included",
+                  "kind": "text",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 132,
+                    "height": 16
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "hug",
+                    "height": "hug"
+                  },
+                  "style": {
+                    "fill": "#a5acb8",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.muted",
+                      "light": "#606875",
+                      "dark": "#a5acb8"
+                    }
+                  },
+                  "text": "First 10,000 included",
+                  "typography": {
+                    "fontFamily": "Arial, sans-serif",
+                    "fontSize": 11,
+                    "fontWeight": 400,
+                    "lineHeight": 1.45,
+                    "align": "left",
+                    "wrap": "nowrap"
+                  }
+                }
+              ],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 190,
+                "height": 39
+              },
+              "layout": {
+                "mode": "vertical",
+                "gap": 4,
+                "padding": 0,
+                "width": "fixed",
+                "height": "hug",
+                "align": "start"
+              },
+              "style": {
+                "fill": "#00000000",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false
+            },
+            {
+              "id": "layer-750",
+              "name": "$0.002",
+              "kind": "text",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 48,
+                "height": 21
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "hug",
+                "height": "hug"
+              },
+              "style": {
+                "fill": "#f2f3f5",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.ink",
+                  "light": "#20242c",
+                  "dark": "#f2f3f5"
+                }
+              },
+              "text": "$0.002",
+              "typography": {
+                "fontFamily": "Arial, sans-serif",
+                "fontSize": 14,
+                "fontWeight": 600,
+                "lineHeight": 1.45,
+                "align": "left",
+                "wrap": "nowrap"
+              }
+            }
+          ],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 280,
+            "height": 39
+          },
+          "layout": {
+            "mode": "horizontal",
+            "gap": 12,
+            "padding": 0,
+            "width": "fixed",
+            "height": "hug",
+            "align": "center",
+            "justify": "space-between"
+          },
+          "style": {
+            "fill": "#00000000",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false
+        },
+        {
+          "id": "layer-752",
+          "name": "Divider",
+          "kind": "rectangle",
+          "children": [],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 280,
+            "height": 1
+          },
+          "layout": {
+            "mode": "free",
+            "gap": 0,
+            "padding": 0,
+            "width": "fixed",
+            "height": "fixed"
+          },
+          "style": {
+            "fill": "#34373e",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false,
+          "bindings": {
+            "fill": {
+              "token": "library.edge",
+              "light": "#dce0e5",
+              "dark": "#34373e"
+            }
+          }
+        },
+        {
+          "id": "layer-757",
+          "name": "Row",
+          "kind": "frame",
+          "children": [
+            {
+              "id": "layer-755",
+              "name": "Content",
+              "kind": "frame",
+              "children": [
+                {
+                  "id": "layer-753",
+                  "name": "Storage",
+                  "kind": "text",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 52,
+                    "height": 19
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "hug",
+                    "height": "hug"
+                  },
+                  "style": {
+                    "fill": "#f2f3f5",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.ink",
+                      "light": "#20242c",
+                      "dark": "#f2f3f5"
+                    }
+                  },
+                  "text": "Storage",
+                  "typography": {
+                    "fontFamily": "Arial, sans-serif",
+                    "fontSize": 13,
+                    "fontWeight": 500,
+                    "lineHeight": 1.45,
+                    "align": "left",
+                    "wrap": "nowrap"
+                  }
+                },
+                {
+                  "id": "layer-754",
+                  "name": "Per GB / month",
+                  "kind": "text",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 88,
+                    "height": 16
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "hug",
+                    "height": "hug"
+                  },
+                  "style": {
+                    "fill": "#a5acb8",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.muted",
+                      "light": "#606875",
+                      "dark": "#a5acb8"
+                    }
+                  },
+                  "text": "Per GB / month",
+                  "typography": {
+                    "fontFamily": "Arial, sans-serif",
+                    "fontSize": 11,
+                    "fontWeight": 400,
+                    "lineHeight": 1.45,
+                    "align": "left",
+                    "wrap": "nowrap"
+                  }
+                }
+              ],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 190,
+                "height": 39
+              },
+              "layout": {
+                "mode": "vertical",
+                "gap": 4,
+                "padding": 0,
+                "width": "fixed",
+                "height": "hug",
+                "align": "start"
+              },
+              "style": {
+                "fill": "#00000000",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false
+            },
+            {
+              "id": "layer-756",
+              "name": "$0.10",
+              "kind": "text",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 40,
+                "height": 21
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "hug",
+                "height": "hug"
+              },
+              "style": {
+                "fill": "#f2f3f5",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.ink",
+                  "light": "#20242c",
+                  "dark": "#f2f3f5"
+                }
+              },
+              "text": "$0.10",
+              "typography": {
+                "fontFamily": "Arial, sans-serif",
+                "fontSize": 14,
+                "fontWeight": 600,
+                "lineHeight": 1.45,
+                "align": "left",
+                "wrap": "nowrap"
+              }
+            }
+          ],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 280,
+            "height": 39
+          },
+          "layout": {
+            "mode": "horizontal",
+            "gap": 12,
+            "padding": 0,
+            "width": "fixed",
+            "height": "hug",
+            "align": "center",
+            "justify": "space-between"
+          },
+          "style": {
+            "fill": "#00000000",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false
+        },
+        {
+          "id": "layer-758",
+          "name": "Divider",
+          "kind": "rectangle",
+          "children": [],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 280,
+            "height": 1
+          },
+          "layout": {
+            "mode": "free",
+            "gap": 0,
+            "padding": 0,
+            "width": "fixed",
+            "height": "fixed"
+          },
+          "style": {
+            "fill": "#34373e",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false,
+          "bindings": {
+            "fill": {
+              "token": "library.edge",
+              "light": "#dce0e5",
+              "dark": "#34373e"
+            }
+          }
+        },
+        {
+          "id": "layer-762",
+          "name": "Estimate",
+          "kind": "frame",
+          "children": [
+            {
+              "id": "layer-761",
+              "name": "Row",
+              "kind": "frame",
+              "children": [
+                {
+                  "id": "layer-759",
+                  "name": "Your monthly estimate",
+                  "kind": "text",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 144,
+                    "height": 18
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "hug",
+                    "height": "hug"
+                  },
+                  "style": {
+                    "fill": "#f2f3f5",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.ink",
+                      "light": "#20242c",
+                      "dark": "#f2f3f5"
+                    }
+                  },
+                  "text": "Your monthly estimate",
+                  "typography": {
+                    "fontFamily": "Arial, sans-serif",
+                    "fontSize": 12,
+                    "fontWeight": 400,
+                    "lineHeight": 1.45,
+                    "align": "left",
+                    "wrap": "nowrap"
+                  }
+                },
+                {
+                  "id": "layer-760",
+                  "name": "$24.00",
+                  "kind": "text",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 55,
+                    "height": 24
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "hug",
+                    "height": "hug"
+                  },
+                  "style": {
+                    "fill": "#f2f3f5",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.ink",
+                      "light": "#20242c",
+                      "dark": "#f2f3f5"
+                    }
+                  },
+                  "text": "$24.00",
+                  "typography": {
+                    "fontFamily": "Arial, sans-serif",
+                    "fontSize": 16,
+                    "fontWeight": 600,
+                    "lineHeight": 1.45,
+                    "align": "left",
+                    "wrap": "nowrap"
+                  }
+                }
+              ],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 248,
+                "height": 24
+              },
+              "layout": {
+                "mode": "horizontal",
+                "gap": 12,
+                "padding": 0,
+                "width": "fixed",
+                "height": "hug",
+                "align": "center",
+                "justify": "space-between"
+              },
+              "style": {
+                "fill": "#00000000",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false
+            }
+          ],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 280,
+            "height": 56
+          },
+          "layout": {
+            "mode": "vertical",
+            "gap": 0,
+            "padding": 16,
+            "width": "fixed",
+            "height": "hug",
+            "align": "start"
+          },
+          "style": {
+            "fill": "#202c46",
+            "opacity": 1,
+            "radius": 5
+          },
+          "hidden": false,
+          "locked": false,
+          "bindings": {
+            "fill": {
+              "token": "library.blueBg",
+              "light": "#edf3ff",
+              "dark": "#202c46"
+            }
+          }
+        },
+        {
+          "id": "layer-764",
+          "name": "Calculate your costs",
+          "kind": "frame",
+          "children": [
+            {
+              "id": "layer-763",
+              "name": "Calculate your costs",
+              "kind": "text",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 149,
+                "height": 19
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "hug",
+                "height": "hug"
+              },
+              "style": {
+                "fill": "#f2f3f5",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.ink",
+                  "light": "#20242c",
+                  "dark": "#f2f3f5"
+                }
+              },
+              "text": "Calculate your costs",
+              "typography": {
+                "fontFamily": "Arial, sans-serif",
+                "fontSize": 13,
+                "fontWeight": 500,
+                "lineHeight": 1.45,
+                "align": "left",
+                "wrap": "nowrap"
+              }
+            }
+          ],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 280,
+            "height": 39
+          },
+          "layout": {
+            "mode": "horizontal",
+            "gap": 8,
+            "padding": 10,
+            "width": "fixed",
+            "height": "hug",
+            "align": "center",
+            "justify": "center"
+          },
+          "style": {
+            "fill": "#17181b",
+            "opacity": 1,
+            "radius": 6,
+            "stroke": "#34373e",
+            "strokeWidth": 1
+          },
+          "hidden": false,
+          "locked": false,
+          "bindings": {
+            "fill": {
+              "token": "library.surface",
+              "light": "#ffffff",
+              "dark": "#17181b"
+            },
+            "stroke": {
+              "token": "library.edge",
+              "light": "#dce0e5",
+              "dark": "#34373e"
+            }
+          },
+          "semantics": {
+            "tag": "button",
+            "slot": "button"
+          }
+        }
+      ],
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 328,
+        "height": 445.5
+      },
+      "layout": {
+        "mode": "vertical",
+        "gap": 18,
+        "padding": 24,
+        "width": "fixed",
+        "height": "hug",
+        "align": "start"
+      },
+      "style": {
+        "fill": "#17181b",
+        "opacity": 1,
+        "radius": 10,
+        "stroke": "#34373e",
+        "strokeWidth": 1
+      },
+      "hidden": false,
+      "locked": false,
+      "bindings": {
+        "fill": {
+          "token": "library.surface",
+          "light": "#ffffff",
+          "dark": "#17181b"
+        },
+        "stroke": {
+          "token": "library.edge",
+          "light": "#dce0e5",
+          "dark": "#34373e"
+        }
+      },
+      "semantics": {
+        "tag": "section",
+        "slot": "pricing"
+      }
+    }
+  },
+  {
+    "id": "enterprise-plan",
+    "name": "Enterprise plan",
+    "category": "Pricing",
+    "description": "",
+    "newest": 54,
+    "trending": false,
+    "node": {
+      "id": "layer-791",
+      "name": "Enterprise plan",
+      "kind": "frame",
+      "children": [
+        {
+          "id": "layer-771",
+          "name": "Content",
+          "kind": "frame",
+          "children": [
+            {
+              "id": "layer-766",
+              "name": "ENTERPRISE",
+              "kind": "text",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 63,
+                "height": 16
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "hug",
+                "height": "hug"
+              },
+              "style": {
+                "fill": "#a5acb8",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.muted",
+                  "light": "#606875",
+                  "dark": "#a5acb8"
+                }
+              },
+              "text": "ENTERPRISE",
+              "typography": {
+                "fontFamily": "Arial, sans-serif",
+                "fontSize": 11,
+                "fontWeight": 600,
+                "lineHeight": 1.45,
+                "align": "left",
+                "wrap": "nowrap"
+              }
+            },
+            {
+              "id": "layer-767",
+              "name": "Built around your organization.",
+              "kind": "text",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 264,
+                "height": 82
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "fixed",
+                "height": "hug"
+              },
+              "style": {
+                "fill": "#f2f3f5",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.ink",
+                  "light": "#20242c",
+                  "dark": "#f2f3f5"
+                }
+              },
+              "text": "Built around\nyour organization.",
+              "typography": {
+                "fontFamily": "Arial, sans-serif",
+                "fontSize": 28,
+                "fontWeight": 600,
+                "lineHeight": 1.45,
+                "align": "left",
+                "wrap": "wrap"
+              }
+            },
+            {
+              "id": "layer-768",
+              "name": "Flexible contracts, dedicated support and control at every level.",
+              "kind": "text",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 264,
+                "height": 21
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "fixed",
+                "height": "hug"
+              },
+              "style": {
+                "fill": "#a5acb8",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.muted",
+                  "light": "#606875",
+                  "dark": "#a5acb8"
+                }
+              },
+              "text": "Flexible contracts, dedicated support and control at every level.",
+              "typography": {
+                "fontFamily": "Arial, sans-serif",
+                "fontSize": 14,
+                "fontWeight": 400,
+                "lineHeight": 1.45,
+                "align": "left",
+                "wrap": "wrap"
+              }
+            },
+            {
+              "id": "layer-770",
+              "name": "Contact sales",
+              "kind": "frame",
+              "children": [
+                {
+                  "id": "layer-769",
+                  "name": "Contact sales",
+                  "kind": "text",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 97,
+                    "height": 19
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "hug",
+                    "height": "hug"
+                  },
+                  "style": {
+                    "fill": "#17181b",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.onStrong",
+                      "light": "#ffffff",
+                      "dark": "#17181b"
+                    }
+                  },
+                  "text": "Contact sales",
+                  "typography": {
+                    "fontFamily": "Arial, sans-serif",
+                    "fontSize": 13,
+                    "fontWeight": 500,
+                    "lineHeight": 1.45,
+                    "align": "left",
+                    "wrap": "nowrap"
+                  }
+                }
+              ],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 180,
+                "height": 39
+              },
+              "layout": {
+                "mode": "horizontal",
+                "gap": 8,
+                "padding": 10,
+                "width": "fixed",
+                "height": "hug",
+                "align": "center",
+                "justify": "center"
+              },
+              "style": {
+                "fill": "#f1f3f6",
+                "opacity": 1,
+                "radius": 6
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.strong",
+                  "light": "#252932",
+                  "dark": "#f1f3f6"
+                }
+              },
+              "semantics": {
+                "tag": "button",
+                "slot": "button"
+              }
+            }
+          ],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 264,
+            "height": 218
+          },
+          "layout": {
+            "mode": "vertical",
+            "gap": 20,
+            "padding": 0,
+            "width": "fixed",
+            "height": "hug",
+            "align": "start"
+          },
+          "style": {
+            "fill": "#00000000",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false
+        },
+        {
+          "id": "layer-790",
+          "name": "Content",
+          "kind": "frame",
+          "children": [
+            {
+              "id": "layer-772",
+              "name": "Everything in Team, plus",
+              "kind": "text",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 178,
+                "height": 19
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "hug",
+                "height": "hug"
+              },
+              "style": {
+                "fill": "#f2f3f5",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.ink",
+                  "light": "#20242c",
+                  "dark": "#f2f3f5"
+                }
+              },
+              "text": "Everything in Team, plus",
+              "typography": {
+                "fontFamily": "Arial, sans-serif",
+                "fontSize": 13,
+                "fontWeight": 600,
+                "lineHeight": 1.45,
+                "align": "left",
+                "wrap": "nowrap"
+              }
+            },
+            {
+              "id": "layer-775",
+              "name": "Row",
+              "kind": "frame",
+              "children": [
+                {
+                  "id": "layer-773",
+                  "name": "Status indicator",
+                  "kind": "ellipse",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 4,
+                    "height": 4
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "fixed",
+                    "height": "fixed"
+                  },
+                  "style": {
+                    "fill": "#a5acb8",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.muted",
+                      "light": "#606875",
+                      "dark": "#a5acb8"
+                    }
+                  }
+                },
+                {
+                  "id": "layer-774",
+                  "name": "SAML SSO & SCIM",
+                  "kind": "text",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 248,
+                    "height": 19
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "fixed",
+                    "height": "hug"
+                  },
+                  "style": {
+                    "fill": "#f2f3f5",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.ink",
+                      "light": "#20242c",
+                      "dark": "#f2f3f5"
+                    }
+                  },
+                  "text": "SAML SSO & SCIM",
+                  "typography": {
+                    "fontFamily": "Arial, sans-serif",
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "lineHeight": 1.45,
+                    "align": "left",
+                    "wrap": "wrap"
+                  }
+                }
+              ],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 264,
+                "height": 19
+              },
+              "layout": {
+                "mode": "horizontal",
+                "gap": 12,
+                "padding": 0,
+                "width": "fixed",
+                "height": "hug",
+                "align": "center"
+              },
+              "style": {
+                "fill": "#00000000",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false
+            },
+            {
+              "id": "layer-778",
+              "name": "Row",
+              "kind": "frame",
+              "children": [
+                {
+                  "id": "layer-776",
+                  "name": "Status indicator",
+                  "kind": "ellipse",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 4,
+                    "height": 4
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "fixed",
+                    "height": "fixed"
+                  },
+                  "style": {
+                    "fill": "#a5acb8",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.muted",
+                      "light": "#606875",
+                      "dark": "#a5acb8"
+                    }
+                  }
+                },
+                {
+                  "id": "layer-777",
+                  "name": "Audit logs & data residency",
+                  "kind": "text",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 248,
+                    "height": 19
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "fixed",
+                    "height": "hug"
+                  },
+                  "style": {
+                    "fill": "#f2f3f5",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.ink",
+                      "light": "#20242c",
+                      "dark": "#f2f3f5"
+                    }
+                  },
+                  "text": "Audit logs & data residency",
+                  "typography": {
+                    "fontFamily": "Arial, sans-serif",
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "lineHeight": 1.45,
+                    "align": "left",
+                    "wrap": "wrap"
+                  }
+                }
+              ],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 264,
+                "height": 19
+              },
+              "layout": {
+                "mode": "horizontal",
+                "gap": 12,
+                "padding": 0,
+                "width": "fixed",
+                "height": "hug",
+                "align": "center"
+              },
+              "style": {
+                "fill": "#00000000",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false
+            },
+            {
+              "id": "layer-781",
+              "name": "Row",
+              "kind": "frame",
+              "children": [
+                {
+                  "id": "layer-779",
+                  "name": "Status indicator",
+                  "kind": "ellipse",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 4,
+                    "height": 4
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "fixed",
+                    "height": "fixed"
+                  },
+                  "style": {
+                    "fill": "#a5acb8",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.muted",
+                      "light": "#606875",
+                      "dark": "#a5acb8"
+                    }
+                  }
+                },
+                {
+                  "id": "layer-780",
+                  "name": "Dedicated success manager",
+                  "kind": "text",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 248,
+                    "height": 19
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "fixed",
+                    "height": "hug"
+                  },
+                  "style": {
+                    "fill": "#f2f3f5",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.ink",
+                      "light": "#20242c",
+                      "dark": "#f2f3f5"
+                    }
+                  },
+                  "text": "Dedicated success manager",
+                  "typography": {
+                    "fontFamily": "Arial, sans-serif",
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "lineHeight": 1.45,
+                    "align": "left",
+                    "wrap": "wrap"
+                  }
+                }
+              ],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 264,
+                "height": 19
+              },
+              "layout": {
+                "mode": "horizontal",
+                "gap": 12,
+                "padding": 0,
+                "width": "fixed",
+                "height": "hug",
+                "align": "center"
+              },
+              "style": {
+                "fill": "#00000000",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false
+            },
+            {
+              "id": "layer-784",
+              "name": "Row",
+              "kind": "frame",
+              "children": [
+                {
+                  "id": "layer-782",
+                  "name": "Status indicator",
+                  "kind": "ellipse",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 4,
+                    "height": 4
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "fixed",
+                    "height": "fixed"
+                  },
+                  "style": {
+                    "fill": "#a5acb8",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.muted",
+                      "light": "#606875",
+                      "dark": "#a5acb8"
+                    }
+                  }
+                },
+                {
+                  "id": "layer-783",
+                  "name": "Custom onboarding",
+                  "kind": "text",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 248,
+                    "height": 19
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "fixed",
+                    "height": "hug"
+                  },
+                  "style": {
+                    "fill": "#f2f3f5",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.ink",
+                      "light": "#20242c",
+                      "dark": "#f2f3f5"
+                    }
+                  },
+                  "text": "Custom onboarding",
+                  "typography": {
+                    "fontFamily": "Arial, sans-serif",
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "lineHeight": 1.45,
+                    "align": "left",
+                    "wrap": "wrap"
+                  }
+                }
+              ],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 264,
+                "height": 19
+              },
+              "layout": {
+                "mode": "horizontal",
+                "gap": 12,
+                "padding": 0,
+                "width": "fixed",
+                "height": "hug",
+                "align": "center"
+              },
+              "style": {
+                "fill": "#00000000",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false
+            },
+            {
+              "id": "layer-787",
+              "name": "Row",
+              "kind": "frame",
+              "children": [
+                {
+                  "id": "layer-785",
+                  "name": "Status indicator",
+                  "kind": "ellipse",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 4,
+                    "height": 4
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "fixed",
+                    "height": "fixed"
+                  },
+                  "style": {
+                    "fill": "#a5acb8",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.muted",
+                      "light": "#606875",
+                      "dark": "#a5acb8"
+                    }
+                  }
+                },
+                {
+                  "id": "layer-786",
+                  "name": "Uptime SLA",
+                  "kind": "text",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 248,
+                    "height": 19
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "fixed",
+                    "height": "hug"
+                  },
+                  "style": {
+                    "fill": "#f2f3f5",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.ink",
+                      "light": "#20242c",
+                      "dark": "#f2f3f5"
+                    }
+                  },
+                  "text": "Uptime SLA",
+                  "typography": {
+                    "fontFamily": "Arial, sans-serif",
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "lineHeight": 1.45,
+                    "align": "left",
+                    "wrap": "wrap"
+                  }
+                }
+              ],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 264,
+                "height": 19
+              },
+              "layout": {
+                "mode": "horizontal",
+                "gap": 12,
+                "padding": 0,
+                "width": "fixed",
+                "height": "hug",
+                "align": "center"
+              },
+              "style": {
+                "fill": "#00000000",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false
+            },
+            {
+              "id": "layer-788",
+              "name": "Divider",
+              "kind": "rectangle",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 264,
+                "height": 1
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "fixed",
+                "height": "fixed"
+              },
+              "style": {
+                "fill": "#34373e",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.edge",
+                  "light": "#dce0e5",
+                  "dark": "#34373e"
+                }
+              }
+            },
+            {
+              "id": "layer-789",
+              "name": "Annual commitment \u00b7 Custom pricing",
+              "kind": "text",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 214,
+                "height": 16
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "hug",
+                "height": "hug"
+              },
+              "style": {
+                "fill": "#a5acb8",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.muted",
+                  "light": "#606875",
+                  "dark": "#a5acb8"
+                }
+              },
+              "text": "Annual commitment \u00b7 Custom pricing",
+              "typography": {
+                "fontFamily": "Arial, sans-serif",
+                "fontSize": 11,
+                "fontWeight": 400,
+                "lineHeight": 1.45,
+                "align": "left",
+                "wrap": "nowrap"
+              }
+            }
+          ],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 264,
+            "height": 257
+          },
+          "layout": {
+            "mode": "vertical",
+            "gap": 18,
+            "padding": 0,
+            "width": "fixed",
+            "height": "hug",
+            "align": "start"
+          },
+          "style": {
+            "fill": "#00000000",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false
+        }
+      ],
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 640,
+        "height": 336.01
+      },
+      "layout": {
+        "mode": "horizontal",
+        "gap": 32,
+        "padding": 40,
+        "width": "fixed",
+        "height": "hug",
+        "align": "center"
+      },
+      "style": {
+        "fill": "#17181b",
+        "opacity": 1,
+        "radius": 10,
+        "stroke": "#34373e",
+        "strokeWidth": 1
+      },
+      "hidden": false,
+      "locked": false,
+      "bindings": {
+        "fill": {
+          "token": "library.surface",
+          "light": "#ffffff",
+          "dark": "#17181b"
+        },
+        "stroke": {
+          "token": "library.edge",
+          "light": "#dce0e5",
+          "dark": "#34373e"
+        }
+      },
+      "semantics": {
+        "tag": "section",
+        "slot": "pricing"
+      }
+    }
+  }
+]

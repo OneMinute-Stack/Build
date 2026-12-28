@@ -1,0 +1,131 @@
+name: Release one desktop platform
+
+on:
+  workflow_call:
+    secrets:
+      TAURI_SIGNING_PRIVATE_KEY: { required: true }
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: { required: true }
+      AZURE_CLIENT_ID: { required: true }
+      AZURE_TENANT_ID: { required: true }
+      AZURE_SUBSCRIPTION_ID: { required: true }
+      AZURE_SIGNING_METADATA: { required: true }
+      APPLE_CERTIFICATE: { required: true }
+      APPLE_CERTIFICATE_PASSWORD: { required: true }
+      APPLE_SIGNING_IDENTITY: { required: true }
+      APPLE_ID: { required: true }
+      APPLE_PASSWORD: { required: true }
+      APPLE_TEAM_ID: { required: true }
+    inputs:
+      platform:
+        type: string
+        required: true
+      version:
+        type: string
+        required: true
+      publish:
+        type: boolean
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      version: ${{ steps.plan.outputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLATFORM: ${{ inputs.platform }}
+          RELEASE_VERSION: ${{ inputs.version }}
+          PUBLISH: ${{ inputs.publish }}
+        run: node scripts/github-release.mjs plan
+
+  test:
+    needs: plan
+    if: needs.plan.outputs.mode != 'skip'
+    uses: ./.github/workflows/e2e.yml
+    with:
+      platform: ${{ inputs.platform }}
+      version: ${{ needs.plan.outputs.version }}
+
+  windows:
+    needs: [plan, test]
+    if: inputs.platform == 'windows' && needs.plan.outputs.mode != 'test'
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/windows-x86_64.yml
+    secrets:
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+      AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+      AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      AZURE_SIGNING_METADATA: ${{ secrets.AZURE_SIGNING_METADATA }}
+    with:
+      version: ${{ needs.plan.outputs.version }}
+
+  linux:
+    needs: [plan, test]
+    if: inputs.platform == 'linux' && needs.plan.outputs.mode != 'test'
+    uses: ./.github/workflows/linux-x86_64.yml
+    secrets:
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+    with:
+      version: ${{ needs.plan.outputs.version }}
+      signed_updates: true
+
+  macos:
+    needs: [plan, test]
+    if: inputs.platform == 'macos' && needs.plan.outputs.mode != 'test'
+    uses: ./.github/workflows/macos-aarch64.yml
+    secrets:
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+      APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+      APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+      APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+      APPLE_ID: ${{ secrets.APPLE_ID }}
+      APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+    with:
+      version: ${{ needs.plan.outputs.version }}
+
+  publish:
+    needs: [plan, test, windows, linux, macos]
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/master' && github.repository == 'OneMinute-Stack/Build' &&
+      needs.plan.outputs.mode == 'publish' && needs.test.result == 'success' &&
+      (needs.windows.result == 'success' || needs.linux.result == 'success' || needs.macos.result == 'success')
+    runs-on: ubuntu-latest
+    concurrency: desktop-publish-${{ inputs.platform }}
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v5
+        with:
+          name: OneMinute-Build-${{ inputs.platform }}-${{ inputs.platform == 'macos' && 'aarch64' || 'x86_64' }}
+          path: packages
+      - name: Verify and publish this platform
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLATFORM: ${{ inputs.platform }}
+          RELEASE_VERSION: ${{ needs.plan.outputs.version }}
+        run: node scripts/github-release.mjs publish

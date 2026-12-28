@@ -1,0 +1,4507 @@
+[
+  {
+    "id": "product-header",
+    "name": "Product header",
+    "category": "Navigation",
+    "description": "",
+    "newest": 28,
+    "trending": false,
+    "node": {
+      "id": "layer-195",
+      "name": "Product header",
+      "kind": "frame",
+      "children": [
+        {
+          "id": "layer-194",
+          "name": "Row",
+          "kind": "frame",
+          "children": [
+            {
+              "id": "layer-187",
+              "name": "orbit",
+              "kind": "text",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 57,
+                "height": 29
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "hug",
+                "height": "hug"
+              },
+              "style": {
+                "fill": "#f2f3f5",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.ink",
+                  "light": "#20242c",
+                  "dark": "#f2f3f5"
+                }
+              },
+              "text": "orbit",
+              "typography": {
+                "fontFamily": "Arial, sans-serif",
+                "fontSize": 20,
+                "fontWeight": 600,
+                "lineHeight": 1.45,
+                "align": "left",
+                "wrap": "nowrap"
+              }
+            },
+            {
+              "id": "layer-191",
+              "name": "Row",
+              "kind": "frame",
+              "children": [
+                {
+                  "id": "layer-188",
+                  "name": "Product",
+                  "kind": "text",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 52,
+                    "height": 19
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "hug",
+                    "height": "hug"
+                  },
+                  "style": {
+                    "fill": "#f2f3f5",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.ink",
+                      "light": "#20242c",
+                      "dark": "#f2f3f5"
+                    }
+                  },
+                  "text": "Product",
+                  "typography": {
+                    "fontFamily": "Arial, sans-serif",
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "lineHeight": 1.45,
+                    "align": "left",
+                    "wrap": "nowrap"
+                  }
+                },
+                {
+                  "id": "layer-189",
+                  "name": "Customers",
+                  "kind": "text",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 67,
+                    "height": 19
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "hug",
+                    "height": "hug"
+                  },
+                  "style": {
+                    "fill": "#a5acb8",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.muted",
+                      "light": "#606875",
+                      "dark": "#a5acb8"
+                    }
+                  },
+                  "text": "Customers",
+                  "typography": {
+                    "fontFamily": "Arial, sans-serif",
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "lineHeight": 1.45,
+                    "align": "left",
+                    "wrap": "nowrap"
+                  }
+                },
+                {
+                  "id": "layer-190",
+                  "name": "Pricing",
+                  "kind": "text",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 52,
+                    "height": 19
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "hug",
+                    "height": "hug"
+                  },
+                  "style": {
+                    "fill": "#a5acb8",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.muted",
+                      "light": "#606875",
+                      "dark": "#a5acb8"
+                    }
+                  },
+                  "text": "Pricing",
+                  "typography": {
+                    "fontFamily": "Arial, sans-serif",
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "lineHeight": 1.45,
+                    "align": "left",
+                    "wrap": "nowrap"
+                  }
+                }
+              ],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 252,
+                "height": 19
+              },
+              "layout": {
+                "mode": "horizontal",
+                "gap": 24,
+                "padding": 0,
+                "width": "fixed",
+                "height": "hug",
+                "align": "center"
+              },
+              "style": {
+                "fill": "#00000000",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false
+            },
+            {
+              "id": "layer-193",
+              "name": "Start building",
+              "kind": "frame",
+              "children": [
+                {
+                  "id": "layer-192",
+                  "name": "Start building",
+                  "kind": "text",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 104,
+                    "height": 19
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "hug",
+                    "height": "hug"
+                  },
+                  "style": {
+                    "fill": "#17181b",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.onStrong",
+                      "light": "#ffffff",
+                      "dark": "#17181b"
+                    }
+                  },
+                  "text": "Start building",
+                  "typography": {
+                    "fontFamily": "Arial, sans-serif",
+                    "fontSize": 13,
+                    "fontWeight": 500,
+                    "lineHeight": 1.45,
+                    "align": "left",
+                    "wrap": "nowrap"
+                  }
+                }
+              ],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 132,
+                "height": 39
+              },
+              "layout": {
+                "mode": "horizontal",
+                "gap": 8,
+                "padding": 10,
+                "width": "fixed",
+                "height": "hug",
+                "align": "center",
+                "justify": "center"
+              },
+              "style": {
+                "fill": "#f1f3f6",
+                "opacity": 1,
+                "radius": 6
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.strong",
+                  "light": "#252932",
+                  "dark": "#f1f3f6"
+                }
+              },
+              "semantics": {
+                "tag": "button",
+                "slot": "button"
+              }
+            }
+          ],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 592,
+            "height": 39
+          },
+          "layout": {
+            "mode": "horizontal",
+            "gap": 12,
+            "padding": 0,
+            "width": "fixed",
+            "height": "hug",
+            "align": "center",
+            "justify": "space-between"
+          },
+          "style": {
+            "fill": "#00000000",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false
+        }
+      ],
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 640,
+        "height": 86.84
+      },
+      "layout": {
+        "mode": "horizontal",
+        "gap": 0,
+        "padding": 24,
+        "width": "fixed",
+        "height": "hug",
+        "align": "center"
+      },
+      "style": {
+        "fill": "#17181b",
+        "opacity": 1,
+        "radius": 8,
+        "stroke": "#34373e",
+        "strokeWidth": 1
+      },
+      "hidden": false,
+      "locked": false,
+      "bindings": {
+        "fill": {
+          "token": "library.surface",
+          "light": "#ffffff",
+          "dark": "#17181b"
+        },
+        "stroke": {
+          "token": "library.edge",
+          "light": "#dce0e5",
+          "dark": "#34373e"
+        }
+      },
+      "semantics": {
+        "tag": "section",
+        "slot": "navigation"
+      }
+    }
+  },
+  {
+    "id": "workspace-sidebar",
+    "name": "Workspace sidebar",
+    "category": "Navigation",
+    "description": "",
+    "newest": 29,
+    "trending": false,
+    "node": {
+      "id": "layer-231",
+      "name": "Workspace sidebar",
+      "kind": "frame",
+      "children": [
+        {
+          "id": "layer-201",
+          "name": "Row",
+          "kind": "frame",
+          "children": [
+            {
+              "id": "layer-199",
+              "name": "Row",
+              "kind": "frame",
+              "children": [
+                {
+                  "id": "layer-197",
+                  "name": "Member avatar",
+                  "kind": "frame",
+                  "children": [
+                    {
+                      "id": "layer-196",
+                      "name": "O",
+                      "kind": "text",
+                      "children": [],
+                      "bounds": {
+                        "x": 0,
+                        "y": 0,
+                        "width": 12,
+                        "height": 16
+                      },
+                      "layout": {
+                        "mode": "free",
+                        "gap": 0,
+                        "padding": 0,
+                        "width": "hug",
+                        "height": "hug"
+                      },
+                      "style": {
+                        "fill": "#c4b5fd",
+                        "opacity": 1,
+                        "radius": 0
+                      },
+                      "hidden": false,
+                      "locked": false,
+                      "bindings": {
+                        "fill": {
+                          "token": "library.violet",
+                          "light": "#6941bf",
+                          "dark": "#c4b5fd"
+                        }
+                      },
+                      "text": "O",
+                      "typography": {
+                        "fontFamily": "Arial, sans-serif",
+                        "fontSize": 11,
+                        "fontWeight": 600,
+                        "lineHeight": 1.45,
+                        "align": "left",
+                        "wrap": "nowrap"
+                      }
+                    }
+                  ],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 28,
+                    "height": 28
+                  },
+                  "layout": {
+                    "mode": "horizontal",
+                    "gap": 0,
+                    "padding": 6,
+                    "width": "fixed",
+                    "height": "hug",
+                    "align": "center",
+                    "justify": "center"
+                  },
+                  "style": {
+                    "fill": "#30273e",
+                    "opacity": 1,
+                    "radius": 14
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.violetBg",
+                      "light": "#f1edfb",
+                      "dark": "#30273e"
+                    }
+                  }
+                },
+                {
+                  "id": "layer-198",
+                  "name": "Orbit workspace",
+                  "kind": "text",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 112,
+                    "height": 19
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "hug",
+                    "height": "hug"
+                  },
+                  "style": {
+                    "fill": "#f2f3f5",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.ink",
+                      "light": "#20242c",
+                      "dark": "#f2f3f5"
+                    }
+                  },
+                  "text": "Orbit workspace",
+                  "typography": {
+                    "fontFamily": "Arial, sans-serif",
+                    "fontSize": 13,
+                    "fontWeight": 600,
+                    "lineHeight": 1.45,
+                    "align": "left",
+                    "wrap": "nowrap"
+                  }
+                }
+              ],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 180,
+                "height": 28
+              },
+              "layout": {
+                "mode": "horizontal",
+                "gap": 10,
+                "padding": 0,
+                "width": "fixed",
+                "height": "hug",
+                "align": "center"
+              },
+              "style": {
+                "fill": "#00000000",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false
+            },
+            {
+              "id": "layer-200",
+              "name": "chevron-down",
+              "kind": "icon",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 14,
+                "height": 14
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "fixed",
+                "height": "fixed"
+              },
+              "style": {
+                "fill": "#a5acb8",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.muted",
+                  "light": "#606875",
+                  "dark": "#a5acb8"
+                }
+              },
+              "icon": {
+                "name": "chevron-down",
+                "strokeWidth": 1.5
+              }
+            }
+          ],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 208,
+            "height": 28
+          },
+          "layout": {
+            "mode": "horizontal",
+            "gap": 12,
+            "padding": 0,
+            "width": "fixed",
+            "height": "hug",
+            "align": "center",
+            "justify": "space-between"
+          },
+          "style": {
+            "fill": "#00000000",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false
+        },
+        {
+          "id": "layer-202",
+          "name": "Divider",
+          "kind": "rectangle",
+          "children": [],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 208,
+            "height": 1
+          },
+          "layout": {
+            "mode": "free",
+            "gap": 0,
+            "padding": 0,
+            "width": "fixed",
+            "height": "fixed"
+          },
+          "style": {
+            "fill": "#34373e",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false,
+          "bindings": {
+            "fill": {
+              "token": "library.edge",
+              "light": "#dce0e5",
+              "dark": "#34373e"
+            }
+          }
+        },
+        {
+          "id": "layer-213",
+          "name": "Content",
+          "kind": "frame",
+          "children": [
+            {
+              "id": "layer-205",
+              "name": "Inbox",
+              "kind": "frame",
+              "children": [
+                {
+                  "id": "layer-203",
+                  "name": "Inbox",
+                  "kind": "text",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 38,
+                    "height": 19
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "hug",
+                    "height": "hug"
+                  },
+                  "style": {
+                    "fill": "#a5acb8",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.muted",
+                      "light": "#606875",
+                      "dark": "#a5acb8"
+                    }
+                  },
+                  "text": "Inbox",
+                  "typography": {
+                    "fontFamily": "Arial, sans-serif",
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "lineHeight": 1.45,
+                    "align": "left",
+                    "wrap": "nowrap"
+                  }
+                },
+                {
+                  "id": "layer-204",
+                  "name": "4",
+                  "kind": "text",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 12,
+                    "height": 16
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "hug",
+                    "height": "hug"
+                  },
+                  "style": {
+                    "fill": "#a5acb8",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.muted",
+                      "light": "#606875",
+                      "dark": "#a5acb8"
+                    }
+                  },
+                  "text": "4",
+                  "typography": {
+                    "fontFamily": "Arial, sans-serif",
+                    "fontSize": 11,
+                    "fontWeight": 400,
+                    "lineHeight": 1.45,
+                    "align": "left",
+                    "wrap": "nowrap"
+                  }
+                }
+              ],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 208,
+                "height": 39
+              },
+              "layout": {
+                "mode": "horizontal",
+                "gap": 12,
+                "padding": 10,
+                "width": "fixed",
+                "height": "hug",
+                "align": "center"
+              },
+              "style": {
+                "fill": "#00000000",
+                "opacity": 1,
+                "radius": 5
+              },
+              "hidden": false,
+              "locked": false
+            },
+            {
+              "id": "layer-207",
+              "name": "My work",
+              "kind": "frame",
+              "children": [
+                {
+                  "id": "layer-206",
+                  "name": "My work",
+                  "kind": "text",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 52,
+                    "height": 19
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "hug",
+                    "height": "hug"
+                  },
+                  "style": {
+                    "fill": "#a5acb8",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.muted",
+                      "light": "#606875",
+                      "dark": "#a5acb8"
+                    }
+                  },
+                  "text": "My work",
+                  "typography": {
+                    "fontFamily": "Arial, sans-serif",
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "lineHeight": 1.45,
+                    "align": "left",
+                    "wrap": "nowrap"
+                  }
+                }
+              ],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 208,
+                "height": 39
+              },
+              "layout": {
+                "mode": "horizontal",
+                "gap": 12,
+                "padding": 10,
+                "width": "fixed",
+                "height": "hug",
+                "align": "center"
+              },
+              "style": {
+                "fill": "#00000000",
+                "opacity": 1,
+                "radius": 5
+              },
+              "hidden": false,
+              "locked": false
+            },
+            {
+              "id": "layer-210",
+              "name": "Projects",
+              "kind": "frame",
+              "children": [
+                {
+                  "id": "layer-208",
+                  "name": "Projects",
+                  "kind": "text",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 60,
+                    "height": 19
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "hug",
+                    "height": "hug"
+                  },
+                  "style": {
+                    "fill": "#f2f3f5",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.ink",
+                      "light": "#20242c",
+                      "dark": "#f2f3f5"
+                    }
+                  },
+                  "text": "Projects",
+                  "typography": {
+                    "fontFamily": "Arial, sans-serif",
+                    "fontSize": 13,
+                    "fontWeight": 600,
+                    "lineHeight": 1.45,
+                    "align": "left",
+                    "wrap": "nowrap"
+                  }
+                },
+                {
+                  "id": "layer-209",
+                  "name": "12",
+                  "kind": "text",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 13,
+                    "height": 16
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "hug",
+                    "height": "hug"
+                  },
+                  "style": {
+                    "fill": "#a5acb8",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.muted",
+                      "light": "#606875",
+                      "dark": "#a5acb8"
+                    }
+                  },
+                  "text": "12",
+                  "typography": {
+                    "fontFamily": "Arial, sans-serif",
+                    "fontSize": 11,
+                    "fontWeight": 400,
+                    "lineHeight": 1.45,
+                    "align": "left",
+                    "wrap": "nowrap"
+                  }
+                }
+              ],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 208,
+                "height": 39
+              },
+              "layout": {
+                "mode": "horizontal",
+                "gap": 12,
+                "padding": 10,
+                "width": "fixed",
+                "height": "hug",
+                "align": "center"
+              },
+              "style": {
+                "fill": "#202126",
+                "opacity": 1,
+                "radius": 5
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.raised",
+                  "light": "#f6f7f9",
+                  "dark": "#202126"
+                }
+              }
+            },
+            {
+              "id": "layer-212",
+              "name": "Team activity",
+              "kind": "frame",
+              "children": [
+                {
+                  "id": "layer-211",
+                  "name": "Team activity",
+                  "kind": "text",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 97,
+                    "height": 19
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "hug",
+                    "height": "hug"
+                  },
+                  "style": {
+                    "fill": "#a5acb8",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.muted",
+                      "light": "#606875",
+                      "dark": "#a5acb8"
+                    }
+                  },
+                  "text": "Team activity",
+                  "typography": {
+                    "fontFamily": "Arial, sans-serif",
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "lineHeight": 1.45,
+                    "align": "left",
+                    "wrap": "nowrap"
+                  }
+                }
+              ],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 208,
+                "height": 39
+              },
+              "layout": {
+                "mode": "horizontal",
+                "gap": 12,
+                "padding": 10,
+                "width": "fixed",
+                "height": "hug",
+                "align": "center"
+              },
+              "style": {
+                "fill": "#00000000",
+                "opacity": 1,
+                "radius": 5
+              },
+              "hidden": false,
+              "locked": false
+            }
+          ],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 208,
+            "height": 168
+          },
+          "layout": {
+            "mode": "vertical",
+            "gap": 4,
+            "padding": 0,
+            "width": "fixed",
+            "height": "hug",
+            "align": "start"
+          },
+          "style": {
+            "fill": "#00000000",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false
+        },
+        {
+          "id": "layer-214",
+          "name": "YOUR TEAMS",
+          "kind": "text",
+          "children": [],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 57,
+            "height": 15
+          },
+          "layout": {
+            "mode": "free",
+            "gap": 0,
+            "padding": 0,
+            "width": "hug",
+            "height": "hug"
+          },
+          "style": {
+            "fill": "#a5acb8",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false,
+          "bindings": {
+            "fill": {
+              "token": "library.muted",
+              "light": "#606875",
+              "dark": "#a5acb8"
+            }
+          },
+          "text": "YOUR TEAMS",
+          "typography": {
+            "fontFamily": "Arial, sans-serif",
+            "fontSize": 10,
+            "fontWeight": 600,
+            "lineHeight": 1.45,
+            "align": "left",
+            "wrap": "nowrap"
+          }
+        },
+        {
+          "id": "layer-221",
+          "name": "Content",
+          "kind": "frame",
+          "children": [
+            {
+              "id": "layer-216",
+              "name": "Product",
+              "kind": "frame",
+              "children": [
+                {
+                  "id": "layer-215",
+                  "name": "Product",
+                  "kind": "text",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 52,
+                    "height": 19
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "hug",
+                    "height": "hug"
+                  },
+                  "style": {
+                    "fill": "#a5acb8",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.muted",
+                      "light": "#606875",
+                      "dark": "#a5acb8"
+                    }
+                  },
+                  "text": "Product",
+                  "typography": {
+                    "fontFamily": "Arial, sans-serif",
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "lineHeight": 1.45,
+                    "align": "left",
+                    "wrap": "nowrap"
+                  }
+                }
+              ],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 208,
+                "height": 39
+              },
+              "layout": {
+                "mode": "horizontal",
+                "gap": 12,
+                "padding": 10,
+                "width": "fixed",
+                "height": "hug",
+                "align": "center"
+              },
+              "style": {
+                "fill": "#00000000",
+                "opacity": 1,
+                "radius": 5
+              },
+              "hidden": false,
+              "locked": false
+            },
+            {
+              "id": "layer-218",
+              "name": "Engineering",
+              "kind": "frame",
+              "children": [
+                {
+                  "id": "layer-217",
+                  "name": "Engineering",
+                  "kind": "text",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 82,
+                    "height": 19
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "hug",
+                    "height": "hug"
+                  },
+                  "style": {
+                    "fill": "#a5acb8",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.muted",
+                      "light": "#606875",
+                      "dark": "#a5acb8"
+                    }
+                  },
+                  "text": "Engineering",
+                  "typography": {
+                    "fontFamily": "Arial, sans-serif",
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "lineHeight": 1.45,
+                    "align": "left",
+                    "wrap": "nowrap"
+                  }
+                }
+              ],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 208,
+                "height": 39
+              },
+              "layout": {
+                "mode": "horizontal",
+                "gap": 12,
+                "padding": 10,
+                "width": "fixed",
+                "height": "hug",
+                "align": "center"
+              },
+              "style": {
+                "fill": "#00000000",
+                "opacity": 1,
+                "radius": 5
+              },
+              "hidden": false,
+              "locked": false
+            },
+            {
+              "id": "layer-220",
+              "name": "Design",
+              "kind": "frame",
+              "children": [
+                {
+                  "id": "layer-219",
+                  "name": "Design",
+                  "kind": "text",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 45,
+                    "height": 19
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "hug",
+                    "height": "hug"
+                  },
+                  "style": {
+                    "fill": "#a5acb8",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.muted",
+                      "light": "#606875",
+                      "dark": "#a5acb8"
+                    }
+                  },
+                  "text": "Design",
+                  "typography": {
+                    "fontFamily": "Arial, sans-serif",
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "lineHeight": 1.45,
+                    "align": "left",
+                    "wrap": "nowrap"
+                  }
+                }
+              ],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 208,
+                "height": 39
+              },
+              "layout": {
+                "mode": "horizontal",
+                "gap": 12,
+                "padding": 10,
+                "width": "fixed",
+                "height": "hug",
+                "align": "center"
+              },
+              "style": {
+                "fill": "#00000000",
+                "opacity": 1,
+                "radius": 5
+              },
+              "hidden": false,
+              "locked": false
+            }
+          ],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 208,
+            "height": 125
+          },
+          "layout": {
+            "mode": "vertical",
+            "gap": 4,
+            "padding": 0,
+            "width": "fixed",
+            "height": "hug",
+            "align": "start"
+          },
+          "style": {
+            "fill": "#00000000",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false
+        },
+        {
+          "id": "layer-222",
+          "name": "Divider",
+          "kind": "rectangle",
+          "children": [],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 208,
+            "height": 1
+          },
+          "layout": {
+            "mode": "free",
+            "gap": 0,
+            "padding": 0,
+            "width": "fixed",
+            "height": "fixed"
+          },
+          "style": {
+            "fill": "#34373e",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false,
+          "bindings": {
+            "fill": {
+              "token": "library.edge",
+              "light": "#dce0e5",
+              "dark": "#34373e"
+            }
+          }
+        },
+        {
+          "id": "layer-230",
+          "name": "Row",
+          "kind": "frame",
+          "children": [
+            {
+              "id": "layer-228",
+              "name": "Row",
+              "kind": "frame",
+              "children": [
+                {
+                  "id": "layer-224",
+                  "name": "Member avatar",
+                  "kind": "frame",
+                  "children": [
+                    {
+                      "id": "layer-223",
+                      "name": "AM",
+                      "kind": "text",
+                      "children": [],
+                      "bounds": {
+                        "x": 0,
+                        "y": 0,
+                        "width": 13,
+                        "height": 16
+                      },
+                      "layout": {
+                        "mode": "free",
+                        "gap": 0,
+                        "padding": 0,
+                        "width": "hug",
+                        "height": "hug"
+                      },
+                      "style": {
+                        "fill": "#a4bfff",
+                        "opacity": 1,
+                        "radius": 0
+                      },
+                      "hidden": false,
+                      "locked": false,
+                      "bindings": {
+                        "fill": {
+                          "token": "library.blue",
+                          "light": "#2458c7",
+                          "dark": "#a4bfff"
+                        }
+                      },
+                      "text": "AM",
+                      "typography": {
+                        "fontFamily": "Arial, sans-serif",
+                        "fontSize": 11,
+                        "fontWeight": 600,
+                        "lineHeight": 1.45,
+                        "align": "left",
+                        "wrap": "nowrap"
+                      }
+                    }
+                  ],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 28,
+                    "height": 28
+                  },
+                  "layout": {
+                    "mode": "horizontal",
+                    "gap": 0,
+                    "padding": 6,
+                    "width": "fixed",
+                    "height": "hug",
+                    "align": "center",
+                    "justify": "center"
+                  },
+                  "style": {
+                    "fill": "#202c46",
+                    "opacity": 1,
+                    "radius": 14
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.blueBg",
+                      "light": "#edf3ff",
+                      "dark": "#202c46"
+                    }
+                  }
+                },
+                {
+                  "id": "layer-227",
+                  "name": "Content",
+                  "kind": "frame",
+                  "children": [
+                    {
+                      "id": "layer-225",
+                      "name": "Alex Morgan",
+                      "kind": "text",
+                      "children": [],
+                      "bounds": {
+                        "x": 0,
+                        "y": 0,
+                        "width": 76,
+                        "height": 18
+                      },
+                      "layout": {
+                        "mode": "free",
+                        "gap": 0,
+                        "padding": 0,
+                        "width": "hug",
+                        "height": "hug"
+                      },
+                      "style": {
+                        "fill": "#f2f3f5",
+                        "opacity": 1,
+                        "radius": 0
+                      },
+                      "hidden": false,
+                      "locked": false,
+                      "bindings": {
+                        "fill": {
+                          "token": "library.ink",
+                          "light": "#20242c",
+                          "dark": "#f2f3f5"
+                        }
+                      },
+                      "text": "Alex Morgan",
+                      "typography": {
+                        "fontFamily": "Arial, sans-serif",
+                        "fontSize": 12,
+                        "fontWeight": 500,
+                        "lineHeight": 1.45,
+                        "align": "left",
+                        "wrap": "nowrap"
+                      }
+                    },
+                    {
+                      "id": "layer-226",
+                      "name": "Personal account",
+                      "kind": "text",
+                      "children": [],
+                      "bounds": {
+                        "x": 0,
+                        "y": 0,
+                        "width": 101,
+                        "height": 16
+                      },
+                      "layout": {
+                        "mode": "free",
+                        "gap": 0,
+                        "padding": 0,
+                        "width": "hug",
+                        "height": "hug"
+                      },
+                      "style": {
+                        "fill": "#a5acb8",
+                        "opacity": 1,
+                        "radius": 0
+                      },
+                      "hidden": false,
+                      "locked": false,
+                      "bindings": {
+                        "fill": {
+                          "token": "library.muted",
+                          "light": "#606875",
+                          "dark": "#a5acb8"
+                        }
+                      },
+                      "text": "Personal account",
+                      "typography": {
+                        "fontFamily": "Arial, sans-serif",
+                        "fontSize": 11,
+                        "fontWeight": 400,
+                        "lineHeight": 1.45,
+                        "align": "left",
+                        "wrap": "nowrap"
+                      }
+                    }
+                  ],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 150,
+                    "height": 36
+                  },
+                  "layout": {
+                    "mode": "vertical",
+                    "gap": 2,
+                    "padding": 0,
+                    "width": "fixed",
+                    "height": "hug",
+                    "align": "start"
+                  },
+                  "style": {
+                    "fill": "#00000000",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false
+                }
+              ],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 180,
+                "height": 36
+              },
+              "layout": {
+                "mode": "horizontal",
+                "gap": 8,
+                "padding": 0,
+                "width": "fixed",
+                "height": "hug",
+                "align": "center"
+              },
+              "style": {
+                "fill": "#00000000",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false
+            },
+            {
+              "id": "layer-229",
+              "name": "chevron-down",
+              "kind": "icon",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 14,
+                "height": 14
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "fixed",
+                "height": "fixed"
+              },
+              "style": {
+                "fill": "#a5acb8",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.muted",
+                  "light": "#606875",
+                  "dark": "#a5acb8"
+                }
+              },
+              "icon": {
+                "name": "chevron-down",
+                "strokeWidth": 1.5
+              }
+            }
+          ],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 208,
+            "height": 36
+          },
+          "layout": {
+            "mode": "horizontal",
+            "gap": 12,
+            "padding": 0,
+            "width": "fixed",
+            "height": "hug",
+            "align": "center",
+            "justify": "space-between"
+          },
+          "style": {
+            "fill": "#00000000",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false
+        }
+      ],
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 248,
+        "height": 531.7
+      },
+      "layout": {
+        "mode": "vertical",
+        "gap": 20,
+        "padding": 20,
+        "width": "fixed",
+        "height": "hug",
+        "align": "start"
+      },
+      "style": {
+        "fill": "#17181b",
+        "opacity": 1,
+        "radius": 8,
+        "stroke": "#34373e",
+        "strokeWidth": 1
+      },
+      "hidden": false,
+      "locked": false,
+      "bindings": {
+        "fill": {
+          "token": "library.surface",
+          "light": "#ffffff",
+          "dark": "#17181b"
+        },
+        "stroke": {
+          "token": "library.edge",
+          "light": "#dce0e5",
+          "dark": "#34373e"
+        }
+      },
+      "semantics": {
+        "tag": "section",
+        "slot": "navigation"
+      }
+    }
+  },
+  {
+    "id": "repository-tabs",
+    "name": "Repository tabs",
+    "category": "Navigation",
+    "description": "",
+    "newest": 30,
+    "trending": false,
+    "node": {
+      "id": "layer-255",
+      "name": "Repository navigation",
+      "kind": "frame",
+      "children": [
+        {
+          "id": "layer-238",
+          "name": "Row",
+          "kind": "frame",
+          "children": [
+            {
+              "id": "layer-235",
+              "name": "Row",
+              "kind": "frame",
+              "children": [
+                {
+                  "id": "layer-232",
+                  "name": "northstar",
+                  "kind": "text",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 67,
+                    "height": 19
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "hug",
+                    "height": "hug"
+                  },
+                  "style": {
+                    "fill": "#a4bfff",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.blue",
+                      "light": "#2458c7",
+                      "dark": "#a4bfff"
+                    }
+                  },
+                  "text": "northstar",
+                  "typography": {
+                    "fontFamily": "Arial, sans-serif",
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "lineHeight": 1.45,
+                    "align": "left",
+                    "wrap": "nowrap"
+                  }
+                },
+                {
+                  "id": "layer-233",
+                  "name": "/",
+                  "kind": "text",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 12,
+                    "height": 19
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "hug",
+                    "height": "hug"
+                  },
+                  "style": {
+                    "fill": "#a5acb8",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.muted",
+                      "light": "#606875",
+                      "dark": "#a5acb8"
+                    }
+                  },
+                  "text": "/",
+                  "typography": {
+                    "fontFamily": "Arial, sans-serif",
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "lineHeight": 1.45,
+                    "align": "left",
+                    "wrap": "nowrap"
+                  }
+                },
+                {
+                  "id": "layer-234",
+                  "name": "design-system",
+                  "kind": "text",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 97,
+                    "height": 19
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "hug",
+                    "height": "hug"
+                  },
+                  "style": {
+                    "fill": "#f2f3f5",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.ink",
+                      "light": "#20242c",
+                      "dark": "#f2f3f5"
+                    }
+                  },
+                  "text": "design-system",
+                  "typography": {
+                    "fontFamily": "Arial, sans-serif",
+                    "fontSize": 13,
+                    "fontWeight": 600,
+                    "lineHeight": 1.45,
+                    "align": "left",
+                    "wrap": "nowrap"
+                  }
+                }
+              ],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 290,
+                "height": 19
+              },
+              "layout": {
+                "mode": "horizontal",
+                "gap": 10,
+                "padding": 0,
+                "width": "fixed",
+                "height": "hug",
+                "align": "center"
+              },
+              "style": {
+                "fill": "#00000000",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false
+            },
+            {
+              "id": "layer-237",
+              "name": "Public",
+              "kind": "frame",
+              "children": [
+                {
+                  "id": "layer-236",
+                  "name": "Public",
+                  "kind": "text",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 38,
+                    "height": 16
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "hug",
+                    "height": "hug"
+                  },
+                  "style": {
+                    "fill": "#a5acb8",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.muted",
+                      "light": "#606875",
+                      "dark": "#a5acb8"
+                    }
+                  },
+                  "text": "Public",
+                  "typography": {
+                    "fontFamily": "Arial, sans-serif",
+                    "fontSize": 11,
+                    "fontWeight": 500,
+                    "lineHeight": 1.45,
+                    "align": "left",
+                    "wrap": "nowrap"
+                  }
+                }
+              ],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 62,
+                "height": 28
+              },
+              "layout": {
+                "mode": "horizontal",
+                "gap": 0,
+                "padding": 6,
+                "width": "fixed",
+                "height": "hug",
+                "align": "center"
+              },
+              "style": {
+                "fill": "#202126",
+                "opacity": 1,
+                "radius": 4
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.raised",
+                  "light": "#f6f7f9",
+                  "dark": "#202126"
+                }
+              }
+            }
+          ],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 592,
+            "height": 28
+          },
+          "layout": {
+            "mode": "horizontal",
+            "gap": 12,
+            "padding": 0,
+            "width": "fixed",
+            "height": "hug",
+            "align": "center",
+            "justify": "space-between"
+          },
+          "style": {
+            "fill": "#00000000",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false
+        },
+        {
+          "id": "layer-254",
+          "name": "Row",
+          "kind": "frame",
+          "children": [
+            {
+              "id": "layer-241",
+              "name": "Content",
+              "kind": "frame",
+              "children": [
+                {
+                  "id": "layer-239",
+                  "name": "Overview",
+                  "kind": "text",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 60,
+                    "height": 19
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "hug",
+                    "height": "hug"
+                  },
+                  "style": {
+                    "fill": "#f2f3f5",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.ink",
+                      "light": "#20242c",
+                      "dark": "#f2f3f5"
+                    }
+                  },
+                  "text": "Overview",
+                  "typography": {
+                    "fontFamily": "Arial, sans-serif",
+                    "fontSize": 13,
+                    "fontWeight": 600,
+                    "lineHeight": 1.45,
+                    "align": "left",
+                    "wrap": "nowrap"
+                  }
+                },
+                {
+                  "id": "layer-240",
+                  "name": "Active tab",
+                  "kind": "rectangle",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 56,
+                    "height": 2
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "fixed",
+                    "height": "fixed"
+                  },
+                  "style": {
+                    "fill": "#a4bfff",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.blue",
+                      "light": "#2458c7",
+                      "dark": "#a4bfff"
+                    }
+                  }
+                }
+              ],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 56,
+                "height": 33
+              },
+              "layout": {
+                "mode": "vertical",
+                "gap": 12,
+                "padding": 0,
+                "width": "fixed",
+                "height": "hug",
+                "align": "start"
+              },
+              "style": {
+                "fill": "#00000000",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false
+            },
+            {
+              "id": "layer-244",
+              "name": "Content",
+              "kind": "frame",
+              "children": [
+                {
+                  "id": "layer-242",
+                  "name": "Issues  12",
+                  "kind": "text",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 75,
+                    "height": 19
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "hug",
+                    "height": "hug"
+                  },
+                  "style": {
+                    "fill": "#a5acb8",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.muted",
+                      "light": "#606875",
+                      "dark": "#a5acb8"
+                    }
+                  },
+                  "text": "Issues  12",
+                  "typography": {
+                    "fontFamily": "Arial, sans-serif",
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "lineHeight": 1.45,
+                    "align": "left",
+                    "wrap": "nowrap"
+                  }
+                },
+                {
+                  "id": "layer-243",
+                  "name": "Active tab",
+                  "kind": "rectangle",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 70,
+                    "height": 2
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "fixed",
+                    "height": "fixed"
+                  },
+                  "style": {
+                    "fill": "#00000000",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false
+                }
+              ],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 70,
+                "height": 33
+              },
+              "layout": {
+                "mode": "vertical",
+                "gap": 12,
+                "padding": 0,
+                "width": "fixed",
+                "height": "hug",
+                "align": "start"
+              },
+              "style": {
+                "fill": "#00000000",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false
+            },
+            {
+              "id": "layer-247",
+              "name": "Content",
+              "kind": "frame",
+              "children": [
+                {
+                  "id": "layer-245",
+                  "name": "Pull requests  3",
+                  "kind": "text",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 119,
+                    "height": 19
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "hug",
+                    "height": "hug"
+                  },
+                  "style": {
+                    "fill": "#a5acb8",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.muted",
+                      "light": "#606875",
+                      "dark": "#a5acb8"
+                    }
+                  },
+                  "text": "Pull requests  3",
+                  "typography": {
+                    "fontFamily": "Arial, sans-serif",
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "lineHeight": 1.45,
+                    "align": "left",
+                    "wrap": "nowrap"
+                  }
+                },
+                {
+                  "id": "layer-246",
+                  "name": "Active tab",
+                  "kind": "rectangle",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 112,
+                    "height": 2
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "fixed",
+                    "height": "fixed"
+                  },
+                  "style": {
+                    "fill": "#00000000",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false
+                }
+              ],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 112,
+                "height": 33
+              },
+              "layout": {
+                "mode": "vertical",
+                "gap": 12,
+                "padding": 0,
+                "width": "fixed",
+                "height": "hug",
+                "align": "start"
+              },
+              "style": {
+                "fill": "#00000000",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false
+            },
+            {
+              "id": "layer-250",
+              "name": "Content",
+              "kind": "frame",
+              "children": [
+                {
+                  "id": "layer-248",
+                  "name": "Activity",
+                  "kind": "text",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 60,
+                    "height": 19
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "hug",
+                    "height": "hug"
+                  },
+                  "style": {
+                    "fill": "#a5acb8",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.muted",
+                      "light": "#606875",
+                      "dark": "#a5acb8"
+                    }
+                  },
+                  "text": "Activity",
+                  "typography": {
+                    "fontFamily": "Arial, sans-serif",
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "lineHeight": 1.45,
+                    "align": "left",
+                    "wrap": "nowrap"
+                  }
+                },
+                {
+                  "id": "layer-249",
+                  "name": "Active tab",
+                  "kind": "rectangle",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 56,
+                    "height": 2
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "fixed",
+                    "height": "fixed"
+                  },
+                  "style": {
+                    "fill": "#00000000",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false
+                }
+              ],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 56,
+                "height": 33
+              },
+              "layout": {
+                "mode": "vertical",
+                "gap": 12,
+                "padding": 0,
+                "width": "fixed",
+                "height": "hug",
+                "align": "start"
+              },
+              "style": {
+                "fill": "#00000000",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false
+            },
+            {
+              "id": "layer-253",
+              "name": "Content",
+              "kind": "frame",
+              "children": [
+                {
+                  "id": "layer-251",
+                  "name": "Settings",
+                  "kind": "text",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 60,
+                    "height": 19
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "hug",
+                    "height": "hug"
+                  },
+                  "style": {
+                    "fill": "#a5acb8",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.muted",
+                      "light": "#606875",
+                      "dark": "#a5acb8"
+                    }
+                  },
+                  "text": "Settings",
+                  "typography": {
+                    "fontFamily": "Arial, sans-serif",
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "lineHeight": 1.45,
+                    "align": "left",
+                    "wrap": "nowrap"
+                  }
+                },
+                {
+                  "id": "layer-252",
+                  "name": "Active tab",
+                  "kind": "rectangle",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 56,
+                    "height": 2
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "fixed",
+                    "height": "fixed"
+                  },
+                  "style": {
+                    "fill": "#00000000",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false
+                }
+              ],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 56,
+                "height": 33
+              },
+              "layout": {
+                "mode": "vertical",
+                "gap": 12,
+                "padding": 0,
+                "width": "fixed",
+                "height": "hug",
+                "align": "start"
+              },
+              "style": {
+                "fill": "#00000000",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false
+            }
+          ],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 592,
+            "height": 33
+          },
+          "layout": {
+            "mode": "horizontal",
+            "gap": 24,
+            "padding": 0,
+            "width": "fixed",
+            "height": "hug",
+            "align": "center"
+          },
+          "style": {
+            "fill": "#00000000",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false
+        }
+      ],
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 640,
+        "height": 130.79
+      },
+      "layout": {
+        "mode": "vertical",
+        "gap": 22,
+        "padding": 24,
+        "width": "fixed",
+        "height": "hug",
+        "align": "start"
+      },
+      "style": {
+        "fill": "#17181b",
+        "opacity": 1,
+        "radius": 8,
+        "stroke": "#34373e",
+        "strokeWidth": 1
+      },
+      "hidden": false,
+      "locked": false,
+      "bindings": {
+        "fill": {
+          "token": "library.surface",
+          "light": "#ffffff",
+          "dark": "#17181b"
+        },
+        "stroke": {
+          "token": "library.edge",
+          "light": "#dce0e5",
+          "dark": "#34373e"
+        }
+      },
+      "semantics": {
+        "tag": "section",
+        "slot": "navigation"
+      }
+    }
+  },
+  {
+    "id": "page-breadcrumbs",
+    "name": "Page breadcrumbs",
+    "category": "Navigation",
+    "description": "",
+    "newest": 31,
+    "trending": false,
+    "node": {
+      "id": "layer-268",
+      "name": "Page header",
+      "kind": "frame",
+      "children": [
+        {
+          "id": "layer-261",
+          "name": "Row",
+          "kind": "frame",
+          "children": [
+            {
+              "id": "layer-256",
+              "name": "Workspace",
+              "kind": "text",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 62,
+                "height": 18
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "hug",
+                "height": "hug"
+              },
+              "style": {
+                "fill": "#a5acb8",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.muted",
+                  "light": "#606875",
+                  "dark": "#a5acb8"
+                }
+              },
+              "text": "Workspace",
+              "typography": {
+                "fontFamily": "Arial, sans-serif",
+                "fontSize": 12,
+                "fontWeight": 400,
+                "lineHeight": 1.45,
+                "align": "left",
+                "wrap": "nowrap"
+              }
+            },
+            {
+              "id": "layer-257",
+              "name": "/",
+              "kind": "text",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 12,
+                "height": 18
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "hug",
+                "height": "hug"
+              },
+              "style": {
+                "fill": "#a5acb8",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.muted",
+                  "light": "#606875",
+                  "dark": "#a5acb8"
+                }
+              },
+              "text": "/",
+              "typography": {
+                "fontFamily": "Arial, sans-serif",
+                "fontSize": 12,
+                "fontWeight": 400,
+                "lineHeight": 1.45,
+                "align": "left",
+                "wrap": "nowrap"
+              }
+            },
+            {
+              "id": "layer-258",
+              "name": "Projects",
+              "kind": "text",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 55,
+                "height": 18
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "hug",
+                "height": "hug"
+              },
+              "style": {
+                "fill": "#a5acb8",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.muted",
+                  "light": "#606875",
+                  "dark": "#a5acb8"
+                }
+              },
+              "text": "Projects",
+              "typography": {
+                "fontFamily": "Arial, sans-serif",
+                "fontSize": 12,
+                "fontWeight": 400,
+                "lineHeight": 1.45,
+                "align": "left",
+                "wrap": "nowrap"
+              }
+            },
+            {
+              "id": "layer-259",
+              "name": "/",
+              "kind": "text",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 12,
+                "height": 18
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "hug",
+                "height": "hug"
+              },
+              "style": {
+                "fill": "#a5acb8",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.muted",
+                  "light": "#606875",
+                  "dark": "#a5acb8"
+                }
+              },
+              "text": "/",
+              "typography": {
+                "fontFamily": "Arial, sans-serif",
+                "fontSize": 12,
+                "fontWeight": 400,
+                "lineHeight": 1.45,
+                "align": "left",
+                "wrap": "nowrap"
+              }
+            },
+            {
+              "id": "layer-260",
+              "name": "Website",
+              "kind": "text",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 48,
+                "height": 18
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "hug",
+                "height": "hug"
+              },
+              "style": {
+                "fill": "#f2f3f5",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.ink",
+                  "light": "#20242c",
+                  "dark": "#f2f3f5"
+                }
+              },
+              "text": "Website",
+              "typography": {
+                "fontFamily": "Arial, sans-serif",
+                "fontSize": 12,
+                "fontWeight": 400,
+                "lineHeight": 1.45,
+                "align": "left",
+                "wrap": "nowrap"
+              }
+            }
+          ],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 592,
+            "height": 18
+          },
+          "layout": {
+            "mode": "horizontal",
+            "gap": 10,
+            "padding": 0,
+            "width": "fixed",
+            "height": "hug",
+            "align": "center"
+          },
+          "style": {
+            "fill": "#00000000",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false
+        },
+        {
+          "id": "layer-267",
+          "name": "Row",
+          "kind": "frame",
+          "children": [
+            {
+              "id": "layer-264",
+              "name": "Content",
+              "kind": "frame",
+              "children": [
+                {
+                  "id": "layer-262",
+                  "name": "Website redesign",
+                  "kind": "text",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 360,
+                    "height": 35
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "fixed",
+                    "height": "hug"
+                  },
+                  "style": {
+                    "fill": "#f2f3f5",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.ink",
+                      "light": "#20242c",
+                      "dark": "#f2f3f5"
+                    }
+                  },
+                  "text": "Website redesign",
+                  "typography": {
+                    "fontFamily": "Arial, sans-serif",
+                    "fontSize": 24,
+                    "fontWeight": 600,
+                    "lineHeight": 1.45,
+                    "align": "left",
+                    "wrap": "wrap"
+                  }
+                },
+                {
+                  "id": "layer-263",
+                  "name": "Plan, discuss and ship your next chapter.",
+                  "kind": "text",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 360,
+                    "height": 19
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "fixed",
+                    "height": "hug"
+                  },
+                  "style": {
+                    "fill": "#a5acb8",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.muted",
+                      "light": "#606875",
+                      "dark": "#a5acb8"
+                    }
+                  },
+                  "text": "Plan, discuss and ship your next chapter.",
+                  "typography": {
+                    "fontFamily": "Arial, sans-serif",
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "lineHeight": 1.45,
+                    "align": "left",
+                    "wrap": "wrap"
+                  }
+                }
+              ],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 360,
+                "height": 60
+              },
+              "layout": {
+                "mode": "vertical",
+                "gap": 6,
+                "padding": 0,
+                "width": "fixed",
+                "height": "hug",
+                "align": "start"
+              },
+              "style": {
+                "fill": "#00000000",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false
+            },
+            {
+              "id": "layer-266",
+              "name": "New issue",
+              "kind": "frame",
+              "children": [
+                {
+                  "id": "layer-265",
+                  "name": "New issue",
+                  "kind": "text",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 67,
+                    "height": 19
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "hug",
+                    "height": "hug"
+                  },
+                  "style": {
+                    "fill": "#17181b",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.onStrong",
+                      "light": "#ffffff",
+                      "dark": "#17181b"
+                    }
+                  },
+                  "text": "New issue",
+                  "typography": {
+                    "fontFamily": "Arial, sans-serif",
+                    "fontSize": 13,
+                    "fontWeight": 500,
+                    "lineHeight": 1.45,
+                    "align": "left",
+                    "wrap": "nowrap"
+                  }
+                }
+              ],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 124,
+                "height": 39
+              },
+              "layout": {
+                "mode": "horizontal",
+                "gap": 8,
+                "padding": 10,
+                "width": "fixed",
+                "height": "hug",
+                "align": "center",
+                "justify": "center"
+              },
+              "style": {
+                "fill": "#f1f3f6",
+                "opacity": 1,
+                "radius": 6
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.strong",
+                  "light": "#252932",
+                  "dark": "#f1f3f6"
+                }
+              },
+              "semantics": {
+                "tag": "button",
+                "slot": "button"
+              }
+            }
+          ],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 592,
+            "height": 60
+          },
+          "layout": {
+            "mode": "horizontal",
+            "gap": 12,
+            "padding": 0,
+            "width": "fixed",
+            "height": "hug",
+            "align": "center",
+            "justify": "space-between"
+          },
+          "style": {
+            "fill": "#00000000",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false
+        }
+      ],
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 640,
+        "height": 145.04
+      },
+      "layout": {
+        "mode": "vertical",
+        "gap": 20,
+        "padding": 24,
+        "width": "fixed",
+        "height": "hug",
+        "align": "start"
+      },
+      "style": {
+        "fill": "#17181b",
+        "opacity": 1,
+        "radius": 8,
+        "stroke": "#34373e",
+        "strokeWidth": 1
+      },
+      "hidden": false,
+      "locked": false,
+      "bindings": {
+        "fill": {
+          "token": "library.surface",
+          "light": "#ffffff",
+          "dark": "#17181b"
+        },
+        "stroke": {
+          "token": "library.edge",
+          "light": "#dce0e5",
+          "dark": "#34373e"
+        }
+      },
+      "semantics": {
+        "tag": "section",
+        "slot": "navigation"
+      }
+    }
+  },
+  {
+    "id": "settings-navigation",
+    "name": "Settings navigation",
+    "category": "Navigation",
+    "description": "",
+    "newest": 32,
+    "trending": false,
+    "node": {
+      "id": "layer-284",
+      "name": "Settings navigation",
+      "kind": "frame",
+      "children": [
+        {
+          "id": "layer-269",
+          "name": "Workspace settings",
+          "kind": "text",
+          "children": [],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 224,
+            "height": 27
+          },
+          "layout": {
+            "mode": "free",
+            "gap": 0,
+            "padding": 0,
+            "width": "fixed",
+            "height": "hug"
+          },
+          "style": {
+            "fill": "#f2f3f5",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false,
+          "bindings": {
+            "fill": {
+              "token": "library.ink",
+              "light": "#20242c",
+              "dark": "#f2f3f5"
+            }
+          },
+          "text": "Workspace settings",
+          "typography": {
+            "fontFamily": "Arial, sans-serif",
+            "fontSize": 18,
+            "fontWeight": 600,
+            "lineHeight": 1.45,
+            "align": "left",
+            "wrap": "wrap"
+          }
+        },
+        {
+          "id": "layer-270",
+          "name": "Manage how your team works.",
+          "kind": "text",
+          "children": [],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 224,
+            "height": 18
+          },
+          "layout": {
+            "mode": "free",
+            "gap": 0,
+            "padding": 0,
+            "width": "fixed",
+            "height": "hug"
+          },
+          "style": {
+            "fill": "#a5acb8",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false,
+          "bindings": {
+            "fill": {
+              "token": "library.muted",
+              "light": "#606875",
+              "dark": "#a5acb8"
+            }
+          },
+          "text": "Manage how your team works.",
+          "typography": {
+            "fontFamily": "Arial, sans-serif",
+            "fontSize": 12,
+            "fontWeight": 400,
+            "lineHeight": 1.45,
+            "align": "left",
+            "wrap": "wrap"
+          }
+        },
+        {
+          "id": "layer-271",
+          "name": "Divider",
+          "kind": "rectangle",
+          "children": [],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 224,
+            "height": 1
+          },
+          "layout": {
+            "mode": "free",
+            "gap": 0,
+            "padding": 0,
+            "width": "fixed",
+            "height": "fixed"
+          },
+          "style": {
+            "fill": "#34373e",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false,
+          "bindings": {
+            "fill": {
+              "token": "library.edge",
+              "light": "#dce0e5",
+              "dark": "#34373e"
+            }
+          }
+        },
+        {
+          "id": "layer-273",
+          "name": "General",
+          "kind": "frame",
+          "children": [
+            {
+              "id": "layer-272",
+              "name": "General",
+              "kind": "text",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 52,
+                "height": 19
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "hug",
+                "height": "hug"
+              },
+              "style": {
+                "fill": "#a5acb8",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.muted",
+                  "light": "#606875",
+                  "dark": "#a5acb8"
+                }
+              },
+              "text": "General",
+              "typography": {
+                "fontFamily": "Arial, sans-serif",
+                "fontSize": 13,
+                "fontWeight": 400,
+                "lineHeight": 1.45,
+                "align": "left",
+                "wrap": "nowrap"
+              }
+            }
+          ],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 224,
+            "height": 39
+          },
+          "layout": {
+            "mode": "horizontal",
+            "gap": 12,
+            "padding": 10,
+            "width": "fixed",
+            "height": "hug",
+            "align": "center",
+            "justify": "space-between"
+          },
+          "style": {
+            "fill": "#00000000",
+            "opacity": 1,
+            "radius": 5
+          },
+          "hidden": false,
+          "locked": false
+        },
+        {
+          "id": "layer-275",
+          "name": "Members",
+          "kind": "frame",
+          "children": [
+            {
+              "id": "layer-274",
+              "name": "Members",
+              "kind": "text",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 52,
+                "height": 19
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "hug",
+                "height": "hug"
+              },
+              "style": {
+                "fill": "#a5acb8",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.muted",
+                  "light": "#606875",
+                  "dark": "#a5acb8"
+                }
+              },
+              "text": "Members",
+              "typography": {
+                "fontFamily": "Arial, sans-serif",
+                "fontSize": 13,
+                "fontWeight": 400,
+                "lineHeight": 1.45,
+                "align": "left",
+                "wrap": "nowrap"
+              }
+            }
+          ],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 224,
+            "height": 39
+          },
+          "layout": {
+            "mode": "horizontal",
+            "gap": 12,
+            "padding": 10,
+            "width": "fixed",
+            "height": "hug",
+            "align": "center",
+            "justify": "space-between"
+          },
+          "style": {
+            "fill": "#00000000",
+            "opacity": 1,
+            "radius": 5
+          },
+          "hidden": false,
+          "locked": false
+        },
+        {
+          "id": "layer-279",
+          "name": "Billing",
+          "kind": "frame",
+          "children": [
+            {
+              "id": "layer-276",
+              "name": "Billing",
+              "kind": "text",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 52,
+                "height": 19
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "hug",
+                "height": "hug"
+              },
+              "style": {
+                "fill": "#a4bfff",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.blue",
+                  "light": "#2458c7",
+                  "dark": "#a4bfff"
+                }
+              },
+              "text": "Billing",
+              "typography": {
+                "fontFamily": "Arial, sans-serif",
+                "fontSize": 13,
+                "fontWeight": 600,
+                "lineHeight": 1.45,
+                "align": "left",
+                "wrap": "nowrap"
+              }
+            },
+            {
+              "id": "layer-278",
+              "name": "Pro",
+              "kind": "frame",
+              "children": [
+                {
+                  "id": "layer-277",
+                  "name": "Pro",
+                  "kind": "text",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 19,
+                    "height": 16
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "hug",
+                    "height": "hug"
+                  },
+                  "style": {
+                    "fill": "#a4bfff",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.blue",
+                      "light": "#2458c7",
+                      "dark": "#a4bfff"
+                    }
+                  },
+                  "text": "Pro",
+                  "typography": {
+                    "fontFamily": "Arial, sans-serif",
+                    "fontSize": 11,
+                    "fontWeight": 500,
+                    "lineHeight": 1.45,
+                    "align": "left",
+                    "wrap": "nowrap"
+                  }
+                }
+              ],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 41,
+                "height": 28
+              },
+              "layout": {
+                "mode": "horizontal",
+                "gap": 0,
+                "padding": 6,
+                "width": "fixed",
+                "height": "hug",
+                "align": "center"
+              },
+              "style": {
+                "fill": "#202c46",
+                "opacity": 1,
+                "radius": 4
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.blueBg",
+                  "light": "#edf3ff",
+                  "dark": "#202c46"
+                }
+              }
+            }
+          ],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 224,
+            "height": 48
+          },
+          "layout": {
+            "mode": "horizontal",
+            "gap": 12,
+            "padding": 10,
+            "width": "fixed",
+            "height": "hug",
+            "align": "center",
+            "justify": "space-between"
+          },
+          "style": {
+            "fill": "#202c46",
+            "opacity": 1,
+            "radius": 5
+          },
+          "hidden": false,
+          "locked": false,
+          "bindings": {
+            "fill": {
+              "token": "library.blueBg",
+              "light": "#edf3ff",
+              "dark": "#202c46"
+            }
+          }
+        },
+        {
+          "id": "layer-281",
+          "name": "Integrations",
+          "kind": "frame",
+          "children": [
+            {
+              "id": "layer-280",
+              "name": "Integrations",
+              "kind": "text",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 89,
+                "height": 19
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "hug",
+                "height": "hug"
+              },
+              "style": {
+                "fill": "#a5acb8",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.muted",
+                  "light": "#606875",
+                  "dark": "#a5acb8"
+                }
+              },
+              "text": "Integrations",
+              "typography": {
+                "fontFamily": "Arial, sans-serif",
+                "fontSize": 13,
+                "fontWeight": 400,
+                "lineHeight": 1.45,
+                "align": "left",
+                "wrap": "nowrap"
+              }
+            }
+          ],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 224,
+            "height": 39
+          },
+          "layout": {
+            "mode": "horizontal",
+            "gap": 12,
+            "padding": 10,
+            "width": "fixed",
+            "height": "hug",
+            "align": "center",
+            "justify": "space-between"
+          },
+          "style": {
+            "fill": "#00000000",
+            "opacity": 1,
+            "radius": 5
+          },
+          "hidden": false,
+          "locked": false
+        },
+        {
+          "id": "layer-283",
+          "name": "Security",
+          "kind": "frame",
+          "children": [
+            {
+              "id": "layer-282",
+              "name": "Security",
+              "kind": "text",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 60,
+                "height": 19
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "hug",
+                "height": "hug"
+              },
+              "style": {
+                "fill": "#a5acb8",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.muted",
+                  "light": "#606875",
+                  "dark": "#a5acb8"
+                }
+              },
+              "text": "Security",
+              "typography": {
+                "fontFamily": "Arial, sans-serif",
+                "fontSize": 13,
+                "fontWeight": 400,
+                "lineHeight": 1.45,
+                "align": "left",
+                "wrap": "nowrap"
+              }
+            }
+          ],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 224,
+            "height": 39
+          },
+          "layout": {
+            "mode": "horizontal",
+            "gap": 12,
+            "padding": 10,
+            "width": "fixed",
+            "height": "hug",
+            "align": "center",
+            "justify": "space-between"
+          },
+          "style": {
+            "fill": "#00000000",
+            "opacity": 1,
+            "radius": 5
+          },
+          "hidden": false,
+          "locked": false
+        }
+      ],
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 264,
+        "height": 343.81
+      },
+      "layout": {
+        "mode": "vertical",
+        "gap": 8,
+        "padding": 20,
+        "width": "fixed",
+        "height": "hug",
+        "align": "start"
+      },
+      "style": {
+        "fill": "#17181b",
+        "opacity": 1,
+        "radius": 8,
+        "stroke": "#34373e",
+        "strokeWidth": 1
+      },
+      "hidden": false,
+      "locked": false,
+      "bindings": {
+        "fill": {
+          "token": "library.surface",
+          "light": "#ffffff",
+          "dark": "#17181b"
+        },
+        "stroke": {
+          "token": "library.edge",
+          "light": "#dce0e5",
+          "dark": "#34373e"
+        }
+      },
+      "semantics": {
+        "tag": "section",
+        "slot": "navigation"
+      }
+    }
+  },
+  {
+    "id": "documentation-index",
+    "name": "Documentation index",
+    "category": "Navigation",
+    "description": "",
+    "newest": 33,
+    "trending": false,
+    "node": {
+      "id": "layer-307",
+      "name": "Documentation index",
+      "kind": "frame",
+      "children": [
+        {
+          "id": "layer-288",
+          "name": "Row",
+          "kind": "frame",
+          "children": [
+            {
+              "id": "layer-285",
+              "name": "Developer docs",
+              "kind": "text",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 120,
+                "height": 22
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "hug",
+                "height": "hug"
+              },
+              "style": {
+                "fill": "#f2f3f5",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.ink",
+                  "light": "#20242c",
+                  "dark": "#f2f3f5"
+                }
+              },
+              "text": "Developer docs",
+              "typography": {
+                "fontFamily": "Arial, sans-serif",
+                "fontSize": 15,
+                "fontWeight": 600,
+                "lineHeight": 1.45,
+                "align": "left",
+                "wrap": "nowrap"
+              }
+            },
+            {
+              "id": "layer-287",
+              "name": "v2.4",
+              "kind": "frame",
+              "children": [
+                {
+                  "id": "layer-286",
+                  "name": "v2.4",
+                  "kind": "text",
+                  "children": [],
+                  "bounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 26,
+                    "height": 16
+                  },
+                  "layout": {
+                    "mode": "free",
+                    "gap": 0,
+                    "padding": 0,
+                    "width": "hug",
+                    "height": "hug"
+                  },
+                  "style": {
+                    "fill": "#a5acb8",
+                    "opacity": 1,
+                    "radius": 0
+                  },
+                  "hidden": false,
+                  "locked": false,
+                  "bindings": {
+                    "fill": {
+                      "token": "library.muted",
+                      "light": "#606875",
+                      "dark": "#a5acb8"
+                    }
+                  },
+                  "text": "v2.4",
+                  "typography": {
+                    "fontFamily": "Arial, sans-serif",
+                    "fontSize": 11,
+                    "fontWeight": 500,
+                    "lineHeight": 1.45,
+                    "align": "left",
+                    "wrap": "nowrap"
+                  }
+                }
+              ],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 48,
+                "height": 28
+              },
+              "layout": {
+                "mode": "horizontal",
+                "gap": 0,
+                "padding": 6,
+                "width": "fixed",
+                "height": "hug",
+                "align": "center"
+              },
+              "style": {
+                "fill": "#202126",
+                "opacity": 1,
+                "radius": 4
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.raised",
+                  "light": "#f6f7f9",
+                  "dark": "#202126"
+                }
+              }
+            }
+          ],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 248,
+            "height": 28
+          },
+          "layout": {
+            "mode": "horizontal",
+            "gap": 12,
+            "padding": 0,
+            "width": "fixed",
+            "height": "hug",
+            "align": "center",
+            "justify": "space-between"
+          },
+          "style": {
+            "fill": "#00000000",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false
+        },
+        {
+          "id": "layer-291",
+          "name": "Search documentation",
+          "kind": "frame",
+          "children": [
+            {
+              "id": "layer-289",
+              "name": "Search documentation\u2026",
+              "kind": "text",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 144,
+                "height": 18
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "hug",
+                "height": "hug"
+              },
+              "style": {
+                "fill": "#a5acb8",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.muted",
+                  "light": "#606875",
+                  "dark": "#a5acb8"
+                }
+              },
+              "text": "Search documentation\u2026",
+              "typography": {
+                "fontFamily": "Arial, sans-serif",
+                "fontSize": 12,
+                "fontWeight": 400,
+                "lineHeight": 1.45,
+                "align": "left",
+                "wrap": "nowrap"
+              }
+            },
+            {
+              "id": "layer-290",
+              "name": "Search shortcut",
+              "kind": "text",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 42,
+                "height": 16
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "hug",
+                "height": "hug"
+              },
+              "style": {
+                "fill": "#a5acb8",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.muted",
+                  "light": "#606875",
+                  "dark": "#a5acb8"
+                }
+              },
+              "text": "Ctrl + K",
+              "typography": {
+                "fontFamily": "Arial, sans-serif",
+                "fontSize": 11,
+                "fontWeight": 400,
+                "lineHeight": 1.45,
+                "align": "left",
+                "wrap": "nowrap"
+              }
+            }
+          ],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 248,
+            "height": 42
+          },
+          "layout": {
+            "mode": "horizontal",
+            "gap": 14,
+            "padding": 12,
+            "width": "fixed",
+            "height": "hug",
+            "align": "center"
+          },
+          "style": {
+            "fill": "#202126",
+            "opacity": 1,
+            "radius": 5,
+            "stroke": "#34373e",
+            "strokeWidth": 1
+          },
+          "hidden": false,
+          "locked": false,
+          "bindings": {
+            "fill": {
+              "token": "library.raised",
+              "light": "#f6f7f9",
+              "dark": "#202126"
+            },
+            "stroke": {
+              "token": "library.edge",
+              "light": "#dce0e5",
+              "dark": "#34373e"
+            }
+          }
+        },
+        {
+          "id": "layer-292",
+          "name": "Divider",
+          "kind": "rectangle",
+          "children": [],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 248,
+            "height": 1
+          },
+          "layout": {
+            "mode": "free",
+            "gap": 0,
+            "padding": 0,
+            "width": "fixed",
+            "height": "fixed"
+          },
+          "style": {
+            "fill": "#34373e",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false,
+          "bindings": {
+            "fill": {
+              "token": "library.edge",
+              "light": "#dce0e5",
+              "dark": "#34373e"
+            }
+          }
+        },
+        {
+          "id": "layer-293",
+          "name": "GET STARTED",
+          "kind": "text",
+          "children": [],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 63,
+            "height": 15
+          },
+          "layout": {
+            "mode": "free",
+            "gap": 0,
+            "padding": 0,
+            "width": "hug",
+            "height": "hug"
+          },
+          "style": {
+            "fill": "#a5acb8",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false,
+          "bindings": {
+            "fill": {
+              "token": "library.muted",
+              "light": "#606875",
+              "dark": "#a5acb8"
+            }
+          },
+          "text": "GET STARTED",
+          "typography": {
+            "fontFamily": "Arial, sans-serif",
+            "fontSize": 10,
+            "fontWeight": 600,
+            "lineHeight": 1.45,
+            "align": "left",
+            "wrap": "nowrap"
+          }
+        },
+        {
+          "id": "layer-297",
+          "name": "Content",
+          "kind": "frame",
+          "children": [
+            {
+              "id": "layer-294",
+              "name": "Introduction",
+              "kind": "text",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 89,
+                "height": 19
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "hug",
+                "height": "hug"
+              },
+              "style": {
+                "fill": "#a4bfff",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.blue",
+                  "light": "#2458c7",
+                  "dark": "#a4bfff"
+                }
+              },
+              "text": "Introduction",
+              "typography": {
+                "fontFamily": "Arial, sans-serif",
+                "fontSize": 13,
+                "fontWeight": 500,
+                "lineHeight": 1.45,
+                "align": "left",
+                "wrap": "nowrap"
+              }
+            },
+            {
+              "id": "layer-295",
+              "name": "Quickstart",
+              "kind": "text",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 75,
+                "height": 19
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "hug",
+                "height": "hug"
+              },
+              "style": {
+                "fill": "#a5acb8",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.muted",
+                  "light": "#606875",
+                  "dark": "#a5acb8"
+                }
+              },
+              "text": "Quickstart",
+              "typography": {
+                "fontFamily": "Arial, sans-serif",
+                "fontSize": 13,
+                "fontWeight": 400,
+                "lineHeight": 1.45,
+                "align": "left",
+                "wrap": "nowrap"
+              }
+            },
+            {
+              "id": "layer-296",
+              "name": "Authentication",
+              "kind": "text",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 104,
+                "height": 19
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "hug",
+                "height": "hug"
+              },
+              "style": {
+                "fill": "#a5acb8",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.muted",
+                  "light": "#606875",
+                  "dark": "#a5acb8"
+                }
+              },
+              "text": "Authentication",
+              "typography": {
+                "fontFamily": "Arial, sans-serif",
+                "fontSize": 13,
+                "fontWeight": 400,
+                "lineHeight": 1.45,
+                "align": "left",
+                "wrap": "nowrap"
+              }
+            }
+          ],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 248,
+            "height": 89
+          },
+          "layout": {
+            "mode": "vertical",
+            "gap": 16,
+            "padding": 0,
+            "width": "fixed",
+            "height": "hug",
+            "align": "start"
+          },
+          "style": {
+            "fill": "#00000000",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false
+        },
+        {
+          "id": "layer-298",
+          "name": "BUILD WITH ORBIT",
+          "kind": "text",
+          "children": [],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 92,
+            "height": 15
+          },
+          "layout": {
+            "mode": "free",
+            "gap": 0,
+            "padding": 0,
+            "width": "hug",
+            "height": "hug"
+          },
+          "style": {
+            "fill": "#a5acb8",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false,
+          "bindings": {
+            "fill": {
+              "token": "library.muted",
+              "light": "#606875",
+              "dark": "#a5acb8"
+            }
+          },
+          "text": "BUILD WITH ORBIT",
+          "typography": {
+            "fontFamily": "Arial, sans-serif",
+            "fontSize": 10,
+            "fontWeight": 600,
+            "lineHeight": 1.45,
+            "align": "left",
+            "wrap": "nowrap"
+          }
+        },
+        {
+          "id": "layer-302",
+          "name": "Content",
+          "kind": "frame",
+          "children": [
+            {
+              "id": "layer-299",
+              "name": "Projects & environments",
+              "kind": "text",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 171,
+                "height": 19
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "hug",
+                "height": "hug"
+              },
+              "style": {
+                "fill": "#a5acb8",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.muted",
+                  "light": "#606875",
+                  "dark": "#a5acb8"
+                }
+              },
+              "text": "Projects & environments",
+              "typography": {
+                "fontFamily": "Arial, sans-serif",
+                "fontSize": 13,
+                "fontWeight": 400,
+                "lineHeight": 1.45,
+                "align": "left",
+                "wrap": "nowrap"
+              }
+            },
+            {
+              "id": "layer-300",
+              "name": "Deployments",
+              "kind": "text",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 82,
+                "height": 19
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "hug",
+                "height": "hug"
+              },
+              "style": {
+                "fill": "#a5acb8",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.muted",
+                  "light": "#606875",
+                  "dark": "#a5acb8"
+                }
+              },
+              "text": "Deployments",
+              "typography": {
+                "fontFamily": "Arial, sans-serif",
+                "fontSize": 13,
+                "fontWeight": 400,
+                "lineHeight": 1.45,
+                "align": "left",
+                "wrap": "nowrap"
+              }
+            },
+            {
+              "id": "layer-301",
+              "name": "API reference",
+              "kind": "text",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 97,
+                "height": 19
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "hug",
+                "height": "hug"
+              },
+              "style": {
+                "fill": "#a5acb8",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.muted",
+                  "light": "#606875",
+                  "dark": "#a5acb8"
+                }
+              },
+              "text": "API reference",
+              "typography": {
+                "fontFamily": "Arial, sans-serif",
+                "fontSize": 13,
+                "fontWeight": 400,
+                "lineHeight": 1.45,
+                "align": "left",
+                "wrap": "nowrap"
+              }
+            }
+          ],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 248,
+            "height": 89
+          },
+          "layout": {
+            "mode": "vertical",
+            "gap": 16,
+            "padding": 0,
+            "width": "fixed",
+            "height": "hug",
+            "align": "start"
+          },
+          "style": {
+            "fill": "#00000000",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false
+        },
+        {
+          "id": "layer-303",
+          "name": "Divider",
+          "kind": "rectangle",
+          "children": [],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 248,
+            "height": 1
+          },
+          "layout": {
+            "mode": "free",
+            "gap": 0,
+            "padding": 0,
+            "width": "fixed",
+            "height": "fixed"
+          },
+          "style": {
+            "fill": "#34373e",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false,
+          "bindings": {
+            "fill": {
+              "token": "library.edge",
+              "light": "#dce0e5",
+              "dark": "#34373e"
+            }
+          }
+        },
+        {
+          "id": "layer-306",
+          "name": "Row",
+          "kind": "frame",
+          "children": [
+            {
+              "id": "layer-304",
+              "name": "View changelog",
+              "kind": "text",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 96,
+                "height": 18
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "hug",
+                "height": "hug"
+              },
+              "style": {
+                "fill": "#f2f3f5",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.ink",
+                  "light": "#20242c",
+                  "dark": "#f2f3f5"
+                }
+              },
+              "text": "View changelog",
+              "typography": {
+                "fontFamily": "Arial, sans-serif",
+                "fontSize": 12,
+                "fontWeight": 400,
+                "lineHeight": 1.45,
+                "align": "left",
+                "wrap": "nowrap"
+              }
+            },
+            {
+              "id": "layer-305",
+              "name": "arrow-right",
+              "kind": "icon",
+              "children": [],
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 14,
+                "height": 14
+              },
+              "layout": {
+                "mode": "free",
+                "gap": 0,
+                "padding": 0,
+                "width": "fixed",
+                "height": "fixed"
+              },
+              "style": {
+                "fill": "#a5acb8",
+                "opacity": 1,
+                "radius": 0
+              },
+              "hidden": false,
+              "locked": false,
+              "bindings": {
+                "fill": {
+                  "token": "library.muted",
+                  "light": "#606875",
+                  "dark": "#a5acb8"
+                }
+              },
+              "icon": {
+                "name": "arrow-right",
+                "strokeWidth": 1.5
+              }
+            }
+          ],
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 248,
+            "height": 18
+          },
+          "layout": {
+            "mode": "horizontal",
+            "gap": 12,
+            "padding": 0,
+            "width": "fixed",
+            "height": "hug",
+            "align": "center"
+          },
+          "style": {
+            "fill": "#00000000",
+            "opacity": 1,
+            "radius": 0
+          },
+          "hidden": false,
+          "locked": false
+        }
+      ],
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 288,
+        "height": 510.8
+      },
+      "layout": {
+        "mode": "vertical",
+        "gap": 22,
+        "padding": 20,
+        "width": "fixed",
+        "height": "hug",
+        "align": "start"
+      },
+      "style": {
+        "fill": "#17181b",
+        "opacity": 1,
+        "radius": 8,
+        "stroke": "#34373e",
+        "strokeWidth": 1
+      },
+      "hidden": false,
+      "locked": false,
+      "bindings": {
+        "fill": {
+          "token": "library.surface",
+          "light": "#ffffff",
+          "dark": "#17181b"
+        },
+        "stroke": {
+          "token": "library.edge",
+          "light": "#dce0e5",
+          "dark": "#34373e"
+        }
+      },
+      "semantics": {
+        "tag": "section",
+        "slot": "navigation"
+      }
+    }
+  }
+]

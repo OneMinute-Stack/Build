@@ -1,0 +1,90 @@
+name: Linux x86-64 packages
+
+on:
+  workflow_call:
+    secrets:
+      # Unsigned builds on ci/linux-x86_64 receive no credentials.
+      TAURI_SIGNING_PRIVATE_KEY: { required: false }
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: { required: false }
+    inputs:
+      version:
+        type: string
+        required: true
+      signed_updates:
+        description: Sign packages and prepare GitHub update assets
+        type: boolean
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    if: "!inputs.signed_updates || (github.repository == 'OneMinute-Stack/Build' && github.ref == 'refs/heads/master')"
+    environment: ${{ inputs.signed_updates && 'linux-signing' || 'linux-test' }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    env:
+      BUILD_BACKEND_URL: https://api.oneminute.build
+      CARGO_PROFILE_RELEASE_LTO: thin
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Set the tested version
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: node scripts/github-release.mjs version
+      - name: Install Linux build and smoke test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev libdbus-1-dev patchelf libfuse2 xdg-utils xvfb xauth xdotool dbus-x11 imagemagick tesseract-ocr tesseract-ocr-eng
+          npm install --global pnpm@10
+          rustup update stable --no-self-update
+          rustup default stable
+          pnpm install --frozen-lockfile
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          key: linux-release
+          cache-on-failure: true
+      - name: Build production packages
+        if: ${{ !inputs.signed_updates }}
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+        run: pnpm tauri build --ci --bundles deb,appimage -- --locked
+      - name: Build signed update packages
+        if: inputs.signed_updates
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+          BUILD_UPDATER_PUBLIC_KEY: ${{ vars.BUILD_UPDATER_PUBLIC_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: pnpm release:desktop
+      - name: Smoke test both packages under Xvfb
+        run: bash scripts/smoke-linux.sh
+      - name: Collect verified packages and checksums
+        run: |
+          mkdir packages
+          if [[ "${{ inputs.signed_updates }}" == "true" ]]; then
+            cp src-tauri/target/release/bundle/updates/*/linux-x86_64/* packages/
+          else
+            cp src-tauri/target/release/bundle/{deb/*.deb,appimage/*.AppImage} packages/
+          fi
+          cd packages
+          sha256sum *.AppImage *.deb | tee SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Xvfb-screenshots
+          path: smoke/*.png
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OneMinute-Build-linux-x86_64
+          path: packages/
+          if-no-files-found: error
+          compression-level: 0

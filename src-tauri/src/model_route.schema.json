@@ -1,0 +1,21 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["decision", "jobs"],
+  "properties": {
+    "decision": { "type": "string", "enum": ["current", "assign", "clarify"] },
+    "jobs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["model", "effort", "role"],
+        "properties": {
+          "model": { "type": "string" },
+          "effort": { "type": "string" },
+          "role": { "type": "string", "enum": ["agent", "implement", "test"] }
+        }
+      }
+    }
+  }
+}

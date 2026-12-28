@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 620" font-family="Inter, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<style>.mono { font-family: "Geist Mono", Menlo, Consolas, monospace }</style>
+<rect x="44" y="0" width="1056" height="38" fill="#111112"/>
+<rect x="44" y="38" width="1056" height="1" fill="#232326"/>
+<rect x="52.5" y="6.5" width="115" height="25" rx="6" fill="#1c1c1f" stroke="#2b2b2f"/>
+<svg x="62" y="12" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7fb4f5" stroke-width="1.8"><path d="M8 7L3 12L8 17 M16 7L21 12L16 17"/></svg>
+<text x="82" y="23.38" fill="#ededf0" font-size="12.5" font-weight="500">page.tsx</text>
+<svg x="184" y="12" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6c6c74" stroke-width="1.5"><rect x="3" y="3" width="7" height="6" rx="1"/><rect x="14" y="3" width="7" height="9" rx="1"/><rect x="3" y="12" width="7" height="9" rx="1"/><rect x="14" y="15" width="7" height="6" rx="1"/></svg>
+<text x="204" y="23.38" fill="#8a8a92" font-size="12.5" font-weight="450">Payments research</text>
+<svg x="350" y="12" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6c6c74" stroke-width="1.5"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"></path><circle cx="13.5" cy="6.5" r=".5" fill="#6c6c74"></circle><circle cx="17.5" cy="10.5" r=".5" fill="#6c6c74"></circle><circle cx="6.5" cy="12.5" r=".5" fill="#6c6c74"></circle><circle cx="8.5" cy="7.5" r=".5" fill="#6c6c74"></circle></svg>
+<text x="370" y="23.38" fill="#8a8a92" font-size="12.5" font-weight="450">Checkout design</text>
+<rect x="44" y="39" width="201" height="581" fill="#131314"/>
+<rect x="244" y="39" width="1" height="581" fill="#232326"/>
+<text x="58" y="62.67" fill="#5f5f66" font-size="10.5" class="mono" letter-spacing="1">ESHOP</text>
+<svg x="56" y="86" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6c6c74" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+<text x="72" y="96.38" fill="#a4a4ad" font-size="12.5" font-weight="450">app</text>
+<svg x="70" y="112" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6c6c74" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+<text x="86" y="122.38" fill="#a4a4ad" font-size="12.5" font-weight="450">checkout</text>
+<rect x="50" y="131" width="188" height="26" rx="5" fill="#1e1e21"/>
+<svg x="84" y="137" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7fb4f5" stroke-width="1.7"><path d="M7 3H14L19 8V21H7Z M14 3V8H19"/></svg>
+<text x="104" y="148.38" fill="#ededf0" font-size="12.5" font-weight="500">page.tsx</text>
+<rect x="222" y="141" width="6" height="6" rx="3" fill="#4fd1a1"/>
+<svg x="84" y="163" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6c6c74" stroke-width="1.7"><path d="M7 3H14L19 8V21H7Z M14 3V8H19"/></svg>
+<text x="104" y="174.38" fill="#a4a4ad" font-size="12.5" font-weight="450">layout.tsx</text>
+<svg x="56" y="190" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6c6c74" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+<text x="72" y="200.38" fill="#a4a4ad" font-size="12.5" font-weight="450">components</text>
+<svg x="70" y="215" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6c6c74" stroke-width="1.7"><path d="M7 3H14L19 8V21H7Z M14 3V8H19"/></svg>
+<text x="90" y="226.38" fill="#a4a4ad" font-size="12.5" font-weight="450">cart.tsx</text>
+<svg x="56" y="242" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6c6c74" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+<text x="72" y="252.38" fill="#a4a4ad" font-size="12.5" font-weight="450">lib</text>
+<svg x="70" y="267" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6c6c74" stroke-width="1.7"><path d="M7 3H14L19 8V21H7Z M14 3V8H19"/></svg>
+<text x="90" y="278.38" fill="#a4a4ad" font-size="12.5" font-weight="450">stripe.ts</text>
+<rect x="222" y="271" width="6" height="6" rx="3" fill="#4fd1a1"/>
+<svg x="56" y="293" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6c6c74" stroke-width="1.7"><path d="M7 3H14L19 8V21H7Z M14 3V8H19"/></svg>
+<text x="76" y="304.38" fill="#a4a4ad" font-size="12.5" font-weight="450">package.json</text>
+<rect x="245" y="39" width="525" height="581" fill="#131314"/>
+<text x="261" y="59.02" fill="#5f5f66" font-size="11.5" class="mono">app / checkout / page.tsx</text>
+<rect x="245" y="167" width="525" height="88" fill="#4fd1a10f"/>
+<rect x="245" y="167" width="2" height="88" fill="#4fd1a1"/>
+<text x="277" y="94.2" fill="#45454b" font-size="12" text-anchor="end" class="mono">1</text>
+<text x="277" y="116.2" fill="#45454b" font-size="12" text-anchor="end" class="mono">2</text>
+<text x="277" y="138.2" fill="#45454b" font-size="12" text-anchor="end" class="mono">3</text>
+<text x="277" y="160.2" fill="#45454b" font-size="12" text-anchor="end" class="mono">4</text>
+<text x="277" y="182.2" fill="#45454b" font-size="12" text-anchor="end" class="mono">5</text>
+<text x="277" y="204.2" fill="#45454b" font-size="12" text-anchor="end" class="mono">6</text>
+<text x="277" y="226.2" fill="#45454b" font-size="12" text-anchor="end" class="mono">7</text>
+<text x="277" y="248.2" fill="#45454b" font-size="12" text-anchor="end" class="mono">8</text>
+<text x="277" y="270.2" fill="#45454b" font-size="12" text-anchor="end" class="mono">9</text>
+<text x="277" y="292.2" fill="#45454b" font-size="12" text-anchor="end" class="mono">10</text>
+<text x="277" y="314.2" fill="#45454b" font-size="12" text-anchor="end" class="mono">11</text>
+<text x="293" y="94.2" fill="#b39df3" font-size="12" class="mono">import</text>
+<text x="343.4" y="94.2" fill="#cfcfd6" font-size="12" class="mono">{ Cart }</text>
+<text x="408.2" y="94.2" fill="#b39df3" font-size="12" class="mono">from</text>
+<text x="444.2" y="94.2" fill="#e3b97f" font-size="12" class="mono">"@/components/cart"</text>
+<text x="293" y="116.2" fill="#b39df3" font-size="12" class="mono">import</text>
+<text x="343.4" y="116.2" fill="#cfcfd6" font-size="12" class="mono">{ createCheckout }</text>
+<text x="480.2" y="116.2" fill="#b39df3" font-size="12" class="mono">from</text>
+<text x="516.2" y="116.2" fill="#e3b97f" font-size="12" class="mono">"@/lib/stripe"</text>
+<text x="293" y="160.2" fill="#b39df3" font-size="12" class="mono">export default async function</text>
+<text x="509" y="160.2" fill="#7fb4f5" font-size="12" class="mono">CheckoutPage</text>
+<text x="595.4" y="160.2" fill="#cfcfd6" font-size="12" class="mono">() {</text>
+<text x="307.4" y="182.2" fill="#b39df3" font-size="12" class="mono">const</text>
+<text x="350.6" y="182.2" fill="#cfcfd6" font-size="12" class="mono">session =</text>
+<text x="422.6" y="182.2" fill="#b39df3" font-size="12" class="mono">await</text>
+<text x="465.8" y="182.2" fill="#7fb4f5" font-size="12" class="mono">createCheckout</text>
+<text x="566.6" y="182.2" fill="#cfcfd6" font-size="12" class="mono">({</text>
+<text x="321.8" y="204.2" fill="#cfcfd6" font-size="12" class="mono">mode:</text>
+<text x="365" y="204.2" fill="#e3b97f" font-size="12" class="mono">"payment",</text>
+<text x="321.8" y="226.2" fill="#cfcfd6" font-size="12" class="mono">currency:</text>
+<text x="393.8" y="226.2" fill="#e3b97f" font-size="12" class="mono">"usd",</text>
+<text x="307.4" y="248.2" fill="#cfcfd6" font-size="12" class="mono">})</text>
+<text x="307.4" y="292.2" fill="#b39df3" font-size="12" class="mono">return</text>
+<text x="357.8" y="292.2" fill="#7fb4f5" font-size="12" class="mono">&lt;Cart</text>
+<text x="401" y="292.2" fill="#9ccfd8" font-size="12" class="mono">session</text>
+<text x="451.4" y="292.2" fill="#cfcfd6" font-size="12" class="mono">={session} /></text>
+<text x="293" y="314.2" fill="#cfcfd6" font-size="12" class="mono">}</text>
+<rect x="770" y="39" width="330" height="581" fill="#131314"/>
+<rect x="770" y="39" width="1" height="581" fill="#232326"/>
+<svg x="786" y="50" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#df8563" stroke-width="1"><path d="M15.50 11.90L23.88 12.71L23.58 14.29L15.33 13.08L22.30 16.41L21.52 17.70L14.83 14.06L20.04 19.06L18.95 20.01L14.13 14.78L18.35 22.06L16.90 22.73L13.27 15.26L14.72 21.41L13.42 21.60L12.23 15.49L11.70 23.90L10.11 23.65L11.05 15.37L8.01 22.47L6.69 21.75L9.96 14.84L5.01 20.10L4.06 19.02L9.16 14.04L1.75 18.04L1.12 16.57L8.69 13.13L2.48 14.32L2.35 13.01L8.50 12.17L0.11 11.52L0.38 9.94L8.61 11.14L1.43 8.28L2.12 6.94L9.07 10.08L3.61 5.36L4.65 4.37L9.90 9.20L5.75 1.87L7.21 1.22L10.94 8.67L9.88 2.43L11.19 2.33L11.98 8.50L12.99 0.14L14.56 0.48L12.95 8.63L15.99 1.53L17.31 2.25L13.87 9.04L18.51 3.51L19.52 4.53L14.71 9.78L21.85 5.33L22.57 6.76L15.30 10.84L21.50 9.59L21.64 10.90Z" fill="#df8563" stroke="none"/></svg>
+<text x="810" y="62.55" fill="#e6e6ea" font-size="13" font-weight="530">Claude Code</text>
+<text x="1084" y="61.85" fill="#5f5f66" font-size="11" text-anchor="end" class="mono">Pro plan</text>
+<rect x="771" y="77" width="329" height="1" fill="#232326"/>
+<rect x="786.5" y="95.5" width="297" height="57" rx="8" fill="#1b1b1e" stroke="#26262a"/>
+<text x="798" y="118.3" fill="#dcdce1" font-size="13" font-weight="450">Add Stripe checkout to the cart page and</text>
+<text x="798" y="137.8" fill="#dcdce1" font-size="13" font-weight="450">wire up the order total.</text>
+<text x="786" y="183.3" fill="#a4a4ad" font-size="13" font-weight="430">Added a checkout route and a Stripe helper.</text>
+<text x="786" y="202.8" fill="#a4a4ad" font-size="13" font-weight="430">Running tests.</text>
+<svg x="786" y="228" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5f5f66" stroke-width="2"><path d="m4 12 5 5 11-11"/></svg>
+<text x="808" y="239.03" fill="#8a8a92" font-size="11.5" class="mono">Read components/cart.tsx</text>
+<svg x="786" y="254" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5f5f66" stroke-width="2"><path d="m4 12 5 5 11-11"/></svg>
+<text x="808" y="265.02" fill="#8a8a92" font-size="11.5" class="mono">Edit app/checkout/page.tsx</text>
+<text x="1084" y="264.85" fill="#4fd1a1" font-size="11" text-anchor="end" class="mono">+4</text>
+<svg x="786" y="280" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5f5f66" stroke-width="2"><path d="m4 12 5 5 11-11"/></svg>
+<text x="808" y="291.02" fill="#8a8a92" font-size="11.5" class="mono">Create lib/stripe.ts</text>
+<text x="1084" y="290.85" fill="#4fd1a1" font-size="11" text-anchor="end" class="mono">+18</text>
+<svg x="786" y="306" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4fd1a1" stroke-width="2.2"><path d="M12 3A9 9 0 1 1 3 12"/></svg>
+<text x="808" y="317.02" fill="#ededf0" font-size="11.5" class="mono">Run npm test</text>
+<rect x="786.5" y="347.5" width="297" height="87" rx="10" fill="#17171a" stroke="#2a2a2e"/>
+<text x="798" y="372.55" fill="#5f5f66" font-size="13" font-weight="430">Ask Claude Code to…</text>
+<svg x="798" y="407" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6c6c74" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>
+<rect x="1048" y="403" width="24" height="24" rx="12" fill="#ededf0"/>
+<svg x="1053" y="408" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111113" stroke-width="2.2"><path d="M12 19V5 M5 12L12 5L19 12"/></svg>
+</svg>

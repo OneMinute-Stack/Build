@@ -1,0 +1,7 @@
+# Cargo executes the runner after linking and before launching the app.
+# Tauri's Rust watcher therefore re-signs every development rebuild.
+[target.aarch64-apple-darwin]
+runner = ["sh", "../scripts/macos-dev-runner.sh"]
+
+[target.x86_64-apple-darwin]
+runner = ["sh", "../scripts/macos-dev-runner.sh"]

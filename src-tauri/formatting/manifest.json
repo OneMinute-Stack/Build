@@ -1,0 +1,412 @@
+{
+  "schemaVersion": 1,
+  "binaries": {
+    "aarch64-apple-darwin": {
+      "version": "0.66.1",
+      "url": "https://registry.npmjs.org/@dprint/darwin-arm64/-/darwin-arm64-0.66.1.tgz",
+      "integrity": "sha512-c7t0IA5uLzuek1L5xsHqjkBUxACOt1eh1tE9hVgGikAoar8USRoj9b+FimNXPPf6gUKdSUbMn6V6JfLE9usYGw==",
+      "member": "package/dprint",
+      "sha256": "4469af6b70505bd6290f101183e5bb3b8e78a8169ef122d85c68696bc61a53b8",
+      "size": 34618880
+    },
+    "x86_64-apple-darwin": {
+      "version": "0.66.1",
+      "url": "https://registry.npmjs.org/@dprint/darwin-x64/-/darwin-x64-0.66.1.tgz",
+      "integrity": "sha512-NANJBz7JOga65tWBbJNwfVFlCOYFg1dHYIlqYn5IBcxXNrJmPm1eXl2Yh10L+oNpj0cGH3JvmSAcvVEkAjWD+A==",
+      "member": "package/dprint",
+      "sha256": "5c56840c7e83c9fc15e325b8ff20ac8e5883defc1ae165d437168dcb4ef6fb21",
+      "size": 38761972
+    },
+    "x86_64-unknown-linux-gnu": {
+      "version": "0.66.1",
+      "url": "https://registry.npmjs.org/@dprint/linux-x64-glibc/-/linux-x64-glibc-0.66.1.tgz",
+      "integrity": "sha512-M+oqM1tNLCqXTg3ZDUXkXCBsUyARvrigi+5X0QDw+OvBtUx0gtreKDSubdks7wSB86JxMmXZiglVv97CNR43Ng==",
+      "member": "package/dprint",
+      "sha256": "fabc1f643defdcc184ed7fb4ddfb13d6a50209755e80958f048ab18444d687e7",
+      "size": 31318976
+    },
+    "aarch64-unknown-linux-gnu": {
+      "version": "0.66.1",
+      "url": "https://registry.npmjs.org/@dprint/linux-arm64-glibc/-/linux-arm64-glibc-0.66.1.tgz",
+      "integrity": "sha512-7LUmlw/k2eNvgxKs5Yg2unCmL9dnWccv/Oczxd+lHxhH6nBDaB5gj+FISk2XcQET89+EQfM5uEI2/wcA1KZCvw==",
+      "member": "package/dprint",
+      "sha256": "d02f43b8c77370d146f64c4d7394c12bd4e490ef1b84d9489304e0c366142b9f",
+      "size": 25692288
+    },
+    "x86_64-pc-windows-msvc": {
+      "version": "0.66.1",
+      "url": "https://registry.npmjs.org/@dprint/win32-x64/-/win32-x64-0.66.1.tgz",
+      "integrity": "sha512-siKWS3XKE+JXju5kDBD0pZ92nmmEPfgVtHjRxrn3ahtlGXIV+9I4pMNeYfiUb/zBNuNPyMyQBqvpINDb4yNZZw==",
+      "member": "package/dprint.exe",
+      "sha256": "29845843a2e598378fea29b2e9d038d9b046c6188a77e002261db1f515b59472",
+      "size": 35146240
+    },
+    "aarch64-pc-windows-msvc": {
+      "version": "0.66.1",
+      "url": "https://registry.npmjs.org/@dprint/win32-arm64/-/win32-arm64-0.66.1.tgz",
+      "integrity": "sha512-Gqwu7lHQ8LRd/N+PAFuCHQcKuXrUtCmaJfkVZ5cwZ40cfmNbF7pa7KcreTN1CuUWzWShE0izAHsBETov4aNtZg==",
+      "member": "package/dprint.exe",
+      "sha256": "454e59607f4d3a7f115373f99590e66020fc0f25799c6bd69ce725cac3eb6a5c",
+      "size": 27258880
+    }
+  },
+  "plugins": [
+    {
+      "id": "typescript",
+      "package": "@dprint/typescript",
+      "version": "0.104.0",
+      "license": "MIT",
+      "url": "https://registry.npmjs.org/@dprint/typescript/-/typescript-0.104.0.tgz",
+      "integrity": "sha512-fZQdvRAVXnU6cWIk5I7QOSwJ6MNSu3IlDdzkxpLqbCtBtf7yQLximt8kX6URzn8SL53iUbBGSkcJ1MQwF0++qg==",
+      "member": "package/plugin.wasm",
+      "sha256": "e32b33e14acc12b51a3bd58bb59e7a4b81a672224a49b4a055fe65ceefb2bdfb",
+      "size": 3648400,
+      "configKey": "typescript",
+      "extensions": [
+        "ts",
+        "tsx",
+        "js",
+        "jsx",
+        "mts",
+        "cts",
+        "mjs",
+        "cjs"
+      ],
+      "fileNames": [],
+      "dependencies": []
+    },
+    {
+      "id": "json",
+      "package": "@dprint/json",
+      "version": "0.28.2",
+      "license": "MIT",
+      "url": "https://registry.npmjs.org/@dprint/json/-/json-0.28.2.tgz",
+      "integrity": "sha512-pXy8N/NznfAAEhNjowQTIB1ZnlFSTena7W0DBq0NrCKlnqm28HFFa0NqHsR0QgxtrJ7jdwqYFUK+rkziGpjTJQ==",
+      "member": "package/plugin.wasm",
+      "sha256": "f794e524fa2f9fca7dfb09e27569ab56ce4e80942d2f2c0f5e557fec6a3b0849",
+      "size": 582699,
+      "configKey": "json",
+      "extensions": [
+        "json",
+        "jsonc"
+      ],
+      "fileNames": [],
+      "dependencies": []
+    },
+    {
+      "id": "markdown",
+      "package": "@dprint/markdown",
+      "version": "0.30.2",
+      "license": "MIT",
+      "url": "https://registry.npmjs.org/@dprint/markdown/-/markdown-0.30.2.tgz",
+      "integrity": "sha512-ywNuW4jHfPujO2Al6aBtizAi10zJ6Aw7iUBJaMlbUgkxhAURJXayIZ6LT3EekJcJ8uSaBiuPusJaqPSm/c3Xcw==",
+      "member": "package/plugin.wasm",
+      "sha256": "941e6b048fa32e38d62a73266b09bf67a25155d53b5fa1c4615188c9a68ea02a",
+      "size": 814486,
+      "configKey": "markdown",
+      "extensions": [
+        "md",
+        "markdown",
+        "mdx"
+      ],
+      "fileNames": [],
+      "dependencies": [
+        "typescript",
+        "json",
+        "malva",
+        "markup"
+      ]
+    },
+    {
+      "id": "toml",
+      "package": "@dprint/toml",
+      "version": "0.11.2",
+      "license": "MIT",
+      "url": "https://registry.npmjs.org/@dprint/toml/-/toml-0.11.2.tgz",
+      "integrity": "sha512-ILwTmpMoO9JCff103ZJruNaTt8IQ6wbpbfFs6u3in3ydCCeYqY0ugiJN4J8g0tlPanUiRmH7/ZNZbQNeIzoxNw==",
+      "member": "package/plugin.wasm",
+      "sha256": "0961f523887238d610fee45f645e5ce081a46d6ffe2538ff89557ca68431229f",
+      "size": 562693,
+      "configKey": "toml",
+      "extensions": [
+        "toml"
+      ],
+      "fileNames": [],
+      "dependencies": []
+    },
+    {
+      "id": "dockerfile",
+      "package": "@dprint/dockerfile",
+      "version": "0.10.2",
+      "license": "MIT",
+      "url": "https://registry.npmjs.org/@dprint/dockerfile/-/dockerfile-0.10.2.tgz",
+      "integrity": "sha512-6ewkQ2BqUq1pBui9sMXRl4SeGxDQdjcgRLu/N9UGDWEApczfrwqB8AWeBcXZ74FR8Kc+kvqCQkuIXYRDU4zjWA==",
+      "member": "package/plugin.wasm",
+      "sha256": "bab259e143a7625838a9d44792fce6a2da424c3fb4822e00e80c5ada30d5b4af",
+      "size": 497793,
+      "configKey": "dockerfile",
+      "extensions": [
+        "dockerfile"
+      ],
+      "fileNames": [
+        "Dockerfile",
+        "Containerfile"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "sql",
+      "package": "@dprint/sql",
+      "version": "0.6.2",
+      "license": "MIT",
+      "url": "https://registry.npmjs.org/@dprint/sql/-/sql-0.6.2.tgz",
+      "integrity": "sha512-Y8QMz/5KbjRQeoG5VG5v8kKIQt4BIetzv/dFKAxL43HOnRsHVgV6Myoy5UpmFfo+NikqOx7/sE1Qqy49OjMW1Q==",
+      "member": "package/plugin.wasm",
+      "sha256": "3898defcfbd54b422992bafb68028cf63fbc7ca5f29466104021eb1fccdc67f4",
+      "size": 676826,
+      "configKey": "sql",
+      "extensions": [
+        "sql"
+      ],
+      "fileNames": [],
+      "dependencies": []
+    },
+    {
+      "id": "ruff",
+      "package": "@dprint/ruff",
+      "version": "0.12.5",
+      "license": "MIT",
+      "url": "https://registry.npmjs.org/@dprint/ruff/-/ruff-0.12.5.tgz",
+      "integrity": "sha512-k9zYrpM+MQK2Fxsgp43INcZcfZ+RKKED94Rwc3yqXpDLB32hoobFT5bb+7grpt9aTk/6yQPxVLxPU1uBETbotA==",
+      "member": "package/plugin.wasm",
+      "sha256": "e1b90ed5c1c49dc06f5a002167fc852cd1003fffcf8c7081f296742777b4f5cf",
+      "size": 12127732,
+      "configKey": "ruff",
+      "extensions": [
+        "py",
+        "pyi"
+      ],
+      "fileNames": [],
+      "dependencies": []
+    },
+    {
+      "id": "mago",
+      "package": "@dprint/mago",
+      "version": "0.45.0",
+      "license": "MIT",
+      "url": "https://registry.npmjs.org/@dprint/mago/-/mago-0.45.0.tgz",
+      "integrity": "sha512-imfbm9KZcVmYE8oSIwfq3W0ZPIqvR91GzLF63wAKjHDVmLzRjqWorvt6FInthyp1YotB0yQ8FxY7T7rQchvubw==",
+      "member": "package/plugin.wasm",
+      "sha256": "29f7e77dfe034daec4629eeca88295cf72a104f4bd9fcb0ba5336f5b8ad9ac29",
+      "size": 1886853,
+      "configKey": "mago",
+      "extensions": [
+        "php"
+      ],
+      "fileNames": [],
+      "dependencies": []
+    },
+    {
+      "id": "clang-format",
+      "package": "@dprint/clang-format",
+      "version": "0.3.3",
+      "license": "Apache-2.0 WITH LLVM-exception",
+      "url": "https://registry.npmjs.org/@dprint/clang-format/-/clang-format-0.3.3.tgz",
+      "integrity": "sha512-pes1/QU8FOhmYVp/bAzBtwNmp/HWixLETtA498unw8t8sN00jYkmQ6/EXkCXlrrbKTesFkKghowNChYOOjFqew==",
+      "member": "package/plugin.wasm",
+      "sha256": "2d2dedabacde901bc16eae3fd5d6ce5dd6001c7a31642ce2c67b861171e71de8",
+      "size": 3950002,
+      "configKey": "clangFormat",
+      "extensions": [
+        "c",
+        "cc",
+        "cpp",
+        "cxx",
+        "h",
+        "hh",
+        "hpp",
+        "hxx",
+        "m",
+        "mm"
+      ],
+      "fileNames": [],
+      "dependencies": []
+    },
+    {
+      "id": "csharpier",
+      "package": "@dprint/csharpier",
+      "version": "0.3.2",
+      "license": "MIT",
+      "url": "https://registry.npmjs.org/@dprint/csharpier/-/csharpier-0.3.2.tgz",
+      "integrity": "sha512-ENvAmtrd+iH8DDa58YToKi95SZAzg4BhUnrsFNo0RnF3JCoZJr6SfSwjKLfOU4DhK23zzrvsrTRrMqi+iKLUDw==",
+      "member": "package/plugin.wasm",
+      "sha256": "dc4cba2949dc4d653051f37f81f0435e4bcd87920baa2029f8c57167140260c5",
+      "size": 21034163,
+      "configKey": "csharpier",
+      "extensions": [
+        "cs",
+        "csx",
+        "csproj",
+        "props",
+        "targets",
+        "slnx",
+        "xaml",
+        "axaml"
+      ],
+      "fileNames": [],
+      "dependencies": []
+    },
+    {
+      "id": "shfmt",
+      "package": "@dprint/shfmt",
+      "version": "0.3.0",
+      "license": "MIT",
+      "url": "https://registry.npmjs.org/@dprint/shfmt/-/shfmt-0.3.0.tgz",
+      "integrity": "sha512-14HqHy887l84Rk2RhVRilvLQH4p3NZ+iaOGf9PVDXBAKRnJXejfyc5tkWIxjFW7lCYXBC0Re5975ppcz7LNyag==",
+      "member": "package/plugin.wasm",
+      "sha256": "44e1bbf505658de14e1017bb4bda6dfda9201a4fe420863f0f96f9134d475ec9",
+      "size": 643457,
+      "configKey": "shfmt",
+      "extensions": [
+        "sh",
+        "bash"
+      ],
+      "fileNames": [],
+      "dependencies": []
+    },
+    {
+      "id": "stylua",
+      "package": "@dprint/stylua",
+      "version": "0.3.0",
+      "license": "MIT",
+      "url": "https://registry.npmjs.org/@dprint/stylua/-/stylua-0.3.0.tgz",
+      "integrity": "sha512-DamddC3Wv47z4pC1ixVmNNmu5Xbf94RbnYuSUJq2pt6+ycCVVTh6r/WtO3Are5K5tWdRqu0aeMOvLsrh7S0RCQ==",
+      "member": "package/plugin.wasm",
+      "sha256": "d23096fa85ae23fecb281bfa7c1bbca9481cf49992fe00304778114e8d236417",
+      "size": 2761915,
+      "configKey": "stylua",
+      "extensions": [
+        "lua",
+        "luau"
+      ],
+      "fileNames": [],
+      "dependencies": []
+    },
+    {
+      "id": "gofumpt",
+      "package": "@jakebailey/dprint-plugin-gofumpt",
+      "version": "0.0.20",
+      "license": "MIT",
+      "url": "https://registry.npmjs.org/@jakebailey/dprint-plugin-gofumpt/-/dprint-plugin-gofumpt-0.0.20.tgz",
+      "integrity": "sha512-a29rXC6oCtihqjpU4l7JkhxQQS0JExnpZP6ZejpTFtHIEDoi3WcKxN1+cCgWkBtjI9G9PjfGjgoA+YO6b6Uvng==",
+      "member": "package/plugin.wasm",
+      "sha256": "fcd05e7ffe84ccff878042a64d6a65d358b6755bb33d3186b186710b4424dde4",
+      "size": 754569,
+      "configKey": "gofumpt",
+      "extensions": [
+        "go"
+      ],
+      "fileNames": [],
+      "dependencies": []
+    },
+    {
+      "id": "malva",
+      "package": "dprint-plugin-malva",
+      "version": "0.16.1",
+      "license": "MIT",
+      "url": "https://registry.npmjs.org/dprint-plugin-malva/-/dprint-plugin-malva-0.16.1.tgz",
+      "integrity": "sha512-127dmuyhx/A19KBLEi6NPIPTHG6XGlmdItPkw1dFdQx+4KeXu9FQ0WYZ7VXTWm1v1AemgsraaTAQYm1j29sTAg==",
+      "member": "package/plugin.wasm",
+      "sha256": "ea107342885e7a337b5da1ddf67101400e2621732556ec761f66d00208e74453",
+      "size": 1463603,
+      "configKey": "malva",
+      "extensions": [
+        "css",
+        "scss",
+        "sass",
+        "less"
+      ],
+      "fileNames": [],
+      "dependencies": []
+    },
+    {
+      "id": "markup",
+      "package": "dprint-plugin-markup",
+      "version": "0.28.0",
+      "license": "MIT",
+      "url": "https://registry.npmjs.org/dprint-plugin-markup/-/dprint-plugin-markup-0.28.0.tgz",
+      "integrity": "sha512-iL+Bc3BSukiYKLLQcFNns/6uBSVoEZ7V3JXFwmlu3ivLyS4HFGtzqeQJrodwebWtRFg9h4nrR3mAukGePfQ4rw==",
+      "member": "package/plugin.wasm",
+      "sha256": "7d6dd96f55414ebef9ba1cada52d3ab6889166f3de87610136e8c7955b162cf7",
+      "size": 2044899,
+      "configKey": "markup",
+      "extensions": [
+        "html",
+        "htm",
+        "vue",
+        "svelte",
+        "astro"
+      ],
+      "fileNames": [],
+      "dependencies": [
+        "typescript",
+        "json",
+        "malva"
+      ]
+    },
+    {
+      "id": "yaml",
+      "package": "dprint-plugin-yaml",
+      "version": "0.6.0",
+      "license": "MIT",
+      "url": "https://registry.npmjs.org/dprint-plugin-yaml/-/dprint-plugin-yaml-0.6.0.tgz",
+      "integrity": "sha512-jFCM6LxutTjfiSR7BtDhbZA2OvuqYY9xksULg0vdu0nZV1hiaupvRfJHGZSiQS9aLmqMNc+5WcHpOBSwxCK7qQ==",
+      "member": "package/plugin.wasm",
+      "sha256": "40a2fdda7040317eb1b23520f3a00769a5571eedb049c4ca9175c1b9eeba01ae",
+      "size": 576981,
+      "configKey": "yaml",
+      "extensions": [
+        "yaml",
+        "yml"
+      ],
+      "fileNames": [],
+      "dependencies": []
+    },
+    {
+      "id": "graphql",
+      "package": "dprint-plugin-graphql",
+      "version": "0.2.3",
+      "license": "MIT",
+      "url": "https://registry.npmjs.org/dprint-plugin-graphql/-/dprint-plugin-graphql-0.2.3.tgz",
+      "integrity": "sha512-ZF5CW1H06ptfQxez5oyCTkyaoMUUTF09iudR2sNNBsyaVOqk6/4Ij/UkuiCW9u5U1pSeUgvle/U6HthIXNa24Q==",
+      "member": "package/plugin.wasm",
+      "sha256": "c441019e6c718883cd39e3c10d2d871ba95f021478979df0f900c5da65ddcb38",
+      "size": 805851,
+      "configKey": "graphql",
+      "extensions": [
+        "graphql",
+        "gql"
+      ],
+      "fileNames": [],
+      "dependencies": []
+    },
+    {
+      "id": "xml",
+      "package": "lax-markup",
+      "version": "0.3.2",
+      "license": "MIT",
+      "url": "https://registry.npmjs.org/lax-markup/-/lax-markup-0.3.2.tgz",
+      "integrity": "sha512-54MbT4Sd/uQrbUOLjhUsVJ6y23a4smw3R1SVt0MGJCUKaU07p3BAv7ekd5ByG3C5mBjVpChL888k4L/ihDdP2A==",
+      "member": "package/plugin.wasm",
+      "sha256": "0f98d8034f86ecf56d2a50f99189d201caa5bf84f75d514723737bcf6fcadec1",
+      "size": 435329,
+      "configKey": "markup",
+      "extensions": [
+        "xml",
+        "svg"
+      ],
+      "fileNames": [],
+      "dependencies": []
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 620" font-family="Inter, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<style>.mono { font-family: "Geist Mono", Menlo, Consolas, monospace }</style>
+<rect x="44" y="0" width="1056" height="38" fill="#111112"/>
+<rect x="44" y="38" width="1056" height="1" fill="#232326"/>
+<rect x="52.5" y="6.5" width="95" height="25" rx="6" fill="#1c1c1f" stroke="#2b2b2f"/>
+<svg x="62" y="12" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a4a4ad" stroke-width="1.8"><path d="M4 5L11 12L4 19 M12 19H21"/></svg>
+<text x="82" y="23.38" fill="#ededf0" font-size="12.5" font-weight="500">Agents</text>
+</svg>

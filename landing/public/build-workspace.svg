@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" font-family="Inter, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<style>.mono { font-family: "Geist Mono", Menlo, Consolas, monospace }</style>
+<rect x="48" y="36" width="1152" height="40" fill="#131312"/>
+<rect x="48" y="76" width="1152" height="1" fill="#232322"/>
+<rect x="48" y="36" width="190" height="40" fill="#131312"/>
+<svg x="62" y="49" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8a8a8a" stroke-width="1.7"><path d="M6 3H18V21H6Z M9 3V21 M12 8H15 M12 12H15"/></svg>
+<text x="84" y="60.38" fill="#b4b4b4" font-size="12.5" font-weight="450">Checkout research</text>
+<svg x="216" y="51" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#8a8a8a" stroke-width="2"><path d="M6 6l12 12M6 18L18 6"/></svg>
+<rect x="237" y="36" width="1" height="40" fill="#232322"/>
+<rect x="238" y="36" width="176" height="40" fill="#131312"/>
+<svg x="252" y="49" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8a8a8a" stroke-width="1.7"><path d="M12 3C7 3 3 7 3 12s4 9 9 9c1 0 1.7-0.7 1.7-1.6c0-0.4-0.2-0.8-0.4-1.1c-0.3-0.3-0.4-0.7-0.4-1.1c0-0.9 0.7-1.6 1.6-1.6H17c2.2 0 4-1.8 4-4C21 6.6 17 3 12 3Z M8.5 12.5a1 1 0 1 1-2 0a1 1 0 1 1 2 0 M10.5 8a1 1 0 1 1-2 0a1 1 0 1 1 2 0 M15.5 8a1 1 0 1 1-2 0a1 1 0 1 1 2 0"/></svg>
+<text x="274" y="60.38" fill="#b4b4b4" font-size="12.5" font-weight="450">Checkout design</text>
+<svg x="392" y="51" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#8a8a8a" stroke-width="2"><path d="M6 6l12 12M6 18L18 6"/></svg>
+<rect x="413" y="36" width="1" height="40" fill="#232322"/>
+<rect x="414" y="36" width="140" height="41" fill="#0d0d0c"/>
+<svg x="428" y="49" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7fb4f5" stroke-width="1.8"><path d="M8 7L3 12L8 17 M16 7L21 12L16 17"/></svg>
+<text x="450" y="60.38" fill="#ededf0" font-size="12.5" font-weight="500">page.tsx</text>
+<svg x="532" y="51" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#b4b4b4" stroke-width="2"><path d="M6 6l12 12M6 18L18 6"/></svg>
+<rect x="414" y="36" width="140" height="2" fill="#4fd1a1"/>
+<rect x="553" y="36" width="1" height="41" fill="#232322"/>
+<rect x="48" y="77" width="220" height="543" fill="#131312"/>
+<rect x="267" y="77" width="1" height="543" fill="#232322"/>
+<text x="64" y="100.67" fill="#5f5f66" font-size="10.5" class="mono" letter-spacing="1">ESHOP</text>
+<svg x="62" y="124" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6c6c74" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+<text x="78" y="134.38" fill="#a4a4ad" font-size="12.5" font-weight="450">app</text>
+<svg x="76" y="150" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6c6c74" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+<text x="92" y="160.38" fill="#a4a4ad" font-size="12.5" font-weight="450">checkout</text>
+<rect x="54" y="169" width="208" height="26" rx="5" fill="#1e1e21"/>
+<svg x="90" y="175" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7fb4f5" stroke-width="1.7"><path d="M7 3H14L19 8V21H7Z M14 3V8H19"/></svg>
+<text x="110" y="186.38" fill="#ededf0" font-size="12.5" font-weight="500">page.tsx</text>
+<rect x="246" y="179" width="6" height="6" rx="3" fill="#4fd1a1"/>
+<svg x="90" y="201" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6c6c74" stroke-width="1.7"><path d="M7 3H14L19 8V21H7Z M14 3V8H19"/></svg>
+<text x="110" y="212.38" fill="#a4a4ad" font-size="12.5" font-weight="450">layout.tsx</text>
+<svg x="62" y="228" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6c6c74" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+<text x="78" y="238.38" fill="#a4a4ad" font-size="12.5" font-weight="450">components</text>
+<svg x="76" y="253" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6c6c74" stroke-width="1.7"><path d="M7 3H14L19 8V21H7Z M14 3V8H19"/></svg>
+<text x="96" y="264.38" fill="#a4a4ad" font-size="12.5" font-weight="450">cart.tsx</text>
+<svg x="76" y="279" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6c6c74" stroke-width="1.7"><path d="M7 3H14L19 8V21H7Z M14 3V8H19"/></svg>
+<text x="96" y="290.38" fill="#a4a4ad" font-size="12.5" font-weight="450">summary.tsx</text>
+<rect x="246" y="283" width="6" height="6" rx="3" fill="#4fd1a1"/>
+<svg x="62" y="306" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6c6c74" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+<text x="78" y="316.38" fill="#a4a4ad" font-size="12.5" font-weight="450">lib</text>
+<svg x="76" y="331" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6c6c74" stroke-width="1.7"><path d="M7 3H14L19 8V21H7Z M14 3V8H19"/></svg>
+<text x="96" y="342.38" fill="#a4a4ad" font-size="12.5" font-weight="450">stripe.ts</text>
+<rect x="268" y="77" width="532" height="543" fill="#0d0d0c"/>
+<text x="284" y="97.03" fill="#5f5f66" font-size="11.5" class="mono">app / checkout / page.tsx</text>
+<rect x="268" y="205" width="532" height="88" fill="#4fd1a10f"/>
+<rect x="268" y="205" width="2" height="88" fill="#4fd1a1"/>
+<text x="300" y="132.2" fill="#45454b" font-size="12" text-anchor="end" class="mono">1</text>
+<text x="300" y="154.2" fill="#45454b" font-size="12" text-anchor="end" class="mono">2</text>
+<text x="300" y="176.2" fill="#45454b" font-size="12" text-anchor="end" class="mono">3</text>
+<text x="300" y="198.2" fill="#45454b" font-size="12" text-anchor="end" class="mono">4</text>
+<text x="300" y="220.2" fill="#45454b" font-size="12" text-anchor="end" class="mono">5</text>
+<text x="300" y="242.2" fill="#45454b" font-size="12" text-anchor="end" class="mono">6</text>
+<text x="300" y="264.2" fill="#45454b" font-size="12" text-anchor="end" class="mono">7</text>
+<text x="300" y="286.2" fill="#45454b" font-size="12" text-anchor="end" class="mono">8</text>
+<text x="300" y="308.2" fill="#45454b" font-size="12" text-anchor="end" class="mono">9</text>
+<text x="300" y="330.2" fill="#45454b" font-size="12" text-anchor="end" class="mono">10</text>
+<text x="300" y="352.2" fill="#45454b" font-size="12" text-anchor="end" class="mono">11</text>
+<text x="316" y="132.2" fill="#b39df3" font-size="12" class="mono">import</text>
+<text x="366.4" y="132.2" fill="#cfcfd6" font-size="12" class="mono">{ Summary }</text>
+<text x="452.8" y="132.2" fill="#b39df3" font-size="12" class="mono">from</text>
+<text x="488.8" y="132.2" fill="#e3b97f" font-size="12" class="mono">"@/components/summary"</text>
+<text x="316" y="154.2" fill="#b39df3" font-size="12" class="mono">import</text>
+<text x="366.4" y="154.2" fill="#cfcfd6" font-size="12" class="mono">{ createCheckout }</text>
+<text x="503.2" y="154.2" fill="#b39df3" font-size="12" class="mono">from</text>
+<text x="539.2" y="154.2" fill="#e3b97f" font-size="12" class="mono">"@/lib/stripe"</text>
+<text x="316" y="198.2" fill="#b39df3" font-size="12" class="mono">export default async function</text>
+<text x="532" y="198.2" fill="#7fb4f5" font-size="12" class="mono">CheckoutPage</text>
+<text x="618.4" y="198.2" fill="#cfcfd6" font-size="12" class="mono">() {</text>
+<text x="330.4" y="220.2" fill="#b39df3" font-size="12" class="mono">const</text>
+<text x="373.6" y="220.2" fill="#cfcfd6" font-size="12" class="mono">session =</text>
+<text x="445.6" y="220.2" fill="#b39df3" font-size="12" class="mono">await</text>
+<text x="488.8" y="220.2" fill="#7fb4f5" font-size="12" class="mono">createCheckout</text>
+<text x="589.6" y="220.2" fill="#cfcfd6" font-size="12" class="mono">({</text>
+<text x="344.8" y="242.2" fill="#cfcfd6" font-size="12" class="mono">mode:</text>
+<text x="388" y="242.2" fill="#e3b97f" font-size="12" class="mono">"payment",</text>
+<text x="344.8" y="264.2" fill="#cfcfd6" font-size="12" class="mono">guest:</text>
+<text x="395.2" y="264.2" fill="#e3b97f" font-size="12" class="mono">true,</text>
+<text x="330.4" y="286.2" fill="#cfcfd6" font-size="12" class="mono">})</text>
+<text x="330.4" y="330.2" fill="#b39df3" font-size="12" class="mono">return</text>
+<text x="380.8" y="330.2" fill="#7fb4f5" font-size="12" class="mono">&lt;Summary</text>
+<text x="445.6" y="330.2" fill="#9ccfd8" font-size="12" class="mono">session</text>
+<text x="496" y="330.2" fill="#cfcfd6" font-size="12" class="mono">={session} /></text>
+<text x="316" y="352.2" fill="#cfcfd6" font-size="12" class="mono">}</text>
+<rect x="800" y="77" width="400" height="543" fill="#0d0d0c"/>
+<rect x="800" y="77" width="1" height="543" fill="#232322"/>
+<text x="818" y="101.55" fill="#e6e6ea" font-size="13" font-weight="540">Coding Agent</text>
+<rect x="801" y="117" width="399" height="1" fill="#232326"/>
+<rect x="818.5" y="135.5" width="363" height="57" rx="8" fill="#131312" stroke="#262625"/>
+<text x="830" y="158.3" fill="#dcdce1" font-size="13" font-weight="450">Build the checkout from @Checkout design and</text>
+<text x="830" y="177.8" fill="#dcdce1" font-size="13" font-weight="450">follow @Checkout research.</text>
+<text x="818" y="220.68" fill="#5f5f66" font-size="10.5" class="mono" letter-spacing="1">MENTIONED</text>
+<rect x="818.5" y="231.5" width="363" height="29" rx="7" fill="#131312" stroke="#232322"/>
+<svg x="828" y="239" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a4a4ad" stroke-width="1.7"><path d="M6 3H18V21H6Z M9 3V21 M12 8H15 M12 12H15"/></svg>
+<text x="850" y="250.38" fill="#4fd1a1" font-size="12.5" font-weight="470">@Checkout research</text>
+<text x="1170" y="249.85" fill="#5f5f66" font-size="11" text-anchor="end" class="mono">Research board</text>
+<rect x="818.5" y="267.5" width="363" height="29" rx="7" fill="#131312" stroke="#232322"/>
+<svg x="828" y="275" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a4a4ad" stroke-width="1.7"><path d="M12 3C7 3 3 7 3 12s4 9 9 9c1 0 1.7-0.7 1.7-1.6c0-0.4-0.2-0.8-0.4-1.1c-0.3-0.3-0.4-0.7-0.4-1.1c0-0.9 0.7-1.6 1.6-1.6H17c2.2 0 4-1.8 4-4C21 6.6 17 3 12 3Z M8.5 12.5a1 1 0 1 1-2 0a1 1 0 1 1 2 0 M10.5 8a1 1 0 1 1-2 0a1 1 0 1 1 2 0 M15.5 8a1 1 0 1 1-2 0a1 1 0 1 1 2 0"/></svg>
+<text x="850" y="286.38" fill="#4fd1a1" font-size="12.5" font-weight="470">@Checkout design</text>
+<text x="1170" y="285.85" fill="#5f5f66" font-size="11" text-anchor="end" class="mono">Design</text>
+<text x="818" y="323.3" fill="#a4a4ad" font-size="13" font-weight="430">Built the checkout from the approved design and</text>
+<text x="818" y="342.8" fill="#a4a4ad" font-size="13" font-weight="430">placed the total above Pay.</text>
+<svg x="818" y="368" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5f5f66" stroke-width="2"><path d="m4 12 5 5 11-11"/></svg>
+<text x="840" y="379.02" fill="#8a8a92" font-size="11.5" class="mono">Edit app/checkout/page.tsx</text>
+<text x="1182" y="378.85" fill="#4fd1a1" font-size="11" text-anchor="end" class="mono">+24</text>
+<svg x="818" y="394" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5f5f66" stroke-width="2"><path d="m4 12 5 5 11-11"/></svg>
+<text x="840" y="405.02" fill="#8a8a92" font-size="11.5" class="mono">Create components/summary.tsx</text>
+<text x="1182" y="404.85" fill="#4fd1a1" font-size="11" text-anchor="end" class="mono">+18</text>
+<svg x="818" y="420" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4fd1a1" stroke-width="2.2"><path d="M12 3A9 9 0 1 1 3 12"/></svg>
+<text x="840" y="431.02" fill="#ededf0" font-size="11.5" class="mono">Run npm test</text>
+<rect x="818.5" y="451.5" width="363" height="95" rx="10" fill="#131312" stroke="#262625"/>
+<text x="832" y="478.55" fill="#5f5f66" font-size="13" font-weight="430">Ask a question or request a change…</text>
+<svg x="832" y="519.5" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#b4b4b4" stroke-width="1.7"><path d="M14.72 16.71L6.13 11.75L6.13 6.24A5.36 5.36 0 0 1 15.99 3.33 M9.28 16.71L9.28 6.79L14.05 4.04A5.36 5.36 0 0 1 21.50 11.12 M6.56 12.00L15.15 7.04L19.92 9.80A5.36 5.36 0 0 1 17.51 19.79 M9.28 7.29L17.87 12.25L17.87 17.76A5.36 5.36 0 0 1 8.01 20.67 M14.72 7.29L14.72 17.21L9.95 19.96A5.36 5.36 0 0 1 2.50 12.88 M17.44 12.00L8.85 16.96L4.08 14.20A5.36 5.36 0 0 1 6.49 4.21"/></svg>
+<text x="851" y="530.2" fill="#b4b4b4" font-size="12" font-weight="470">GPT-6.3-Astra</text>
+<svg x="940" y="521" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#8a8a92" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+<rect x="1148" y="513" width="26" height="26" rx="6" fill="#1f1f1e"/>
+<svg x="1154" y="519" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8a8a8a" stroke-width="2.2"><path d="M12 19V5 M5 12L12 5L19 12"/></svg>
+<rect x="832" y="505" width="336" height="1" fill="#232322"/>
+<text x="968" y="530.2" fill="#b4b4b4" font-size="12" font-weight="470">Medium</text>
+<svg x="1016" y="520.5" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#8a8a8a" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+<svg x="1072" y="519" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9a9a9a" stroke-width="1.7"><path d="M16 12a4 4 0 1 1-8 0a4 4 0 1 1 8 0 M16 8V13a3 3 0 0 0 6 0V12a10 10 0 1 0-4 8"/></svg>
+<svg x="1097" y="519" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9a9a9a" stroke-width="1.7"><path d="M21 11.5L12.5 20a5 5 0 0 1-7-7L14 4.5a3.5 3.5 0 0 1 5 5L10.5 18a2 2 0 0 1-3-3L15 7.5"/></svg>
+<svg x="1122" y="519" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9a9a9a" stroke-width="1.7"><path d="M9 5a3 3 0 0 1 6 0V11a3 3 0 0 1-6 0Z M5 11a7 7 0 0 0 14 0 M12 18V21"/></svg>
+<rect x="0" y="0" width="1200" height="36" fill="#131312"/>
+<rect x="0" y="35" width="1200" height="1" fill="#1e1e1d"/>
+<rect x="14" y="12" width="12" height="12" rx="6" fill="#ff5f57"/>
+<rect x="34" y="12" width="12" height="12" rx="6" fill="#febc2e"/>
+<rect x="54" y="12" width="12" height="12" rx="6" fill="#28c840"/>
+<rect x="420.5" y="6.5" width="359" height="23" rx="6" fill="#0d0d0c" stroke="#2a2a29"/>
+<svg x="430" y="12" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9a9a9a" stroke-width="2"><path d="M21 21l-4.34-4.34 M19 11a8 8 0 1 1-16 0a8 8 0 1 1 16 0"/></svg>
+<text x="580" y="22.2" fill="#c4c4c4" font-size="12" text-anchor="middle" font-weight="450">eshop</text>
+<rect x="722" y="10" width="1" height="16" fill="#2a2a29"/>
+<text x="750" y="21.85" fill="#8a8a8a" font-size="11" text-anchor="middle" font-weight="450">⌘⇧P</text>
+<svg x="1112" y="10.5" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8a8a8a" stroke-width="1.6"><path d="M3 4H21V20H3Z M9 4V20"/></svg>
+<svg x="1140" y="10.5" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8a8a8a" stroke-width="1.6"><path d="M3 4H21V20H3Z M3 14H21"/></svg>
+<svg x="1168" y="10.5" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8a8a8a" stroke-width="1.6"><path d="M3 4H21V20H3Z M15 4V20"/></svg>
+</svg>

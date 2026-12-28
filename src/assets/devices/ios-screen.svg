@@ -1,0 +1,270 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="334" height="650" viewBox="0 0 334 650" font-family="Inter, -apple-system, Arial, sans-serif">
+  <defs>
+    <linearGradient id="ocean-fill" gradientUnits="userSpaceOnUse" x1="53.5582" y1="-15.3575" x2="242.4417" y2="643.3575">
+      <stop offset="0" stop-color="#117cca"/>
+      <stop offset="0.22" stop-color="#104f94"/>
+      <stop offset="0.4" stop-color="#082d68"/>
+      <stop offset="0.58" stop-color="#041847"/>
+      <stop offset="0.8" stop-color="#2a46ac"/>
+      <stop offset="1" stop-color="#70eff7"/>
+    </linearGradient>
+    <clipPath id="screen">
+      <rect width="296" height="628" rx="44"/>
+    </clipPath>
+    <radialGradient id="ios-lens-fill" gradientUnits="userSpaceOnUse" gradientTransform="translate(0 0) scale(8 8)" cx="0.6" cy="0.4" r="0.6">
+      <stop offset="0" stop-color="#193560"/>
+      <stop offset="0.5" stop-color="#10101f"/>
+      <stop offset="1" stop-color="#05050a"/>
+    </radialGradient>
+    <linearGradient id="ios-reflection-fill" gradientUnits="userSpaceOnUse" x1="-74.4048" y1="66.9944" x2="370.4048" y2="561.0055">
+      <stop offset="0" stop-color="#ffffff24"/>
+      <stop offset="0.19" stop-color="#ffffff06"/>
+      <stop offset="0.35" stop-color="#ffffff00"/>
+      <stop offset="0.78" stop-color="#ffffff00"/>
+      <stop offset="1" stop-color="#ffffff0c"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(13 11)">
+    <rect width="296" height="628" rx="44" fill="#010102"/>
+    <g clip-path="url(#screen)">
+      <g transform="translate(0 0)">
+        <g transform="translate(0 0)">
+          <rect width="296" height="628" rx="0" fill="url(#ocean-fill)"/>
+        </g>
+        <g transform="translate(0 0)">
+          <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 296 628" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" width="296" height="628" color="#ffffff">
+            <defs>
+              <g>
+                <radialGradient id="silk-fill-0" gradientUnits="userSpaceOnUse" gradientTransform="translate(0 0) scale(296 628)" cx="0" cy="0.33" r="0.66">
+                  <stop offset="0" stop-color="#42f7fcb5"/>
+                  <stop offset="0.5" stop-color="#0b98f420"/>
+                  <stop offset="1" stop-color="#00163b00"/>
+                </radialGradient>
+              </g>
+              <g>
+                <linearGradient id="silk-fill-1" gradientUnits="userSpaceOnUse" x1="-98.8412" y1="141.1599" x2="394.8412" y2="486.8400">
+                  <stop offset="0" stop-color="#04113f00"/>
+                  <stop offset="0.55" stop-color="#071b5400"/>
+                  <stop offset="0.79" stop-color="#198cff4a"/>
+                  <stop offset="1" stop-color="#a1fdfcc4"/>
+                </linearGradient>
+              </g>
+              <g>
+                <linearGradient id="silk-fill-2" gradientUnits="userSpaceOnUse" x1="-14.7786" y1="7.8579" x2="310.7786" y2="620.1420">
+                  <stop offset="0" stop-color="#64fbff"/>
+                  <stop offset="0.3" stop-color="#176efa"/>
+                  <stop offset="0.47" stop-color="#071e60"/>
+                  <stop offset="0.58" stop-color="#000f37"/>
+                  <stop offset="1" stop-color="#052951"/>
+                </linearGradient>
+              </g>
+              <g>
+                <linearGradient id="silk-fill-3" gradientUnits="userSpaceOnUse" x1="-26.1385" y1="298.7648" x2="322.1385" y2="329.2351">
+                  <stop offset="0" stop-color="#93fff3"/>
+                  <stop offset="0.3333" stop-color="#27b1ff"/>
+                  <stop offset="0.6666" stop-color="#3261ff"/>
+                  <stop offset="1" stop-color="#a1bffc"/>
+                </linearGradient>
+              </g>
+              <g>
+                <linearGradient id="silk-stroke-4" gradientUnits="userSpaceOnUse" x1="-26.1385" y1="298.7648" x2="322.1385" y2="329.2351">
+                  <stop offset="0" stop-color="#ffffff00"/>
+                  <stop offset="0.5" stop-color="#c4feff"/>
+                  <stop offset="1" stop-color="#ffffff44"/>
+                </linearGradient>
+              </g>
+              <g>
+                <linearGradient id="silk-fill-5" gradientUnits="userSpaceOnUse" x1="18.1697" y1="-7.3410" x2="277.8302" y2="635.3410">
+                  <stop offset="0" stop-color="#035cbb"/>
+                  <stop offset="0.31" stop-color="#103f9c"/>
+                  <stop offset="0.5" stop-color="#061944"/>
+                  <stop offset="0.74" stop-color="#003a7d"/>
+                  <stop offset="1" stop-color="#75eada"/>
+                </linearGradient>
+              </g>
+              <g>
+                <radialGradient id="silk-fill-6" gradientUnits="userSpaceOnUse" gradientTransform="translate(0 0) scale(296 628)" cx="0.45" cy="0.59" r="0.6">
+                  <stop offset="0" stop-color="#123172"/>
+                  <stop offset="0.3333" stop-color="#020e29"/>
+                  <stop offset="0.83" stop-color="#07378a"/>
+                  <stop offset="1" stop-color="#1489fd"/>
+                </radialGradient>
+              </g>
+              <g>
+                <linearGradient id="silk-fill-7" gradientUnits="userSpaceOnUse" x1="-24.9659" y1="14.4141" x2="320.9659" y2="613.5858">
+                  <stop offset="0" stop-color="#99ffff"/>
+                  <stop offset="0.12" stop-color="#31dce9"/>
+                  <stop offset="0.22" stop-color="#268ee5"/>
+                  <stop offset="0.39" stop-color="#194cbb"/>
+                  <stop offset="0.54" stop-color="#0b1c5c"/>
+                  <stop offset="1" stop-color="#00091e"/>
+                </linearGradient>
+              </g>
+              <g>
+                <linearGradient id="silk-fill-8" gradientUnits="userSpaceOnUse" x1="-65.0451" y1="260.8818" x2="361.0451" y2="367.1181">
+                  <stop offset="0" stop-color="#3b6aff"/>
+                  <stop offset="0.3333" stop-color="#a0ffff"/>
+                  <stop offset="0.6666" stop-color="#45e4fe"/>
+                  <stop offset="1" stop-color="#1041b5"/>
+                </linearGradient>
+              </g>
+              <g>
+                <linearGradient id="silk-stroke-9" gradientUnits="userSpaceOnUse" x1="-3.2862e-14" y1="314" x2="296" y2="314">
+                  <stop offset="0" stop-color="#ffffff33"/>
+                  <stop offset="0.5" stop-color="#efffff"/>
+                  <stop offset="1" stop-color="#a7fffa00"/>
+                </linearGradient>
+              </g>
+              <g>
+                <radialGradient id="silk-fill-10" gradientUnits="userSpaceOnUse" gradientTransform="translate(0 0) scale(296 628)" cx="0.2" cy="0.8" r="0.85">
+                  <stop offset="0" stop-color="#010819"/>
+                  <stop offset="0.25" stop-color="#08215f"/>
+                  <stop offset="0.73" stop-color="#0d3ca4"/>
+                  <stop offset="0.93" stop-color="#428bfd"/>
+                  <stop offset="1" stop-color="#8ff3ff"/>
+                </radialGradient>
+              </g>
+              <g>
+                <linearGradient id="silk-fill-11" gradientUnits="userSpaceOnUse" x1="1.2973" y1="-0.6049" x2="294.7026" y2="628.6049">
+                  <stop offset="0" stop-color="#003969"/>
+                  <stop offset="0.25" stop-color="#00c2cb"/>
+                  <stop offset="0.46" stop-color="#7bfde3"/>
+                  <stop offset="0.55" stop-color="#1cb8ec"/>
+                  <stop offset="0.65" stop-color="#155aff"/>
+                  <stop offset="1" stop-color="#050a25"/>
+                </linearGradient>
+              </g>
+              <g>
+                <linearGradient id="silk-fill-12" gradientUnits="userSpaceOnUse" x1="-48.2222" y1="33.7655" x2="344.2222" y2="594.2344">
+                  <stop offset="0" stop-color="#51fff500"/>
+                  <stop offset="0.25" stop-color="#94ffef"/>
+                  <stop offset="0.5" stop-color="#edfefa"/>
+                  <stop offset="0.75" stop-color="#68fff0"/>
+                  <stop offset="1" stop-color="#5dfaff00"/>
+                </linearGradient>
+              </g>
+              <g>
+                <linearGradient id="silk-stroke-13" gradientUnits="userSpaceOnUse" x1="-93.4647" y1="111.3869" x2="389.4647" y2="516.6130">
+                  <stop offset="0" stop-color="#ffffff00"/>
+                  <stop offset="0.5" stop-color="#ffffff"/>
+                  <stop offset="1" stop-color="#d1ffff66"/>
+                </linearGradient>
+              </g>
+              <g>
+                <linearGradient id="silk-fill-14" gradientUnits="userSpaceOnUse" x1="-48.2222" y1="33.7655" x2="344.2222" y2="594.2344">
+                  <stop offset="0" stop-color="#7cffe2"/>
+                  <stop offset="0.4" stop-color="#3fe7de"/>
+                  <stop offset="0.55" stop-color="#108ee4"/>
+                  <stop offset="0.69" stop-color="#1648ae"/>
+                  <stop offset="1" stop-color="#021335"/>
+                </linearGradient>
+              </g>
+              <g>
+                <linearGradient id="silk-fill-15" gradientUnits="userSpaceOnUse" x1="-60.4342" y1="47.2163" x2="356.4342" y2="580.7836">
+                  <stop offset="0" stop-color="#1ef9ff"/>
+                  <stop offset="0.3333" stop-color="#135fdc"/>
+                  <stop offset="0.6666" stop-color="#070c3d"/>
+                  <stop offset="1" stop-color="#2d227e"/>
+                </linearGradient>
+              </g>
+              <g>
+                <linearGradient id="silk-stroke-16" gradientUnits="userSpaceOnUse" x1="-3.2862e-14" y1="314" x2="296" y2="314">
+                  <stop offset="0" stop-color="#77e4ff00"/>
+                  <stop offset="0.5" stop-color="#70bbff"/>
+                  <stop offset="1" stop-color="#00bfff00"/>
+                </linearGradient>
+              </g>
+            </defs>
+            <path d="M0 0H296V628H0Z" fill="url(#silk-fill-0)" stroke="none"/>
+            <path d="M-12 0H296V94C213 229 89 198 -12 400Z" fill="url(#silk-fill-1)" stroke="none"/>
+            <path d="M-5 386C72 176 209 246 312 65L310 632H-5Z" fill="url(#silk-fill-2)" stroke="none"/>
+            <path d="M-4 379C64 220 197 226 305 85C220 275 34 184 1 486Z" fill="url(#silk-fill-3)" stroke="none"/>
+            <path d="M-4 379C64 220 197 226 305 85" fill="none" stroke="url(#silk-stroke-4)"/>
+            <path d="M-20 431C50 181 260 310 308 27V640H-20Z" fill="url(#silk-fill-5)" stroke="none"/>
+            <path d="M0 628V319C54 243 184 261 237 349C302 457 120 589 71 628Z" fill="url(#silk-fill-6)" stroke="none"/>
+            <path d="M-5 278C108 216 220 263 233 353C249 464 78 544 55 645H-5Z" fill="url(#silk-fill-7)" stroke="none"/>
+            <path d="M-2 296C99 213 232 270 233 355C195 243 64 237-2 397Z" fill="url(#silk-fill-8)" stroke="none"/>
+            <path d="M-2 296C99 213 232 270 233 355" fill="none" stroke="url(#silk-stroke-9)"/>
+            <path d="M-12 322C133 166 308 402 36 536L-10 567Z" fill="url(#silk-fill-10)" stroke="none"/>
+            <path d="M-9 624C54 456 310 480 310 151V650H-9Z" fill="url(#silk-fill-11)" stroke="none"/>
+            <path d="M-7 611C67 462 279 477 308 181C291 511 112 433 13 640H-7Z" fill="url(#silk-fill-12)" stroke="none"/>
+            <path d="M-7 611C67 462 279 477 308 181" fill="none" stroke="url(#silk-stroke-13)"/>
+            <path d="M13 634C75 520 244 528 303 291V640Z" fill="url(#silk-fill-14)" stroke="none"/>
+            <path d="M37 643C99 539 217 545 314 409V634Z" fill="url(#silk-fill-15)" stroke="none"/>
+            <path d="M37 643C99 539 217 545 314 409" fill="none" stroke="url(#silk-stroke-16)"/>
+          </svg>
+        </g>
+      </g>
+      <g transform="translate(218 14)">
+        <g transform="translate(0 1)">
+          <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 10" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" width="16" height="10" color="#ffffff">
+            <defs/>
+            <path d="M0 7h2.7v3H0zM4 5h2.7v5H4zM8 2.5h2.7V10H8zM12 0h2.7v10H12z" fill="#ffffff" stroke="none"/>
+          </svg>
+        </g>
+        <g transform="translate(19 0)">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="11" height="11" color="#ffffff">
+            <path d="M12 20h.01"/>
+            <path d="M2 8.82a15 15 0 0 1 20 0"/>
+            <path d="M5 12.859a10 10 0 0 1 14 0"/>
+            <path d="M8.5 16.429a5 5 0 0 1 7 0"/>
+          </svg>
+        </g>
+        <g transform="translate(35 1)">
+          <rect width="20" height="9" rx="2.6" fill="#00000000" stroke="#ffffffac" stroke-width="1"/>
+        </g>
+        <g transform="translate(37 3)">
+          <rect width="16" height="5" rx="1" fill="#ffffff"/>
+        </g>
+        <g transform="translate(56 4)">
+          <rect width="1.5" height="3" rx="0.7" fill="#ffffffb3"/>
+        </g>
+      </g>
+      <g transform="translate(24 8)">
+        <text x="0" y="16.025" font-size="11.5" font-weight="600" letter-spacing="0" fill="#ffffff" text-anchor="start">Build</text>
+      </g>
+      <g transform="translate(32 70)">
+        <text x="116" y="18.775" font-size="16.5" font-weight="520" letter-spacing="-0.5" fill="#e5f8ff" text-anchor="middle">Monday, June 9</text>
+      </g>
+      <g transform="translate(15 88)">
+        <text x="133" y="77.9" font-size="84" font-weight="620" letter-spacing="-4" fill="#e3f8ff" text-anchor="middle">9:41</text>
+      </g>
+      <g transform="translate(28 547)">
+        <rect width="40" height="40" rx="20" fill="#06102c66" stroke="#ffffff30" stroke-width="0.65"/>
+        <g transform="translate(10 10)">
+          <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" color="#e8e8e8">
+            <defs/>
+            <path d="M6 2H18V5H6ZM6 7H18L15 12V20Q15 22 13 22H11Q9 22 9 20V12Z" fill="#ffffff" stroke="none"/>
+            <path d="M11 14H13V17H11Z" fill="#344458" stroke="none"/>
+          </svg>
+        </g>
+      </g>
+      <g transform="translate(228 547)">
+        <rect width="40" height="40" rx="20" fill="#06102c66" stroke="#ffffff30" stroke-width="0.65"/>
+        <g transform="translate(10 10)">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="20" height="20" color="#ffffff">
+            <path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/>
+            <circle cx="12" cy="13" r="3"/>
+          </svg>
+        </g>
+      </g>
+      <g transform="translate(95 617)">
+        <rect width="106" height="4" rx="2" fill="#ffffff"/>
+      </g>
+    </g>
+  </g>
+  <g transform="translate(118 20)">
+    <g transform="translate(0 0)">
+      <rect width="86" height="25" rx="16" fill="#030304"/>
+    </g>
+    <g transform="translate(69 8.5)">
+      <rect width="8" height="8" rx="4" fill="url(#ios-lens-fill)"/>
+    </g>
+    <g transform="translate(73 10)">
+      <rect width="1.7" height="1.7" rx="0.85" fill="#6168a555"/>
+    </g>
+  </g>
+  <g transform="translate(13 11)">
+    <rect width="296" height="628" rx="44" fill="url(#ios-reflection-fill)"/>
+  </g>
+</svg>

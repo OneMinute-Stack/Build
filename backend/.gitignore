@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+
+.wrangler/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+dist-worker/
+
+.secrets.*.json
+dist-worker-production/

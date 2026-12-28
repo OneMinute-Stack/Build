@@ -1,0 +1,41 @@
+{
+  "repository": "https://github.com/shadcn-ui/ui",
+  "commit": "c666d3cf934de461faf5ebfb24717cf06ab3bbd5",
+  "files": [
+    {
+      "path": "apps/v4/registry/new-york-v4/ui/button.tsx",
+      "file": "button.tsx",
+      "sha256": "79dd6f75f8136394442202d6b8b922fb269eaad0a5dba579397c9d5b41f893bb"
+    },
+    {
+      "path": "apps/v4/registry/new-york-v4/ui/badge.tsx",
+      "file": "badge.tsx",
+      "sha256": "13a9380dfff853ee730c14a52df49f22aecd31f40f2998d7c1e7ec458b6e1650"
+    },
+    {
+      "path": "apps/v4/registry/new-york-v4/ui/card.tsx",
+      "file": "card.tsx",
+      "sha256": "ef8305b12c3112dab42a4708b41b1ebcc042fa5ab4c20f039da8d45b09ed5059"
+    },
+    {
+      "path": "apps/v4/package.json",
+      "file": "package.json",
+      "sha256": "f8a8efb1a20e80e45015000d85596a504da4dec9c5b045a2fbff300ee945593c"
+    },
+    {
+      "path": "LICENSE.md",
+      "file": "LICENSE.md",
+      "sha256": "1564074e13439397221ffd522e2e504d56561994a23d371aa5e3ad43e4f5423f"
+    },
+    {
+      "path": "apps/v4/app/globals.css",
+      "file": "globals.css",
+      "sha256": "6f2709135c7c65eb1f87804842e737525efd9add6b6fe38a843ec8ecb3be5a4e"
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "file": "pnpm-lock.yaml",
+      "sha256": "f39289aad10d237b4e84de999de3d7f65b5187abb3da527ccbd7c85986efe0b0"
+    }
+  ]
+}

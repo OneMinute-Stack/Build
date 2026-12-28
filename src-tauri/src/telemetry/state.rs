@@ -1,0 +1,171 @@
+use chrono::{DateTime, NaiveDate, Utc};
+use serde::{Deserialize, Serialize};
+use std::{collections::BTreeMap, time::Instant};
+
+#[derive(Clone, Deserialize, Serialize)]
+pub struct Day {
+    millis: u64,
+    sent_seconds: Option<u64>,
+}
+
+#[derive(Clone, Deserialize, Serialize)]
+pub struct Usage {
+    installation_id: String,
+    first_launch_date: NaiveDate,
+    days: BTreeMap<NaiveDate, Day>,
+}
+
+// This explicit type is the complete outbound contract. Never serialize State.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Payload {
+    pub installation_id: String,
+    pub first_launch_date: NaiveDate,
+    pub date: NaiveDate,
+    pub active_seconds: u64,
+}
+
+#[derive(Deserialize, Serialize)]
+pub struct State {
+    pub enabled: bool,
+    usage: Option<Usage>,
+    #[serde(skip)]
+    sample: Option<(String, Instant, DateTime<Utc>)>,
+    #[serde(skip)]
+    pub dirty: bool,
+}
+
+impl State {
+    pub fn new() -> Self {
+        Self {
+            enabled: false,
+            usage: None,
+            sample: None,
+            dirty: false,
+        }
+    }
+
+    pub fn set_enabled(&mut self, enabled: bool, today: NaiveDate) -> Result<(), getrandom::Error> {
+        if enabled && self.usage.is_none() {
+            let mut id = [0u8; 16];
+            getrandom::fill(&mut id)?;
+            id[6] = (id[6] & 0x0f) | 0x40;
+            id[8] = (id[8] & 0x3f) | 0x80;
+            let hex: String = id.iter().map(|byte| format!("{byte:02x}")).collect();
+            self.usage = Some(Usage {
+                installation_id: format!(
+                    "{}-{}-{}-{}-{}",
+                    &hex[..8],
+                    &hex[8..12],
+                    &hex[12..16],
+                    &hex[16..20],
+                    &hex[20..]
+                ),
+                first_launch_date: today,
+                days: BTreeMap::from([(
+                    today,
+                    Day {
+                        millis: 0,
+                        sent_seconds: None,
+                    },
+                )]),
+            });
+        }
+        if !enabled {
+            self.usage = None;
+        }
+        self.enabled = enabled;
+        self.sample = None;
+        self.dirty = true;
+        Ok(())
+    }
+
+    pub fn pause(&mut self, window: &str) {
+        if self
+            .sample
+            .as_ref()
+            .is_some_and(|sample| sample.0 == window)
+        {
+            self.sample = None;
+        }
+    }
+
+    pub fn pulse(&mut self, window: &str, active: bool, now: Instant, wall: DateTime<Utc>) {
+        if !self.enabled || !active {
+            self.pause(window);
+            return;
+        }
+        let previous = self.sample.replace((window.to_owned(), now, wall));
+        let Some((previous_window, instant, previous_wall)) = previous else {
+            return;
+        };
+        let elapsed = now.saturating_duration_since(instant).as_millis() as u64;
+        let wall_elapsed = (wall - previous_wall).num_milliseconds();
+        // Missing heartbeats, sleep, clock jumps, or a window switch never add time.
+        if previous_window != window || elapsed > 10_000 || !(0..=10_000).contains(&wall_elapsed) {
+            return;
+        }
+        let Some(usage) = &mut self.usage else {
+            return;
+        };
+        if wall.date_naive() < usage.first_launch_date {
+            return;
+        }
+        let millis = elapsed.min(wall_elapsed as u64);
+        let midnight = wall.date_naive().and_hms_opt(0, 0, 0).unwrap().and_utc();
+        let today_millis = millis.min((wall - midnight).num_milliseconds() as u64);
+        for (date, amount) in [
+            (wall.date_naive(), today_millis),
+            (previous_wall.date_naive(), millis - today_millis),
+        ] {
+            if amount == 0 {
+                continue;
+            }
+            let day = usage.days.entry(date).or_insert(Day {
+                millis: 0,
+                sent_seconds: None,
+            });
+            day.millis = (day.millis + amount).min(86_400_000);
+        }
+        self.dirty |= millis > 0;
+        self.prune(wall.date_naive());
+    }
+
+    pub fn prune(&mut self, today: NaiveDate) {
+        if let Some(usage) = &mut self.usage {
+            let before = usage.days.len();
+            usage
+                .days
+                .retain(|date, _| (0..7).contains(&(today - *date).num_days()));
+            self.dirty |= before != usage.days.len();
+        }
+    }
+
+    pub fn pending(&self) -> Option<Payload> {
+        if !self.enabled {
+            return None;
+        }
+        let usage = self.usage.as_ref()?;
+        let (date, day) = usage
+            .days
+            .iter()
+            .find(|(_, day)| day.sent_seconds != Some(day.millis / 1000))?;
+        Some(Payload {
+            installation_id: usage.installation_id.clone(),
+            first_launch_date: usage.first_launch_date,
+            date: *date,
+            active_seconds: day.millis / 1000,
+        })
+    }
+
+    pub fn acknowledge(&mut self, payload: &Payload) {
+        if let Some(usage) = &mut self.usage {
+            if usage.installation_id == payload.installation_id {
+                if let Some(day) = usage.days.get_mut(&payload.date) {
+                    day.sent_seconds = Some(payload.active_seconds);
+                    self.dirty = true;
+                }
+            }
+        }
+    }
+}

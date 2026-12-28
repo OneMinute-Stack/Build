@@ -1,0 +1,87 @@
+name: End-to-end tests
+
+# Run manually, or from an explicitly requested check or release.
+on:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      platform:
+        type: string
+        required: true
+      version:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.system }}
+    strategy:
+      fail-fast: false
+      matrix:
+        system: ${{ fromJSON(inputs.platform && format('["{0}"]', inputs.platform) || '["macos","windows","linux"]') }}
+    runs-on: ${{ matrix.system == 'macos' && 'macos-15' || matrix.system == 'windows' && 'windows-2025' || 'ubuntu-22.04' }}
+    timeout-minutes: 60
+    env:
+      BUILD_E2E_WORKERS: 2
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Set the selected release version
+        if: inputs.version != ''
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: node scripts/github-release.mjs version
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev libdbus-1-dev patchelf xdg-utils xvfb xauth dbus-x11 pulseaudio
+      - name: Install tools and packages
+        run: |
+          npm install --global pnpm@10
+          rustup update stable --no-self-update
+          rustup default stable
+          pnpm install --frozen-lockfile
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target/e2e
+          key: ${{ runner.os == 'Windows' && 'e2e-windows-v2' || 'e2e' }}
+          cache-on-failure: ${{ runner.os == 'Windows' }}
+      - name: Build the test copy of the app
+        run: node e2e/build.mjs
+      - name: Run every journey
+        if: runner.os != 'Linux'
+        run: node e2e/run.mjs
+      - name: Run every journey under Xvfb
+        if: runner.os == 'Linux'
+        # Restart tests briefly disconnect the last X client between app launches.
+        run: xvfb-run -a -s "-noreset -screen 0 1600x1000x24" dbus-run-session -- node e2e/run.mjs
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-report-${{ matrix.system }}
+          path: e2e/report/
+          if-no-files-found: ignore
+
+  gate:
+    name: Production gate
+    if: always()
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.test.result }}" = success
+
+  linux-preview:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/ci/linux-x86_64' && inputs.platform == 'linux'
+    needs: gate
+    uses: ./.github/workflows/linux-x86_64.yml
+    with:
+      version: ''
+      signed_updates: false

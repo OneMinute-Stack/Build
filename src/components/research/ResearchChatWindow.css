@@ -1,0 +1,21 @@
+.research-chat-window { position: absolute; right: 16px; bottom: 16px; z-index: 30; width: 440px; max-width: calc(100% - 32px); height: min(648px, calc(100% - 32px)); overflow: hidden; border: 1px solid var(--ws-border); border-radius: 12px; box-sizing: border-box; background: var(--ws-bg); box-shadow: 0 12px 40px color-mix(in srgb, var(--ws-bg) 70%, transparent); }
+.research-chat-window[hidden] { display: none; }
+.research-chat-layer { position: fixed; pointer-events: none; z-index: 30; }
+.research-chat-layer[hidden] { display: none; }
+.research-chat-layer > .research-chat-window { pointer-events: auto; }
+.research-chat-window.is-fullscreen { inset: 0; width: 100%; max-width: none; height: 100%; border: 0; border-radius: 0; box-shadow: none; }
+.workspace.research-chat-expanded > .workspace-status { display: none; }
+.research-chat-window .workspace-chat-header { height: 44px; }
+.research-chat-heading { display: flex; align-items: center; gap: 8px; margin-right: auto; min-width: 0; font: inherit; font-weight: 500; }
+.research-chat-heading svg { width: 16px; height: 16px; color: var(--ws-accent); }
+.research-chat-window .workspace-chat-content { padding: 16px; justify-content: flex-end; }
+.research-chat-window .agent-transcript { flex: 1; }
+.research-chat-window .workspace-chat-welcome { padding-top: 24px; }
+.research-chat-window .workspace-chat-content.research-chat-home { justify-content: safe center; overflow-y: auto; }
+.research-chat-home .agent-transcript { flex: 0 0 auto; overflow: visible; }
+.research-chat-home .workspace-chat-welcome { padding-top: 0; }
+.workspace .research-chat-home .research-chat-recents { max-height: none; overflow: visible; padding: 0; border: 0; background: transparent; }
+.research-chat-window .workspace-chat-composer :is(textarea, .chat-mention-highlights) { min-height: 64px; max-height: min(160px, 20svh); }
+.research-evidence-footer { margin-top: 16px; padding-top: 8px; border-top: 1px solid var(--ws-border); color: var(--ws-muted); font-size: var(--ui-text-11); line-height: 1.5; }
+.research-evidence-footer ul { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 4px 0 0; padding: 0; list-style: none; }
+.research-evidence-footer a { overflow-wrap: anywhere; }

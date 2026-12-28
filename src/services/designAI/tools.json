@@ -1,0 +1,501 @@
+[
+  {
+    "type": "function",
+    "name": "design_choose_3d_asset",
+    "description": "Automatically identify each custom 3D object in the original reference. Use design_read_canvas with section=references to identify its attachment. Provide tight normalized bounds around the entire object with a small margin. Trace the silhouette with outline points to exclude labels, UI or clutter. The app captures a high-resolution PNG and asks permission to send just that object to Meshy. Never ask users to select, upload or crop the object. Use the returned model or editable SVG decision.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "referenceId": { "type": "string", "description": "Attachment ID from design_read_canvas section=references. Defaults to the latest attachment." },
+        "crop": { "description": "[left, top, right, bottom]", "type": "array", "minItems": 4, "maxItems": 4, "items": { "type": "number", "minimum": 0, "maximum": 1 } },
+        "outline": { "type": "array", "minItems": 3, "maxItems": 100, "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "minimum": 0, "maximum": 1 } } }
+      },
+      "required": ["name", "crop"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "design_get_direction_context",
+    "description": "Read the current editable plan linked to this conversation, current decision revisions and approvals. No arguments. Call after manual changes and before continuing decisions. Document output is paginated; use research_read_artifact for remaining pages.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "design_ensure_direction_board",
+    "description": "Create Product Design Direction only if this conversation has no linked plan. Automatically reuse it on retries and later turns. For substantial design work, do this internally before collecting references. Does not open or switch the user\u2019s view.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "brief": {
+          "type": "string",
+          "maxLength": 4000,
+          "minLength": 1
+        },
+        "boardId": {
+          "type": "string",
+          "description": "Optional existing Product Design Direction board to reuse when continuing its design in a new conversation. Preserves its decisions and approvals."
+        }
+      },
+      "required": [
+        "brief"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "design_present_directions",
+    "description": "Show 2\u20134 selectable visual/interaction direction cards in Design AI chat. Saves the options in an editable document section. Use the latest document revision. Import real interface screenshots with research_import_image first and reference their element IDs. Describe visual and interaction patterns, not just feature categories. The user can select, customize, and Continue; only the UI records approval. This tool waits for the user to answer and returns their selection and notes. Give a short invitation before calling it, then continue the same task from the returned answer. Do not repeat the cards or the submitted answer in prose. Re-present a revised direction with this tool after manual edits invalidate an approval. Never manufacture images or approval.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "boardId": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1
+        },
+        "revision": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 160,
+          "minLength": 1
+        },
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "maxLength": 60,
+                "minLength": 1
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1
+              },
+              "reference": {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1
+              },
+              "description": {
+                "type": "string",
+                "maxLength": 400,
+                "minLength": 1
+              },
+              "sourceUrl": {
+                "type": "string",
+                "maxLength": 2000,
+                "minLength": 1
+              },
+              "imageElementId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Existing image element ID imported into this board through research_import_image with the matching sourceUrl. Use null only if no verified screenshot can be obtained; the card shows Preview unavailable."
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "title",
+              "reference",
+              "description",
+              "sourceUrl",
+              "imageElementId"
+            ]
+          }
+        }
+      },
+      "required": [
+        "boardId",
+        "revision",
+        "title",
+        "options"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "design_read_canvas",
+    "description": "Read current revision and paginated root screens by default. For existing elements search query across all names and full text, browse parentId children or list recursive=true. Results include stable id, parentId, screenId and childCount. Inspect one nodeId without descendants, optionally selecting fields. Follow pagination.nextOffset with the same filters while hasMore, even for short pages. For oversized detail concatenate jsonChunk pages. Request section for metadata or capability by name. For 3D use nodeId with meshOffset=0 and follow sourceModel.nextOffset, or measure meshRegions before editing.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "designId": {
+          "type": "string"
+        },
+        "offset": { "type": "integer", "minimum": 0, "description": "Start at 0, then use pagination.nextOffset." },
+        "limit": { "type": "integer", "minimum": 1, "maximum": 50, "description": "Maximum rows, default 20. Byte limits can shorten pages." },
+        "query": { "type": "string", "maxLength": 500, "description": "Case-insensitive substring of layer name or full text. Searches recursively by default." },
+        "parentId": { "type": "string", "description": "List or search within this layer's children." },
+        "recursive": { "type": "boolean", "description": "Include all descendants in depth-first order." },
+        "fields": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "With nodeId, select properties such as text, bounds, style, typography or layout." },
+        "section": { "type": "string", "enum": ["capabilities", "fonts", "components", "brandVariables", "references"], "description": "Page one metadata collection. capabilities lists available topic names." },
+        "capability": { "type": "string", "description": "Return a single capability such as presets, defaults, icons, gradients, typographyValues, liveComponents, timelines or model3d." },
+        "meshRegions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "description": "With nodeId, check original geometry in normalized [minX,minY,minZ,maxX,maxY,maxZ] boxes. sourceModel.regions returns counts and occupied bounds for vertices and face centers in input order. Use broad boxes to find depth. Never use edits to probe.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "mesh": { "type": "integer", "minimum": 0 },
+              "region": { "type": "array", "minItems": 6, "maxItems": 6, "items": { "type": "number", "minimum": 0, "maximum": 1 } }
+            },
+            "required": ["region"],
+            "additionalProperties": false
+          }
+        },
+        "meshOffset": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "With a model layer nodeId, return a page of the original mesh inventory."
+        },
+        "nodeId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "designId"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "design_create_screen",
+    "description": "Create ONE editable product screen and save it with undo support. For large screens you can start with the final frame and first populated section, then finish the same screen via design_edit_layers insertions. For live preview send designId and revision first, then screen with frame properties before children. For an iPhone use a 390\u00d7844 root frame containing native editable text, frames, shapes and icons. Read design_read_canvas first for capabilities and current revision. Use the approved reference direction and notes. The tool places the frame beside existing screens, preserves them, and never draws into the research board. Use a stable unique screen id; reread after errors before retrying. Only call when the user authorized this screen (e.g. \u201clet\u2019s do it\u201d after a proposed screen). iPhone frames include an outer hardware shell and system chrome. Set device=iphone, reserve top 59 and bottom 34 safe areas; do not create duplicate status bars, notches or home indicators. Native gradients are supported: read capabilities.gradients for linear/radial paints, stops, text/icon colors, image overlays and SVG path fills. Use a single gradient rather than stacked wash layers.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "designId": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "screen": {
+          "type": "object",
+          "description": "Root native frame. Required id, kind=frame, name, bounds {x,y,width,height}, children. Child nodes require id, kind, name, bounds; optional style, typography, layout, icon, image, bindings. Images use kind=image and image={url,sourceUrl,alt,fit,mode}; mode=link is the default, download is optional. Custom icons use kind=icon and icon={name:custom,strokeWidth,svg:{viewBox,paths}}. Read capabilities for exact contracts. Defaults and supported properties returned by design_read_canvas. Generated models use model3d={id,orbit,light} on a transparent rectangle leaf. Read capabilities.model3d for optional view settings. Built-in Animated/3D components use a rectangle leaf with code={id,version:1,colors,speed,intensity} from capabilities.liveComponents; all built-in live components are supported. Button/touch animations use timeline={trigger:click|tap,duration:milliseconds,iterations:number|infinite,playback:restart|toggle,tracks:[{targetId,keyframes:[{offset,scale,x,y,rotate,opacity,easing}]}]}. Attach it to the trigger layer; read capabilities.timelines for limits and examples. Targets must be in the same screen. Click/tap the authored button directly to activate; no preview toolbar step. Prefer a button frame containing its label and icon. Rendered readiness alone does not prove playback. For composite icons/illustrations, create named frame groups with isGroup=true; see capabilities.assetGroups.",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "frame"
+              ]
+            },
+            "name": {
+              "type": "string"
+            },
+            "bounds": {
+              "type": "object"
+            },
+            "style": {
+              "type": "object"
+            },
+            "layout": {
+              "type": "object"
+            },
+            "appearanceMode": {
+              "type": "string",
+              "enum": [
+                "dark",
+                "light"
+              ]
+            },
+            "device": {
+              "type": "string",
+              "enum": [
+                "iphone"
+              ],
+              "description": "Renders outer hardware shell, bezel, side buttons, status bar, Dynamic Island and home indicator. App content remains editable. Reserve top 59px and bottom 34px; do not draw duplicate device chrome."
+            },
+            "timeline": {
+              "type": "object"
+            },
+            "grid": {
+              "type": "object"
+            },
+            "bindings": {
+              "type": "object"
+            },
+            "semantics": {
+              "type": "object"
+            },
+            "children": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 500,
+              "items": {
+                "type": "object"
+              }
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "name",
+            "bounds",
+            "children"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "designId",
+        "revision",
+        "screen"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "design_edit_layers",
+    "description": "Use id, screenId and revision from design_read_canvas search results. Patch only changed properties, e.g. edits=[{id,patch:{style:{fill:\"#336699\"},bounds:{x:32}}}]. Omitted bounds, style, layout and typography properties persist. Updates are atomic. Preserve manual edits and unrelated screens. Each patch supports name,text,bounds,layout,style,typography,icon,image,model3d,kind,bindings,hidden,device. Control existing 3D models directly with partial model3d patches for orbit, camera, target, fov, rotation, light, lightPosition, ambient or reset. Use model3d.edits to reshape, hide or paint whole meshes or regions, and add primitives or indexed geometry. Read capabilities.model3d. Preserve the asset by omitting id. Convert a leaf placeholder with kind=image or kind=icon and the corresponding image/icon properties, preserving its ID and bounds. Image links are verified before applying; optional mode=download saves a copy. Read canvas capabilities first. Set device=iphone on a free-layout phone frame to add outer hardware chrome; set null to remove it. Hide duplicate manually drawn status or notch layers when converting an existing frame. Use to fix inspection findings. Changes form one undo step. Supports code (complete live-component parameters), grid and semantics. Insert new native or animated layers inside this screen with insertions=[{parentId,nodes,index?}]; use edits=[] for insertions only. Insertions preserve existing layers and share one undo step with edits. Never recreate an existing screen to add an animation. Button/touch animations use timeline={trigger:click|tap,duration:milliseconds,iterations:number|infinite,playback:restart|toggle,tracks:[{targetId,keyframes:[{offset,scale,x,y,rotate,opacity,easing}]}]}. Attach it to the trigger layer; read capabilities.timelines for limits and examples. Targets must be in the same screen. Click/tap the authored button directly to activate; no preview toolbar step. Prefer a button frame containing its label and icon. Rendered readiness alone does not prove playback. Patch timeline=null to remove. Group existing artwork with groups=[{id,ids,name}] in the same atomic operation. Group IDs must be unique; ids are existing layers in this screen, excluding the screen root. Preserve layer IDs and local appearance. Use edits=[] for grouping only. Native gradients are supported: read capabilities.gradients for linear/radial paints, stops, text/icon colors, image overlays and SVG path fills. Use a single gradient rather than stacked wash layers.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "designId": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "screenId": {
+          "type": "string"
+        },
+        "edits": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "patch": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "id",
+              "patch"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "insertions": {
+          "type": "array",
+          "maxItems": 100,
+          "description": "New layers within the specified screen; each node uses the same contract as create_screen. Parent must be an existing frame in the screen or a frame inserted earlier in this batch.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "parentId": {
+                "type": "string"
+              },
+              "nodes": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 500,
+                "items": {
+                  "type": "object"
+                }
+              },
+              "index": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "parentId",
+              "nodes"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "groups": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "ids": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 500,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 120
+              }
+            },
+            "required": [
+              "id",
+              "ids",
+              "name"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "designId",
+        "revision",
+        "screenId",
+        "edits"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "design_inspect_screen",
+    "description": "Inspect actual product canvas rendered geometry, text overflow, image loading, empty vector icons and possible text-glyph icon substitutes for one screen. Use after creation/edits and fix reported issues. For broken image links, try a relevant alternative or download mode. Returns measurements, not a screenshot: do not claim visual inspection from this alone. Also reports live-component readiness, visibility and automatic-motion eligibility. Readiness is not proof of animated pixels, tested interactions or custom timer behavior. Reports timeline targets, timing and current playback state; idle means not activated.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "designId": {
+          "type": "string"
+        },
+        "offset": { "type": "integer", "minimum": 0, "description": "Start at 0, then use pagination.nextOffset." },
+        "limit": { "type": "integer", "minimum": 1, "maximum": 50, "description": "Maximum rows, default 20. Byte limits can shorten pages." },
+        "nodeId": { "type": "string", "description": "Measure just this layer within screenId. Omit for paginated measurements." },
+        "screenId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "designId",
+        "screenId"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "design_import_font",
+    "description": "Download and embed a font in the current Design document for offline use. Supports multiple families and multiple weight/style faces per family. Find a public direct WOFF2/WOFF/TTF/OTF file, not a CSS stylesheet or HTML page; supply its source/license page. The browser verifies the font decodes before the atomic, undoable save. Use a current revision. Then apply family through typography.fontFamily and optional fontStyle=italic. Prefer compressed WOFF2; maximum 5 MB per file and 10 MB per complete design. Font bytes are omitted from canvas reads.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "designId": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "family": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "url": {
+          "type": "string",
+          "description": "Public HTTPS direct font-file URL."
+        },
+        "sourceUrl": {
+          "type": "string",
+          "description": "Source or license page URL."
+        },
+        "weight": {
+          "type": "string",
+          "description": "CSS font weight or variable range, e.g. 400, 700 or 100 900. Defaults to 400."
+        },
+        "style": {
+          "type": "string",
+          "enum": [
+            "normal",
+            "italic"
+          ]
+        }
+      },
+      "required": [
+        "designId",
+        "revision",
+        "family",
+        "url",
+        "sourceUrl"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "design_sample_colors",
+    "description": "Read exact sRGB colors from an attached reference at native resolution. Defaults to the latest user image; optional referenceId comes from design_read_canvas with section=references. Batch all needed colors (including gradient endpoints/intermediate positions) in one call. Returns only dimensions, sampled pixel coordinates and hex colors in input order, never image bytes. Embedded color profiles are converted by the browser to sRGB. radius=0 reads exact pixels; optional radius=1\u201310 returns patch medians, which are estimates. Coordinates default to normalized 0\u20131; pixels mode uses integer native coordinates. Sample unobstructed regions, avoiding text, shadows or reflections unless matching those. Copy returned colors unchanged; do not guess hex or resample unchanged points. This measures screenshot pixels, not underlying material colors or proof of overall visual fidelity.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "referenceId": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "points": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "description": "[x,y] pairs, in requested output order."
+        },
+        "coordinates": {
+          "type": "string",
+          "enum": [
+            "normalized",
+            "pixels"
+          ]
+        },
+        "radius": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        }
+      },
+      "required": [
+        "points"
+      ],
+      "additionalProperties": false
+    }
+  }
+]

@@ -1,0 +1,9 @@
+{
+  "name": "build-device-engine",
+  "private": true,
+  "license": "MIT",
+  "dependencies": {
+    "expo-device-hub": "0.30.0",
+    "ws": "8.23.4"
+  }
+}

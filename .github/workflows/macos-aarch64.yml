@@ -1,0 +1,85 @@
+name: Sign macOS Apple silicon release
+
+on:
+  workflow_call:
+    secrets:
+      TAURI_SIGNING_PRIVATE_KEY: { required: true }
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: { required: true }
+      APPLE_CERTIFICATE: { required: true }
+      APPLE_CERTIFICATE_PASSWORD: { required: true }
+      APPLE_SIGNING_IDENTITY: { required: true }
+      APPLE_ID: { required: true }
+      APPLE_PASSWORD: { required: true }
+      APPLE_TEAM_ID: { required: true }
+    inputs:
+      version:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    if: github.repository == 'OneMinute-Stack/Build' && github.ref == 'refs/heads/master' && github.event_name == 'workflow_dispatch'
+    runs-on: macos-15
+    environment: macos-signing
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Prepare the tested version
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          node scripts/github-release.mjs version
+          npm install --global pnpm@10
+          rustup update stable --no-self-update
+          rustup default stable
+          pnpm install --frozen-lockfile
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          key: macos-release
+      - name: Import Developer ID into a temporary runner keychain
+        env:
+          CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          : "${CERTIFICATE:?Configure Developer ID in macos-signing first}"
+          keychain="$RUNNER_TEMP/release.keychain-db"
+          keypass=$(openssl rand -hex 32)
+          echo "::add-mask::$keypass"
+          echo "$CERTIFICATE" | base64 -D > "$RUNNER_TEMP/identity.p12"
+          security create-keychain -p "$keypass" "$keychain"
+          security set-keychain-settings -lut 7200 "$keychain"
+          security unlock-keychain -p "$keypass" "$keychain"
+          security import "$RUNNER_TEMP/identity.p12" -P "$PASSWORD" -k "$keychain" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$keypass" "$keychain" >/dev/null
+          security list-keychains -d user -s "$keychain" login.keychain-db
+      - name: Sign and notarize
+        env:
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          BUILD_UPDATER_PUBLIC_KEY: ${{ vars.BUILD_UPDATER_PUBLIC_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: pnpm release:desktop
+      - name: Remove temporary credentials
+        if: always()
+        run: |
+          rm -f "$RUNNER_TEMP/identity.p12"
+          if [[ -f "$RUNNER_TEMP/release.keychain-db" ]]; then security delete-keychain "$RUNNER_TEMP/release.keychain-db"; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OneMinute-Build-macos-aarch64
+          path: src-tauri/target/release/bundle/updates/v${{ inputs.version }}/darwin-aarch64/
+          if-no-files-found: error
+          compression-level: 0

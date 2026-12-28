@@ -1,0 +1,116 @@
+.browser-workspace {
+  container: browser / inline-size;
+  --browser-card: color-mix(in srgb, var(--ws-raised) 97%, var(--ws-text));
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  background: var(--ws-bg);
+}
+.browser-workspace .browser-tabs { user-select: none; align-items: center; gap: 4px; padding: 3px 8px; min-height: 35px; }
+.browser-tabs .editor-tab {
+  width: 168px;
+  min-height: 28px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  font-size: var(--ui-text-12);
+}
+.browser-tabs .editor-tab:hover { background: var(--ws-raised); }
+.browser-tabs .editor-tab.active { background: color-mix(in srgb, var(--ws-text) 5%, var(--browser-card)); border-color: var(--ws-border); }
+.browser-tabs .editor-tab > button[role=tab] { touch-action: none; flex: 1; min-width: 0; gap: 8px; padding: 4px 6px 4px 9px; background: transparent; }
+.browser-tabs .editor-tab > button[role=tab] span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.browser-tabs .editor-tab svg { color: color-mix(in srgb, var(--ws-text) 40%, var(--ws-muted)); }
+.browser-tabs .editor-tab .close-tab { align-self: center; margin-right: 5px; padding: 0; height: 21px; width: 21px; color: var(--ws-muted); font-size: var(--ui-text-16); border-radius: 4px; }
+.browser-tabs .editor-tab .close-tab:hover { color: var(--ws-text); background: var(--ws-border); }
+.browser-toolbar { display: flex; align-items: center; gap: 4px; padding: 5px 12px; border-bottom: 1px solid var(--ws-border); background: var(--ws-panel); }
+.workspace .browser-icon-button { display: grid; place-items: center; flex-shrink: 0; width: 32px; height: 32px; padding: 7px; border-radius: 4px; color: var(--ws-muted); }
+.browser-icon-button svg { width: 18px; height: 18px; }
+.browser-tabs > .browser-icon-button { height: 28px; padding-block: 5px; }
+.browser-address { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid var(--ws-border); border-radius: 8px; background: var(--ws-raised); color: var(--ws-muted); }
+.browser-agent-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-left: 4px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+  font-size: var(--ui-text-12);
+  font-weight: 500;
+}
+.browser-agent-status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 7px currentColor;
+}
+@container browser (max-width: 540px) {
+  .browser-toolbar:has(.browser-agent-status) { flex-wrap: wrap; }
+  .browser-agent-status { flex-basis: 100%; margin: 0; }
+}
+/* This strip sits outside the native page, so the site cannot cover the control. */
+.browser-agent-controls {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  padding: 8px;
+  background: var(--ws-panel);
+  border-top: 1px solid var(--ws-border);
+}
+.workspace .browser-agent-controls button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 16px;
+  border-radius: 20px;
+  background: var(--ws-text);
+  color: var(--ws-panel);
+  font-size: var(--ui-text-13);
+  font-weight: 600;
+}
+.workspace .browser-agent-controls button:hover {
+  background: color-mix(in srgb, var(--ws-text) 90%, var(--ws-panel));
+}
+.browser-address:focus-within { border-color: var(--ws-accent); }
+.browser-address svg { flex-shrink: 0; width: 16px; height: 16px; }
+.workspace .browser-address input { width: 100%; min-width: 0; border: 0; padding: 0; outline: none; background: transparent; color: var(--ws-text); font: inherit; }
+.browser-address input::placeholder { color: var(--ws-muted); }
+.browser-content { flex: 1; min-height: 0; position: relative; }
+.browser-home-forward { position: absolute; z-index: 1; top: 8px; left: 12px; }
+.browser-toolbar .browser-address { padding-block: 6px; position: relative; overflow: hidden; }
+.browser-shortcut-notice {
+  flex: none;
+  max-width: 75%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--ui-text-12);
+  color: var(--ws-text);
+}
+.browser-loading {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--ws-accent);
+  pointer-events: none;
+  transform-origin: left;
+  opacity: 0;
+  transition: transform 140ms ease-out, opacity 160ms 140ms;
+}
+.browser-loading[data-loading=true] {
+  opacity: 1;
+  transform: scaleX(.92);
+  transition: transform 10s cubic-bezier(.08,.7,.12,1);
+}
+@starting-style {
+  .browser-loading[data-loading=true] { transform: scaleX(.06); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .browser-loading, .browser-loading[data-loading=true] { transition: none; transform: none; }
+}

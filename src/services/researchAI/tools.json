@@ -1,0 +1,635 @@
+[
+  {
+    "type": "function",
+    "name": "research_find_evidence",
+    "description": "Check saved project research before searching the web. Use focused topic keywords. Returns up to three matching notes, original source URLs, savedAt (Unix seconds), ageSeconds, and limitations. Assess relevance and freshness; no match does not prove no existing solution. No network request.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "research_save_evidence",
+    "description": "Persist concise findings from successfully retrieved web sources for reuse across research conversations. Available in both modes. Use a consistent focused query to update existing notes. Save only supported findings and exact original URLs; do not refresh cached notes without rechecking sources. Under 16 KB total.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "findings": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1200
+              },
+              "passage": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "A short verbatim supporting passage copied from a successfully opened source page, within its quotation allowance. Preserve exact wording and punctuation. Never use a paraphrase, search snippet, ellipsis, or invented quote. Use null if no exact passage is available.",
+                "minLength": 1,
+                "maxLength": 1000
+              }
+            },
+            "required": [
+              "url",
+              "title",
+              "findings",
+              "passage"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "limitations": {
+          "type": "string",
+          "maxLength": 1000
+        }
+      },
+      "required": [
+        "query",
+        "sources",
+        "limitations"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "research_list_artifacts",
+    "description": "List research board IDs, names and the currently active board. No full contents. Use before selecting relevant evidence, or to recover an existing board ID. In exec, decode a JSON string response with JSON.parse before accessing its fields.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "templatesOnly": {
+          "type": "boolean",
+          "description": "List available read-only design templates for layout and styling references."
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "research_read_artifact",
+    "description": "Read a bounded page of Document blocks or Canvas objects, with a revision required for edits. Template Canvas reads at offset 0 also include designReference: a compact overview of the complete composition, section groupIds and bounds, typography and surfaces, even when limit is small. Images are described without binary data. In exec, normalize the response with typeof result === 'string' ? JSON.parse(result) : result before accessing revision or items. Pass the actual boardId from the decoded create/list result.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "boardId": {
+          "type": "string"
+        },
+        "artifact": {
+          "type": "string",
+          "enum": [
+            "document",
+            "canvas"
+          ]
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "template": {
+          "type": "boolean",
+          "description": "Read a template returned by templatesOnly. Templates cannot be edited."
+        }
+      },
+      "required": [
+        "boardId",
+        "artifact"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "research_read_project_file",
+    "description": "Read bounded lines of an explicitly relevant project text file, such as README.md or package.json. No shell execution. Do not request secrets.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "research_create_board",
+    "description": "Use only when the user requests a board change. Create an empty research board with Document and Canvas. Returns {boardId,name,saved}. In exec, normalize the response with typeof result === 'string' ? JSON.parse(result) : result BEFORE storing it or accessing boardId. Read the artifact revision, then use edit tools to populate it. Creation alone does not save the requested content. Reuse the returned ID; never create a duplicate after an edit/read error.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "research_edit_document",
+    "description": "Use only when the user requests a board change. Splice Document blocks at index; deleteCount removes that many existing blocks. Use deleteCount 0 to insert. Obtain a fresh revision from research_read_artifact first. Each block can optionally link its text to an HTTP(S) source URL.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "boardId": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "deleteCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "paragraph",
+                  "heading",
+                  "bullet",
+                  "numbered",
+                  "quote",
+                  "code"
+                ]
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 10000
+              },
+              "level": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 100
+        }
+      },
+      "required": [
+        "boardId",
+        "revision",
+        "index",
+        "deleteCount",
+        "blocks"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "research_edit_canvas",
+    "description": "Use only when the user requests a board change. Add, patch or delete Canvas objects. Read a fresh revision first. Existing IDs accept only the changed properties: preserve everything omitted. New objects require type, x, y, width and height. All existing object types can be moved, resized, rotated, styled, grouped, layered, locked or deleted. Edit text/typography using text IDs, including bound labels. New objects support shapes, text, connectors and YouTube video previews; images can reuse existing board fileId assets, or import a new asset with research_import_image. Use arrow text for a short relationship label; leave clear space for the path and label. Use separate text IDs for headings, body and timestamps. New rectangles default to a solid theme surface and subtle border regardless of corner style; use fill: transparent for an outline, or fill for a requested palette. color/fill are visible dark-theme #RRGGBB. Arrow/line width and height are signed offsets; points override path geometry. Text is measured; correct any overflow/overlap error using the same revision. Never recreate unrelated objects for a targeted edit.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "boardId": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "objects": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "rectangle",
+                  "ellipse",
+                  "diamond",
+                  "text",
+                  "arrow",
+                  "line",
+                  "video",
+                  "image",
+                  "freedraw",
+                  "frame"
+                ],
+                "description": "Omit when editing an existing ID. Shape types can change between rectangle, ellipse and diamond."
+              },
+              "x": {
+                "type": "number",
+                "minimum": -100000,
+                "maximum": 100000
+              },
+              "y": {
+                "type": "number",
+                "minimum": -100000,
+                "maximum": 100000
+              },
+              "width": {
+                "type": "number",
+                "minimum": -10000,
+                "maximum": 10000,
+                "description": "Signed endpoint offset for arrow/line; positive size for all other types."
+              },
+              "height": {
+                "type": "number",
+                "minimum": -10000,
+                "maximum": 10000,
+                "description": "Signed endpoint offset for arrow/line; positive size for all other types."
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "textStyle": {
+                "type": "string",
+                "enum": [
+                  "title",
+                  "heading",
+                  "body",
+                  "caption"
+                ],
+                "description": "Text hierarchy. Defaults to body. Use separate elements for mixed styles."
+              },
+              "textAlign": {
+                "type": "string",
+                "enum": [
+                  "left",
+                  "center",
+                  "right"
+                ]
+              },
+              "tone": {
+                "type": "string",
+                "enum": [
+                  "default",
+                  "muted",
+                  "accent"
+                ],
+                "description": "Neutral text emphasis. default and legacy accent use neutral ink; muted uses secondary ink. No branding color is applied. Use color only for a user-requested palette."
+              },
+              "rounded": {
+                "type": "boolean",
+                "description": "Rounded corners for rectangles."
+              },
+              "groupId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 100,
+                "description": "Set a single group, or null to ungroup. Use groupIds for nested groups."
+              },
+              "link": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 2000,
+                "description": "HTTP(S) source/timestamp URL, or null to remove. Use this link field, not url. Linked text is underlined in its original color and opens on click. Video requires a public YouTube URL."
+              },
+              "color": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "description": "Custom visible text/stroke color. Overrides tone. Omit to use theme colors when creating objects."
+              },
+              "fill": {
+                "type": "string",
+                "pattern": "^(#[0-9a-fA-F]{6}|transparent)$",
+                "description": "Custom visible shape background, or transparent."
+              },
+              "fontSize": {
+                "type": "number",
+                "minimum": 8,
+                "maximum": 200
+              },
+              "angle": {
+                "type": "number",
+                "minimum": -360,
+                "maximum": 360,
+                "description": "Rotation in degrees."
+              },
+              "opacity": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "strokeWidth": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 20
+              },
+              "roughness": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "cornerRadius": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "fontFamily": {
+                "type": "string",
+                "enum": [
+                  "Helvetica",
+                  "Virgil",
+                  "Cascadia"
+                ]
+              },
+              "strokeStyle": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "dashed",
+                  "dotted"
+                ]
+              },
+              "fillStyle": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "hachure",
+                  "cross-hatch",
+                  "zigzag"
+                ]
+              },
+              "layer": {
+                "type": "string",
+                "enum": [
+                  "front",
+                  "back"
+                ]
+              },
+              "fontWeight": {
+                "type": "integer",
+                "enum": [
+                  400,
+                  700
+                ]
+              },
+              "locked": {
+                "type": "boolean"
+              },
+              "groupIds": {
+                "type": "array",
+                "maxItems": 20,
+                "items": {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                "description": "Nested group IDs. Empty array ungroups. Move all group member IDs together."
+              },
+              "points": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 500,
+                "items": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": {
+                    "type": "number",
+                    "minimum": -10000,
+                    "maximum": 10000
+                  }
+                },
+                "description": "Connector/freehand points relative to x,y; first point is [0,0]."
+              },
+              "startArrowhead": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  null,
+                  "arrow",
+                  "bar",
+                  "dot",
+                  "circle",
+                  "circle_outline",
+                  "triangle",
+                  "triangle_outline",
+                  "diamond",
+                  "diamond_outline"
+                ]
+              },
+              "endArrowhead": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  null,
+                  "arrow",
+                  "bar",
+                  "dot",
+                  "circle",
+                  "circle_outline",
+                  "triangle",
+                  "triangle_outline",
+                  "diamond",
+                  "diamond_outline"
+                ]
+              },
+              "fileId": {
+                "type": "string",
+                "description": "Image asset ID already present on this board, returned by read_artifact."
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 50
+        },
+        "removeIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 50
+        }
+      },
+      "required": [
+        "boardId",
+        "revision",
+        "objects",
+        "removeIds"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "research_youtube_transcript",
+    "description": "Retrieve public YouTube captions locally without an API key. Saves the complete timestamped transcript under .oneminute/research/transcripts and returns a bounded page. Repeated reads use the saved file, not the network. Times are seconds. Follow nextOffset with the same query to read more. Read all pages for whole-video summaries; query searches exact text case-insensitively for follow-ups. Captions can be unavailable or blocked; this tool cannot see visuals.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "YouTube video URL or video ID."
+        },
+        "language": {
+          "type": "string",
+          "maxLength": 35,
+          "description": "Preferred caption language, default en. Uses an available language if absent."
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "query": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional phrase to find in saved caption segments. Omit to read in order."
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "research_import_image",
+    "description": "Import and place an image on Canvas when the user requests board design or editing. Use an actual HTTPS image URL verified on the official brand website or brand kit for logos; never guess the URL or redraw a logo. sourceUrl is the official page identifying the asset. Downloads PNG/JPEG/WebP/GIF/static SVG up to 5 MB, preserves original colors and aspect ratio, and saves the asset with its element atomically. Returns saved and the new revision; read the image element for fileId, computed height and source provenance. Existing images can be moved or styled with research_edit_canvas.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "boardId": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "New element ID, using letters, numbers, underscores or hyphens."
+        },
+        "url": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "sourceUrl": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "x": {
+          "type": "number",
+          "minimum": -100000,
+          "maximum": 100000
+        },
+        "y": {
+          "type": "number",
+          "minimum": -100000,
+          "maximum": 100000
+        },
+        "width": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 10000
+        }
+      },
+      "required": [
+        "boardId",
+        "revision",
+        "id",
+        "url",
+        "sourceUrl",
+        "x",
+        "y",
+        "width"
+      ],
+      "additionalProperties": false
+    }
+  }
+]

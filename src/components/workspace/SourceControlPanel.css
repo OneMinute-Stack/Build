@@ -1,0 +1,51 @@
+.scm-panel { min-width: 0; padding-bottom: 12px; }
+.scm-header { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; gap: 8px; }
+.scm-header h2 { margin: 0; font-size: var(--ui-text-13); font-weight: 600; }
+.scm-panel button { min-height: 24px; min-width: 24px; border-radius: 4px; }
+.scm-header svg, .scm-file svg, .scm-branch-row > svg { width: 16px; height: 16px; flex-shrink: 0; }
+.scm-repository { display: block; padding: 0 12px 8px; color: var(--ws-muted); font-size: var(--ui-text-11); }
+.scm-panel select { min-width: 0; color: var(--ws-text); background: var(--ws-panel); border: 1px solid var(--ws-border); border-radius: 4px; padding: 4px; font: inherit; }
+.scm-branch-row { display: flex; align-items: center; gap: 4px; padding: 8px 12px; }
+.scm-branch-row > svg { color: var(--ws-accent); }
+.scm-branch-row select { flex: 1; border-color: transparent; text-overflow: ellipsis; }
+.scm-branch-row button { flex-shrink: 0; color: var(--ws-muted); font-size: var(--ui-text-11); white-space: nowrap; }
+.scm-commit { display: flex; flex-direction: column; gap: 8px; padding: 4px 12px 16px; }
+.scm-commit textarea { width: 100%; min-height: 68px; resize: vertical; max-height: 200px; padding: 8px; font: inherit; color: var(--ws-text); background: var(--ws-bg); border: 1px solid var(--ws-border); border-radius: 6px; }
+.scm-commit textarea::placeholder { color: var(--ws-muted); }
+.workspace .scm-primary { width: 100%; padding: 6px 10px; border: 1px solid var(--ws-border); background: var(--ws-selected); color: var(--ws-text); border-radius: 5px; }
+.workspace .scm-primary:hover:not(:disabled) { border-color: var(--ws-accent); background: var(--ws-selected); }
+.scm-group { margin-bottom: 8px; }
+.scm-group-heading { display: flex; align-items: center; gap: 4px; padding: 4px 8px; background: var(--ws-raised); }
+.scm-group-heading > button:first-child { display: flex; align-items: center; flex: 1; min-width: 0; gap: 8px; text-align: left; padding: 0; }
+.scm-count { margin-left: auto; color: var(--ws-muted); font-size: var(--ui-text-11); }
+.scm-file { display: flex; align-items: center; min-width: 0; padding: 2px 8px; gap: 2px; }
+.scm-file:hover { background: var(--ws-raised); }
+.scm-file-open { display: flex; flex: 1; min-width: 0; align-items: center; gap: 8px; text-align: left; padding: 4px 0; }
+.scm-file-copy { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.scm-file-copy > span, .scm-file-copy > small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scm-file-copy small { color: var(--ws-muted); font-size: var(--ui-text-11); }
+.workspace .scm-file-action { color: var(--ws-muted); flex-shrink: 0; }
+.scm-file-status { min-width: 16px; text-align: center; color: var(--ws-muted); font-size: var(--ui-text-11); }
+.scm-file-status.scm-added { color: var(--ws-default-accent); }
+.scm-message, .scm-empty { margin: 10px 12px; color: var(--ws-muted); font-size: var(--ui-text-12); line-height: 1.5; overflow-wrap: anywhere; }
+.scm-error { color: var(--ws-text); white-space: pre-wrap; }
+.git-diff-view { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--ws-bg); }
+.git-diff-heading { display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px; border-bottom: 1px solid var(--ws-border); color: var(--ws-muted); font-size: var(--ui-text-11); }
+.git-diff-heading > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.git-diff-content { position: relative; flex: 1; min-height: 0; }
+.git-diff-message { position: relative; margin: 20px; color: var(--ws-muted); overflow-wrap: anywhere; }
+
+.workspace .scm-repository-trigger { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 34px; margin-top: 6px; padding: 7px 9px; border: 1px solid var(--ws-border); border-radius: 6px; background: var(--ws-raised); color: var(--ws-text); font-size: var(--ui-text-12); text-align: left; }
+.workspace .scm-repository-trigger:hover:not(:disabled), .workspace .scm-repository-trigger[aria-expanded=true] { border-color: var(--ws-accent); }
+.scm-repository-trigger > svg { width: 16px; height: 16px; flex-shrink: 0; color: var(--ws-muted); }
+.scm-repository-trigger > span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scm-repository-chevron { margin-left: auto; }
+.scm-repository-menu { position: fixed; z-index: 110; max-width: calc(100vw - 16px); max-height: min(320px, calc(100vh - 16px)); overflow-y: auto; padding: 4px; border: 1px solid var(--ws-border); border-radius: 8px; background: var(--ws-raised); color: var(--ws-text); box-shadow: 0 8px 24px var(--ws-bg); }
+.workspace .scm-repository-menu > button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px; border-radius: 4px; text-align: left; }
+.workspace .scm-repository-menu > button + button { margin-top: 4px; }
+.workspace .scm-repository-menu > button:hover, .workspace .scm-repository-menu > button:focus { background: var(--ws-selected); outline: none; }
+.scm-repository-menu > button > svg { width: 16px; height: 16px; flex-shrink: 0; color: var(--ws-muted); }
+.scm-repository-copy { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; font-size: var(--ui-text-12); }
+.scm-repository-copy > span, .scm-repository-copy > small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scm-repository-copy > small { font-size: var(--ui-text-10); color: var(--ws-muted); }
+.scm-repository-check { width: 14px; color: var(--ws-accent); }

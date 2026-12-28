@@ -1,0 +1,17 @@
+{
+  "build": {
+    "beforeBundleCommand": "node scripts/formatting/prepare.mjs --offline --sign-macos"
+  },
+  "bundle": {
+    "externalBin": ["binaries/build-node"],
+    "macOS": {
+      "files": {
+        "MacOS/dprint": "binaries/dprint-macos-signed",
+        "Resources/devices/ios-setup.mjs": "devices/ios-setup.mjs",
+        "Resources/devices/ios-host.mjs": "devices/ios-host.mjs",
+        "Resources/devices/ios-simulator.mjs": "devices/ios-simulator.mjs",
+        "Resources/licenses/iphone.txt": "resources/iphone-licenses.txt"
+      }
+    }
+  }
+}

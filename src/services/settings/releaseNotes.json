@@ -1,0 +1,34 @@
+{
+  "version": "0.1.0",
+  "highlights": [
+    {
+      "icon": "download",
+      "title": "Background downloads",
+      "description": "Keep working while Build downloads updates. You can follow progress in the app header."
+    },
+    {
+      "icon": "restart",
+      "title": "Install and restart in one click",
+      "description": "When you’re ready, choose Install & restart. Build installs the update and reopens automatically."
+    },
+    {
+      "icon": "files",
+      "title": "Unsaved work stays protected",
+      "description": "Build checks every open window and waits for you to save your changes before installing."
+    }
+  ],
+  "details": [
+    {
+      "title": "Project permissions",
+      "description": "Build asks before opening a new folder and remembers your approval on this device."
+    },
+    {
+      "title": "Update security",
+      "description": "Build verifies the signature and version of each downloaded update before installing it."
+    },
+    {
+      "title": "Update preferences",
+      "description": "Build checks for updates every six hours while a project is open. You can change automatic downloads in Settings → General → Updates."
+    }
+  ]
+}

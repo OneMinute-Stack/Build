@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 300" font-family="Inter, system-ui, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<style>.mono { font-family: "Geist Mono", Menlo, Consolas, monospace }</style>
+<clipPath id="panel"><rect width="384" height="300" rx="12"/></clipPath>
+<g clip-path="url(#panel)">
+<rect width="384" height="300" fill="#0d0d0c"/>
+<rect x="0" y="0" width="384" height="40" fill="#131312"/>
+<rect x="254" y="8" width="120" height="24" rx="6" fill="#20362e"/>
+<svg x="263" y="14" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4fd1a1" stroke-width="2"><path d="M12 3V21 M3 12H21 M5.6 5.6L18.4 18.4 M18.4 5.6L5.6 18.4"/></svg>
+<text x="14" y="66.55" fill="#ededf0" font-size="13" font-weight="600">Checkout research</text>
+<text x="281" y="24.02" fill="#e6e6ea" font-size="11.5" font-weight="520">Ask Research AI</text>
+<rect x="0" y="40" width="384" height="1" fill="#232322"/>
+<rect x="14.5" y="198.5" width="165" height="25" rx="6" fill="#131312" stroke="#232322"/>
+<svg x="22" y="204.5" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6c6c74" stroke-width="1.8"><path d="M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0 M3 12H21 M12 3Q4 12 12 21Q20 12 12 3"/></svg>
+<text x="41" y="214.85" fill="#b4b4bc" font-size="11" font-weight="440">baymard.com/checkout</text>
+<rect x="14.5" y="230.5" width="165" height="25" rx="6" fill="#131312" stroke="#232322"/>
+<svg x="22" y="236.5" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6c6c74" stroke-width="1.8"><path d="M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0 M3 12H21 M12 3Q4 12 12 21Q20 12 12 3"/></svg>
+<text x="41" y="246.85" fill="#b4b4bc" font-size="11" font-weight="440">docs.stripe.com</text>
+<rect x="14.5" y="136.5" width="165" height="49" rx="6" fill="#4fd1a10d" stroke="#4fd1a140"/>
+<text x="24" y="153.50" fill="#4fd1a1" font-size="10" font-weight="400" class="mono" letter-spacing="1">FINDING</text>
+<text x="24" y="174.20" fill="#ededf0" font-size="12" font-weight="520">Show total above Pay</text>
+<text x="14" y="83.50" fill="#5f5f66" font-size="10" font-weight="400" class="mono">Document · 4 sources</text>
+<rect x="66" y="9" width="38" height="22" rx="5" fill="#1f1f1e"/>
+<text x="38" y="23.68" fill="#8a8a8a" font-size="10.5" font-weight="470" text-anchor="middle">Document</text>
+<text x="85" y="23.68" fill="#ededf0" font-size="10.5" font-weight="520" text-anchor="middle">Both</text>
+<text x="131" y="23.68" fill="#8a8a8a" font-size="10.5" font-weight="470" text-anchor="middle">Canvas</text>
+<text x="14" y="108.08" fill="#9a9aa3" font-size="11.5" font-weight="430">Guest checkout and a visible</text>
+<text x="14" y="124.17" fill="#9a9aa3" font-size="11.5" font-weight="430">total reduce drop-off.</text>
+<rect x="190" y="41" width="1" height="259" fill="#232322"/>
+<rect x="191" y="41" width="193" height="259" fill="#0d0d0c"/>
+<rect x="217.5" y="53.5" width="139" height="25" rx="6" fill="#131312" stroke="#232322"/>
+<rect x="220" y="56" width="20" height="20" rx="4" fill="#20362e"/>
+<svg x="224" y="60" width="12" height="12" viewBox="0 0 24 24" fill="#4fd1a1"><path d="M5 3L19 11L12 12.5L9 20Z"/></svg>
+<svg x="246" y="60" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9a9a9a" stroke-width="1.8"><path d="M4 4H20V20H4Z"/></svg>
+<svg x="268" y="60" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9a9a9a" stroke-width="1.8"><path d="M12 3L21 12L12 21L3 12Z"/></svg>
+<svg x="290" y="60" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9a9a9a" stroke-width="1.8"><path d="M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0"/></svg>
+<svg x="312" y="60" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9a9a9a" stroke-width="1.8"><path d="M4 12H20 M14 6L20 12L14 18"/></svg>
+<svg x="334" y="60" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9a9a9a" stroke-width="1.8"><path d="M4 16L16 4Q18 2 20 4Q22 6 20 8L8 20L3 21Z M14 6L18 10"/></svg>
+<rect x="207.5" y="97.5" width="59" height="25" rx="5" fill="#131312" stroke="#2e2e2d"/>
+<text x="237" y="113.67" fill="#c4c4c4" font-size="10.5" font-weight="500" text-anchor="middle">Cart</text>
+<rect x="295.5" y="97.5" width="73" height="25" rx="5" fill="#4fd1a10d" stroke="#4fd1a1"/>
+<text x="332" y="113.67" fill="#ededf0" font-size="10.5" font-weight="520" text-anchor="middle">Checkout</text>
+<rect x="295.5" y="161.5" width="73" height="25" rx="5" fill="#131312" stroke="#2e2e2d"/>
+<text x="332" y="177.68" fill="#c4c4c4" font-size="10.5" font-weight="500" text-anchor="middle">Stripe API</text>
+<rect x="207.5" y="161.5" width="59" height="25" rx="5" fill="#131312" stroke="#2e2e2d"/>
+<text x="237" y="177.68" fill="#c4c4c4" font-size="10.5" font-weight="500" text-anchor="middle">Orders</text>
+<svg x="191" y="41" width="193" height="259" viewBox="0 0 193 259" fill="none" stroke="#6c6c74" stroke-width="1.3"><path d="M76 69H101 M97 65L101 69L97 73 M141 82V117 M137 113L141 117L145 113 M104 133H79 M83 129L79 133L83 137"/></svg>
+<rect x="207.5" y="209.5" width="161" height="43" rx="5" fill="#171715" stroke="#2a2a28"/>
+<text x="215" y="225.50" fill="#a4a4ad" font-size="10" font-weight="440">Hosted checkout keeps card</text>
+<text x="215" y="239.50" fill="#a4a4ad" font-size="10" font-weight="440">data off our servers.</text>
+</g>
+<rect x=".5" y=".5" width="383" height="299" rx="11.5" fill="none" stroke="#262625"/>
+</svg>

@@ -1,0 +1,42 @@
+name: Check Windows signing connection
+
+on:
+  workflow_dispatch:
+    inputs:
+      verify_login:
+        description: Verify Azure login after setting up federation
+        type: boolean
+        default: false
+
+permissions:
+  id-token: write
+
+jobs:
+  check:
+    if: github.repository == 'OneMinute-Stack/Build' && github.ref == 'refs/heads/master'
+    runs-on: windows-2025
+    environment: windows-signing
+    timeout-minutes: 5
+    env:
+      AZURE_CORE_OUTPUT: none
+    steps:
+      # GitHub may include immutable owner and repository IDs in the subject.
+      # Display only the subject, never the bearer token.
+      - name: Show the exact subject for Azure federation
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        with:
+          script: |
+            const token = await core.getIDToken('api://AzureADTokenExchange');
+            const { sub } = JSON.parse(Buffer.from(token.split('.')[1], 'base64url'));
+            await core.summary.addHeading('Azure federated credential subject').addCodeBlock(sub).write();
+
+      - name: Sign in with the federated Azure identity
+        if: inputs.verify_login
+        uses: azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e # v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Confirm access to an Artifact Signing service token
+        if: inputs.verify_login
+        run: az account get-access-token --scope https://codesigning.azure.net/.default --output none

@@ -1,0 +1,10 @@
+.workspace .workspace-chat-composer:has(.model-choice) { border-color: var(--ws-border); }
+.workspace-chat-composer .model-choice { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--ws-border); overflow-wrap: anywhere; }
+.workspace-chat-composer .model-choice > img { display: block; width: 64px; height: 64px; object-fit: contain; border-radius: 6px; background: var(--ws-raised); }
+.model-choice .model-details { flex: 1 1 180px; min-width: 0; }
+.model-choice p { margin: 4px 0 0; color: var(--ws-muted); font-size: .9em; }
+.model-choice .model-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.workspace .workspace-chat .model-actions button { width: auto; height: auto; padding: 7px 12px; border-radius: 6px; font: inherit; color: var(--ws-text); }
+.workspace .workspace-chat .model-actions button:hover { background: var(--ws-raised); }
+.workspace .workspace-chat .model-actions button.model-continue { background: var(--ws-text); color: var(--ws-panel); }
+.workspace .workspace-chat .model-actions button.model-continue:hover { background: color-mix(in srgb, var(--ws-text) 86%, var(--ws-panel)); }

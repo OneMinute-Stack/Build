@@ -1,0 +1,1 @@
+.help-tooltip { position: fixed; z-index: 100; box-sizing: border-box; width: 240px; max-width: calc(100vw - 16px); padding: 8px 10px; border: 1px solid var(--ws-border); border-radius: 6px; background: var(--ws-raised); color: var(--ws-text); font-size: var(--ui-text-12); line-height: 1.5; pointer-events: none; }

@@ -1,0 +1,4598 @@
+{
+  "button-default-xs": {
+    "id": "button-default-xs-0",
+    "kind": "frame",
+    "name": "button",
+    "children": [
+      {
+        "id": "button-default-xs-1",
+        "kind": "text",
+        "name": "Continue",
+        "children": [],
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 64.0390625,
+          "height": 24
+        },
+        "layout": {
+          "mode": "free",
+          "width": "hug",
+          "height": "hug",
+          "gap": 0,
+          "padding": 0
+        },
+        "style": {
+          "fill": "#fafafaff",
+          "opacity": 1,
+          "radius": 0
+        },
+        "hidden": false,
+        "locked": false,
+        "text": "Continue",
+        "typography": {
+          "fontFamily": "Arial, sans-serif",
+          "fontSize": 12,
+          "fontWeight": 500,
+          "lineHeight": 1.3333333333333333,
+          "align": "left",
+          "letterSpacing": 0,
+          "wrap": "nowrap"
+        },
+        "bindings": {
+          "fontFamily": {
+            "token": "font-sans",
+            "light": "Arial, sans-serif",
+            "dark": "Arial, sans-serif"
+          },
+          "fontSize": {
+            "token": "text-xs",
+            "light": 12,
+            "dark": 12
+          },
+          "lineHeight": {
+            "token": "text-xs--line-height",
+            "light": 1.3333333333333333,
+            "dark": 1.3333333333333333
+          },
+          "fontWeight": {
+            "token": "font-weight-medium",
+            "light": 500,
+            "dark": 500
+          },
+          "fill": {
+            "token": "primary-foreground",
+            "light": "#fafafaff",
+            "dark": "#171717ff"
+          }
+        }
+      }
+    ],
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 64.0390625,
+      "height": 24
+    },
+    "layout": {
+      "mode": "horizontal",
+      "width": "hug",
+      "height": "fixed",
+      "padding": 0,
+      "gap": 4,
+      "paddingSides": {
+        "top": 0,
+        "right": 8,
+        "bottom": 0,
+        "left": 8
+      },
+      "align": "center",
+      "justify": "center"
+    },
+    "style": {
+      "fill": "#000000ff",
+      "radius": 8,
+      "opacity": 1,
+      "stroke": "#e5e5e5ff",
+      "strokeWidth": 0,
+      "strokePlacement": "border",
+      "clip": false
+    },
+    "hidden": false,
+    "locked": false,
+    "semantics": {
+      "tag": "button",
+      "slot": "button"
+    },
+    "bindings": {
+      "fill": {
+        "token": "primary",
+        "light": "#000000ff",
+        "dark": "#e5e5e5ff"
+      },
+      "radius": {
+        "token": "radius-md",
+        "light": 8,
+        "dark": 8
+      }
+    }
+  },
+  "button-default-sm": {
+    "id": "button-default-sm-0",
+    "kind": "frame",
+    "name": "button",
+    "children": [
+      {
+        "id": "button-default-sm-1",
+        "kind": "text",
+        "name": "Continue",
+        "children": [],
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 80.046875,
+          "height": 32
+        },
+        "layout": {
+          "mode": "free",
+          "width": "hug",
+          "height": "hug",
+          "gap": 0,
+          "padding": 0
+        },
+        "style": {
+          "fill": "#fafafaff",
+          "opacity": 1,
+          "radius": 0
+        },
+        "hidden": false,
+        "locked": false,
+        "text": "Continue",
+        "typography": {
+          "fontFamily": "Arial, sans-serif",
+          "fontSize": 14,
+          "fontWeight": 500,
+          "lineHeight": 1.4285714285714286,
+          "align": "left",
+          "letterSpacing": 0,
+          "wrap": "nowrap"
+        },
+        "bindings": {
+          "fontFamily": {
+            "token": "font-sans",
+            "light": "Arial, sans-serif",
+            "dark": "Arial, sans-serif"
+          },
+          "fontSize": {
+            "token": "text-sm",
+            "light": 14,
+            "dark": 14
+          },
+          "lineHeight": {
+            "token": "text-sm--line-height",
+            "light": 1.4285714285714286,
+            "dark": 1.4285714285714286
+          },
+          "fontWeight": {
+            "token": "font-weight-medium",
+            "light": 500,
+            "dark": 500
+          },
+          "fill": {
+            "token": "primary-foreground",
+            "light": "#fafafaff",
+            "dark": "#171717ff"
+          }
+        }
+      }
+    ],
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 80.046875,
+      "height": 32
+    },
+    "layout": {
+      "mode": "horizontal",
+      "width": "hug",
+      "height": "fixed",
+      "padding": 0,
+      "gap": 6,
+      "paddingSides": {
+        "top": 0,
+        "right": 12,
+        "bottom": 0,
+        "left": 12
+      },
+      "align": "center",
+      "justify": "center"
+    },
+    "style": {
+      "fill": "#000000ff",
+      "radius": 8,
+      "opacity": 1,
+      "stroke": "#e5e5e5ff",
+      "strokeWidth": 0,
+      "strokePlacement": "border",
+      "clip": false
+    },
+    "hidden": false,
+    "locked": false,
+    "semantics": {
+      "tag": "button",
+      "slot": "button"
+    },
+    "bindings": {
+      "fill": {
+        "token": "primary",
+        "light": "#000000ff",
+        "dark": "#e5e5e5ff"
+      },
+      "radius": {
+        "token": "radius-md",
+        "light": 8,
+        "dark": 8
+      }
+    }
+  },
+  "button-default-default": {
+    "id": "button-default-default-0",
+    "kind": "frame",
+    "name": "button",
+    "children": [
+      {
+        "id": "button-default-default-1",
+        "kind": "text",
+        "name": "Continue",
+        "children": [],
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 88.046875,
+          "height": 36
+        },
+        "layout": {
+          "mode": "free",
+          "width": "hug",
+          "height": "hug",
+          "gap": 0,
+          "padding": 0
+        },
+        "style": {
+          "fill": "#fafafaff",
+          "opacity": 1,
+          "radius": 0
+        },
+        "hidden": false,
+        "locked": false,
+        "text": "Continue",
+        "typography": {
+          "fontFamily": "Arial, sans-serif",
+          "fontSize": 14,
+          "fontWeight": 500,
+          "lineHeight": 1.4285714285714286,
+          "align": "left",
+          "letterSpacing": 0,
+          "wrap": "nowrap"
+        },
+        "bindings": {
+          "fontFamily": {
+            "token": "font-sans",
+            "light": "Arial, sans-serif",
+            "dark": "Arial, sans-serif"
+          },
+          "fontSize": {
+            "token": "text-sm",
+            "light": 14,
+            "dark": 14
+          },
+          "lineHeight": {
+            "token": "text-sm--line-height",
+            "light": 1.4285714285714286,
+            "dark": 1.4285714285714286
+          },
+          "fontWeight": {
+            "token": "font-weight-medium",
+            "light": 500,
+            "dark": 500
+          },
+          "fill": {
+            "token": "primary-foreground",
+            "light": "#fafafaff",
+            "dark": "#171717ff"
+          }
+        }
+      }
+    ],
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 88.046875,
+      "height": 36
+    },
+    "layout": {
+      "mode": "horizontal",
+      "width": "hug",
+      "height": "fixed",
+      "padding": 0,
+      "gap": 8,
+      "paddingSides": {
+        "top": 8,
+        "right": 16,
+        "bottom": 8,
+        "left": 16
+      },
+      "align": "center",
+      "justify": "center"
+    },
+    "style": {
+      "fill": "#000000ff",
+      "radius": 8,
+      "opacity": 1,
+      "stroke": "#e5e5e5ff",
+      "strokeWidth": 0,
+      "strokePlacement": "border",
+      "clip": false
+    },
+    "hidden": false,
+    "locked": false,
+    "semantics": {
+      "tag": "button",
+      "slot": "button"
+    },
+    "bindings": {
+      "fill": {
+        "token": "primary",
+        "light": "#000000ff",
+        "dark": "#e5e5e5ff"
+      },
+      "radius": {
+        "token": "radius-md",
+        "light": 8,
+        "dark": 8
+      }
+    }
+  },
+  "button-default-lg": {
+    "id": "button-default-lg-0",
+    "kind": "frame",
+    "name": "button",
+    "children": [
+      {
+        "id": "button-default-lg-1",
+        "kind": "text",
+        "name": "Continue",
+        "children": [],
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 104.046875,
+          "height": 40
+        },
+        "layout": {
+          "mode": "free",
+          "width": "hug",
+          "height": "hug",
+          "gap": 0,
+          "padding": 0
+        },
+        "style": {
+          "fill": "#fafafaff",
+          "opacity": 1,
+          "radius": 0
+        },
+        "hidden": false,
+        "locked": false,
+        "text": "Continue",
+        "typography": {
+          "fontFamily": "Arial, sans-serif",
+          "fontSize": 14,
+          "fontWeight": 500,
+          "lineHeight": 1.4285714285714286,
+          "align": "left",
+          "letterSpacing": 0,
+          "wrap": "nowrap"
+        },
+        "bindings": {
+          "fontFamily": {
+            "token": "font-sans",
+            "light": "Arial, sans-serif",
+            "dark": "Arial, sans-serif"
+          },
+          "fontSize": {
+            "token": "text-sm",
+            "light": 14,
+            "dark": 14
+          },
+          "lineHeight": {
+            "token": "text-sm--line-height",
+            "light": 1.4285714285714286,
+            "dark": 1.4285714285714286
+          },
+          "fontWeight": {
+            "token": "font-weight-medium",
+            "light": 500,
+            "dark": 500
+          },
+          "fill": {
+            "token": "primary-foreground",
+            "light": "#fafafaff",
+            "dark": "#171717ff"
+          }
+        }
+      }
+    ],
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 104.046875,
+      "height": 40
+    },
+    "layout": {
+      "mode": "horizontal",
+      "width": "hug",
+      "height": "fixed",
+      "padding": 0,
+      "gap": 8,
+      "paddingSides": {
+        "top": 0,
+        "right": 24,
+        "bottom": 0,
+        "left": 24
+      },
+      "align": "center",
+      "justify": "center"
+    },
+    "style": {
+      "fill": "#000000ff",
+      "radius": 8,
+      "opacity": 1,
+      "stroke": "#e5e5e5ff",
+      "strokeWidth": 0,
+      "strokePlacement": "border",
+      "clip": false
+    },
+    "hidden": false,
+    "locked": false,
+    "semantics": {
+      "tag": "button",
+      "slot": "button"
+    },
+    "bindings": {
+      "fill": {
+        "token": "primary",
+        "light": "#000000ff",
+        "dark": "#e5e5e5ff"
+      },
+      "radius": {
+        "token": "radius-md",
+        "light": 8,
+        "dark": 8
+      }
+    }
+  },
+  "button-secondary-xs": {
+    "id": "button-secondary-xs-0",
+    "kind": "frame",
+    "name": "button",
+    "children": [
+      {
+        "id": "button-secondary-xs-1",
+        "kind": "text",
+        "name": "Continue",
+        "children": [],
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 64.0390625,
+          "height": 24
+        },
+        "layout": {
+          "mode": "free",
+          "width": "hug",
+          "height": "hug",
+          "gap": 0,
+          "padding": 0
+        },
+        "style": {
+          "fill": "#171717ff",
+          "opacity": 1,
+          "radius": 0
+        },
+        "hidden": false,
+        "locked": false,
+        "text": "Continue",
+        "typography": {
+          "fontFamily": "Arial, sans-serif",
+          "fontSize": 12,
+          "fontWeight": 500,
+          "lineHeight": 1.3333333333333333,
+          "align": "left",
+          "letterSpacing": 0,
+          "wrap": "nowrap"
+        },
+        "bindings": {
+          "fontFamily": {
+            "token": "font-sans",
+            "light": "Arial, sans-serif",
+            "dark": "Arial, sans-serif"
+          },
+          "fontSize": {
+            "token": "text-xs",
+            "light": 12,
+            "dark": 12
+          },
+          "lineHeight": {
+            "token": "text-xs--line-height",
+            "light": 1.3333333333333333,
+            "dark": 1.3333333333333333
+          },
+          "fontWeight": {
+            "token": "font-weight-medium",
+            "light": 500,
+            "dark": 500
+          },
+          "fill": {
+            "token": "secondary-foreground",
+            "light": "#171717ff",
+            "dark": "#fafafaff"
+          }
+        }
+      }
+    ],
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 64.0390625,
+      "height": 24
+    },
+    "layout": {
+      "mode": "horizontal",
+      "width": "hug",
+      "height": "fixed",
+      "padding": 0,
+      "gap": 4,
+      "paddingSides": {
+        "top": 0,
+        "right": 8,
+        "bottom": 0,
+        "left": 8
+      },
+      "align": "center",
+      "justify": "center"
+    },
+    "style": {
+      "fill": "#f5f5f5ff",
+      "radius": 8,
+      "opacity": 1,
+      "stroke": "#e5e5e5ff",
+      "strokeWidth": 0,
+      "strokePlacement": "border",
+      "clip": false
+    },
+    "hidden": false,
+    "locked": false,
+    "semantics": {
+      "tag": "button",
+      "slot": "button"
+    },
+    "bindings": {
+      "fill": {
+        "token": "secondary",
+        "light": "#f5f5f5ff",
+        "dark": "#262626ff"
+      },
+      "radius": {
+        "token": "radius-md",
+        "light": 8,
+        "dark": 8
+      }
+    }
+  },
+  "button-secondary-sm": {
+    "id": "button-secondary-sm-0",
+    "kind": "frame",
+    "name": "button",
+    "children": [
+      {
+        "id": "button-secondary-sm-1",
+        "kind": "text",
+        "name": "Continue",
+        "children": [],
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 80.046875,
+          "height": 32
+        },
+        "layout": {
+          "mode": "free",
+          "width": "hug",
+          "height": "hug",
+          "gap": 0,
+          "padding": 0
+        },
+        "style": {
+          "fill": "#171717ff",
+          "opacity": 1,
+          "radius": 0
+        },
+        "hidden": false,
+        "locked": false,
+        "text": "Continue",
+        "typography": {
+          "fontFamily": "Arial, sans-serif",
+          "fontSize": 14,
+          "fontWeight": 500,
+          "lineHeight": 1.4285714285714286,
+          "align": "left",
+          "letterSpacing": 0,
+          "wrap": "nowrap"
+        },
+        "bindings": {
+          "fontFamily": {
+            "token": "font-sans",
+            "light": "Arial, sans-serif",
+            "dark": "Arial, sans-serif"
+          },
+          "fontSize": {
+            "token": "text-sm",
+            "light": 14,
+            "dark": 14
+          },
+          "lineHeight": {
+            "token": "text-sm--line-height",
+            "light": 1.4285714285714286,
+            "dark": 1.4285714285714286
+          },
+          "fontWeight": {
+            "token": "font-weight-medium",
+            "light": 500,
+            "dark": 500
+          },
+          "fill": {
+            "token": "secondary-foreground",
+            "light": "#171717ff",
+            "dark": "#fafafaff"
+          }
+        }
+      }
+    ],
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 80.046875,
+      "height": 32
+    },
+    "layout": {
+      "mode": "horizontal",
+      "width": "hug",
+      "height": "fixed",
+      "padding": 0,
+      "gap": 6,
+      "paddingSides": {
+        "top": 0,
+        "right": 12,
+        "bottom": 0,
+        "left": 12
+      },
+      "align": "center",
+      "justify": "center"
+    },
+    "style": {
+      "fill": "#f5f5f5ff",
+      "radius": 8,
+      "opacity": 1,
+      "stroke": "#e5e5e5ff",
+      "strokeWidth": 0,
+      "strokePlacement": "border",
+      "clip": false
+    },
+    "hidden": false,
+    "locked": false,
+    "semantics": {
+      "tag": "button",
+      "slot": "button"
+    },
+    "bindings": {
+      "fill": {
+        "token": "secondary",
+        "light": "#f5f5f5ff",
+        "dark": "#262626ff"
+      },
+      "radius": {
+        "token": "radius-md",
+        "light": 8,
+        "dark": 8
+      }
+    }
+  },
+  "button-secondary-default": {
+    "id": "button-secondary-default-0",
+    "kind": "frame",
+    "name": "button",
+    "children": [
+      {
+        "id": "button-secondary-default-1",
+        "kind": "text",
+        "name": "Continue",
+        "children": [],
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 88.046875,
+          "height": 36
+        },
+        "layout": {
+          "mode": "free",
+          "width": "hug",
+          "height": "hug",
+          "gap": 0,
+          "padding": 0
+        },
+        "style": {
+          "fill": "#171717ff",
+          "opacity": 1,
+          "radius": 0
+        },
+        "hidden": false,
+        "locked": false,
+        "text": "Continue",
+        "typography": {
+          "fontFamily": "Arial, sans-serif",
+          "fontSize": 14,
+          "fontWeight": 500,
+          "lineHeight": 1.4285714285714286,
+          "align": "left",
+          "letterSpacing": 0,
+          "wrap": "nowrap"
+        },
+        "bindings": {
+          "fontFamily": {
+            "token": "font-sans",
+            "light": "Arial, sans-serif",
+            "dark": "Arial, sans-serif"
+          },
+          "fontSize": {
+            "token": "text-sm",
+            "light": 14,
+            "dark": 14
+          },
+          "lineHeight": {
+            "token": "text-sm--line-height",
+            "light": 1.4285714285714286,
+            "dark": 1.4285714285714286
+          },
+          "fontWeight": {
+            "token": "font-weight-medium",
+            "light": 500,
+            "dark": 500
+          },
+          "fill": {
+            "token": "secondary-foreground",
+            "light": "#171717ff",
+            "dark": "#fafafaff"
+          }
+        }
+      }
+    ],
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 88.046875,
+      "height": 36
+    },
+    "layout": {
+      "mode": "horizontal",
+      "width": "hug",
+      "height": "fixed",
+      "padding": 0,
+      "gap": 8,
+      "paddingSides": {
+        "top": 8,
+        "right": 16,
+        "bottom": 8,
+        "left": 16
+      },
+      "align": "center",
+      "justify": "center"
+    },
+    "style": {
+      "fill": "#f5f5f5ff",
+      "radius": 8,
+      "opacity": 1,
+      "stroke": "#e5e5e5ff",
+      "strokeWidth": 0,
+      "strokePlacement": "border",
+      "clip": false
+    },
+    "hidden": false,
+    "locked": false,
+    "semantics": {
+      "tag": "button",
+      "slot": "button"
+    },
+    "bindings": {
+      "fill": {
+        "token": "secondary",
+        "light": "#f5f5f5ff",
+        "dark": "#262626ff"
+      },
+      "radius": {
+        "token": "radius-md",
+        "light": 8,
+        "dark": 8
+      }
+    }
+  },
+  "button-secondary-lg": {
+    "id": "button-secondary-lg-0",
+    "kind": "frame",
+    "name": "button",
+    "children": [
+      {
+        "id": "button-secondary-lg-1",
+        "kind": "text",
+        "name": "Continue",
+        "children": [],
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 104.046875,
+          "height": 40
+        },
+        "layout": {
+          "mode": "free",
+          "width": "hug",
+          "height": "hug",
+          "gap": 0,
+          "padding": 0
+        },
+        "style": {
+          "fill": "#171717ff",
+          "opacity": 1,
+          "radius": 0
+        },
+        "hidden": false,
+        "locked": false,
+        "text": "Continue",
+        "typography": {
+          "fontFamily": "Arial, sans-serif",
+          "fontSize": 14,
+          "fontWeight": 500,
+          "lineHeight": 1.4285714285714286,
+          "align": "left",
+          "letterSpacing": 0,
+          "wrap": "nowrap"
+        },
+        "bindings": {
+          "fontFamily": {
+            "token": "font-sans",
+            "light": "Arial, sans-serif",
+            "dark": "Arial, sans-serif"
+          },
+          "fontSize": {
+            "token": "text-sm",
+            "light": 14,
+            "dark": 14
+          },
+          "lineHeight": {
+            "token": "text-sm--line-height",
+            "light": 1.4285714285714286,
+            "dark": 1.4285714285714286
+          },
+          "fontWeight": {
+            "token": "font-weight-medium",
+            "light": 500,
+            "dark": 500
+          },
+          "fill": {
+            "token": "secondary-foreground",
+            "light": "#171717ff",
+            "dark": "#fafafaff"
+          }
+        }
+      }
+    ],
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 104.046875,
+      "height": 40
+    },
+    "layout": {
+      "mode": "horizontal",
+      "width": "hug",
+      "height": "fixed",
+      "padding": 0,
+      "gap": 8,
+      "paddingSides": {
+        "top": 0,
+        "right": 24,
+        "bottom": 0,
+        "left": 24
+      },
+      "align": "center",
+      "justify": "center"
+    },
+    "style": {
+      "fill": "#f5f5f5ff",
+      "radius": 8,
+      "opacity": 1,
+      "stroke": "#e5e5e5ff",
+      "strokeWidth": 0,
+      "strokePlacement": "border",
+      "clip": false
+    },
+    "hidden": false,
+    "locked": false,
+    "semantics": {
+      "tag": "button",
+      "slot": "button"
+    },
+    "bindings": {
+      "fill": {
+        "token": "secondary",
+        "light": "#f5f5f5ff",
+        "dark": "#262626ff"
+      },
+      "radius": {
+        "token": "radius-md",
+        "light": 8,
+        "dark": 8
+      }
+    }
+  },
+  "button-destructive-xs": {
+    "id": "button-destructive-xs-0",
+    "kind": "frame",
+    "name": "button",
+    "children": [
+      {
+        "id": "button-destructive-xs-1",
+        "kind": "text",
+        "name": "Continue",
+        "children": [],
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 64.0390625,
+          "height": 24
+        },
+        "layout": {
+          "mode": "free",
+          "width": "hug",
+          "height": "hug",
+          "gap": 0,
+          "padding": 0
+        },
+        "style": {
+          "fill": "#ffffffff",
+          "opacity": 1,
+          "radius": 0
+        },
+        "hidden": false,
+        "locked": false,
+        "text": "Continue",
+        "typography": {
+          "fontFamily": "Arial, sans-serif",
+          "fontSize": 12,
+          "fontWeight": 500,
+          "lineHeight": 1.3333333333333333,
+          "align": "left",
+          "letterSpacing": 0,
+          "wrap": "nowrap"
+        },
+        "bindings": {
+          "fontFamily": {
+            "token": "font-sans",
+            "light": "Arial, sans-serif",
+            "dark": "Arial, sans-serif"
+          },
+          "fontSize": {
+            "token": "text-xs",
+            "light": 12,
+            "dark": 12
+          },
+          "lineHeight": {
+            "token": "text-xs--line-height",
+            "light": 1.3333333333333333,
+            "dark": 1.3333333333333333
+          },
+          "fontWeight": {
+            "token": "font-weight-medium",
+            "light": 500,
+            "dark": 500
+          }
+        }
+      }
+    ],
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 64.0390625,
+      "height": 24
+    },
+    "layout": {
+      "mode": "horizontal",
+      "width": "hug",
+      "height": "fixed",
+      "padding": 0,
+      "gap": 4,
+      "paddingSides": {
+        "top": 0,
+        "right": 8,
+        "bottom": 0,
+        "left": 8
+      },
+      "align": "center",
+      "justify": "center"
+    },
+    "style": {
+      "fill": "#e7000bff",
+      "radius": 8,
+      "opacity": 1,
+      "stroke": "#e5e5e5ff",
+      "strokeWidth": 0,
+      "strokePlacement": "border",
+      "clip": false
+    },
+    "hidden": false,
+    "locked": false,
+    "semantics": {
+      "tag": "button",
+      "slot": "button"
+    },
+    "bindings": {
+      "fill": {
+        "token": "destructive",
+        "light": "#e7000bff",
+        "dark": "#ff646799",
+        "darkToken": "destructive/60"
+      },
+      "radius": {
+        "token": "radius-md",
+        "light": 8,
+        "dark": 8
+      }
+    }
+  },
+  "button-destructive-sm": {
+    "id": "button-destructive-sm-0",
+    "kind": "frame",
+    "name": "button",
+    "children": [
+      {
+        "id": "button-destructive-sm-1",
+        "kind": "text",
+        "name": "Continue",
+        "children": [],
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 80.046875,
+          "height": 32
+        },
+        "layout": {
+          "mode": "free",
+          "width": "hug",
+          "height": "hug",
+          "gap": 0,
+          "padding": 0
+        },
+        "style": {
+          "fill": "#ffffffff",
+          "opacity": 1,
+          "radius": 0
+        },
+        "hidden": false,
+        "locked": false,
+        "text": "Continue",
+        "typography": {
+          "fontFamily": "Arial, sans-serif",
+          "fontSize": 14,
+          "fontWeight": 500,
+          "lineHeight": 1.4285714285714286,
+          "align": "left",
+          "letterSpacing": 0,
+          "wrap": "nowrap"
+        },
+        "bindings": {
+          "fontFamily": {
+            "token": "font-sans",
+            "light": "Arial, sans-serif",
+            "dark": "Arial, sans-serif"
+          },
+          "fontSize": {
+            "token": "text-sm",
+            "light": 14,
+            "dark": 14
+          },
+          "lineHeight": {
+            "token": "text-sm--line-height",
+            "light": 1.4285714285714286,
+            "dark": 1.4285714285714286
+          },
+          "fontWeight": {
+            "token": "font-weight-medium",
+            "light": 500,
+            "dark": 500
+          }
+        }
+      }
+    ],
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 80.046875,
+      "height": 32
+    },
+    "layout": {
+      "mode": "horizontal",
+      "width": "hug",
+      "height": "fixed",
+      "padding": 0,
+      "gap": 6,
+      "paddingSides": {
+        "top": 0,
+        "right": 12,
+        "bottom": 0,
+        "left": 12
+      },
+      "align": "center",
+      "justify": "center"
+    },
+    "style": {
+      "fill": "#e7000bff",
+      "radius": 8,
+      "opacity": 1,
+      "stroke": "#e5e5e5ff",
+      "strokeWidth": 0,
+      "strokePlacement": "border",
+      "clip": false
+    },
+    "hidden": false,
+    "locked": false,
+    "semantics": {
+      "tag": "button",
+      "slot": "button"
+    },
+    "bindings": {
+      "fill": {
+        "token": "destructive",
+        "light": "#e7000bff",
+        "dark": "#ff646799",
+        "darkToken": "destructive/60"
+      },
+      "radius": {
+        "token": "radius-md",
+        "light": 8,
+        "dark": 8
+      }
+    }
+  },
+  "button-destructive-default": {
+    "id": "button-destructive-default-0",
+    "kind": "frame",
+    "name": "button",
+    "children": [
+      {
+        "id": "button-destructive-default-1",
+        "kind": "text",
+        "name": "Continue",
+        "children": [],
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 88.046875,
+          "height": 36
+        },
+        "layout": {
+          "mode": "free",
+          "width": "hug",
+          "height": "hug",
+          "gap": 0,
+          "padding": 0
+        },
+        "style": {
+          "fill": "#ffffffff",
+          "opacity": 1,
+          "radius": 0
+        },
+        "hidden": false,
+        "locked": false,
+        "text": "Continue",
+        "typography": {
+          "fontFamily": "Arial, sans-serif",
+          "fontSize": 14,
+          "fontWeight": 500,
+          "lineHeight": 1.4285714285714286,
+          "align": "left",
+          "letterSpacing": 0,
+          "wrap": "nowrap"
+        },
+        "bindings": {
+          "fontFamily": {
+            "token": "font-sans",
+            "light": "Arial, sans-serif",
+            "dark": "Arial, sans-serif"
+          },
+          "fontSize": {
+            "token": "text-sm",
+            "light": 14,
+            "dark": 14
+          },
+          "lineHeight": {
+            "token": "text-sm--line-height",
+            "light": 1.4285714285714286,
+            "dark": 1.4285714285714286
+          },
+          "fontWeight": {
+            "token": "font-weight-medium",
+            "light": 500,
+            "dark": 500
+          }
+        }
+      }
+    ],
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 88.046875,
+      "height": 36
+    },
+    "layout": {
+      "mode": "horizontal",
+      "width": "hug",
+      "height": "fixed",
+      "padding": 0,
+      "gap": 8,
+      "paddingSides": {
+        "top": 8,
+        "right": 16,
+        "bottom": 8,
+        "left": 16
+      },
+      "align": "center",
+      "justify": "center"
+    },
+    "style": {
+      "fill": "#e7000bff",
+      "radius": 8,
+      "opacity": 1,
+      "stroke": "#e5e5e5ff",
+      "strokeWidth": 0,
+      "strokePlacement": "border",
+      "clip": false
+    },
+    "hidden": false,
+    "locked": false,
+    "semantics": {
+      "tag": "button",
+      "slot": "button"
+    },
+    "bindings": {
+      "fill": {
+        "token": "destructive",
+        "light": "#e7000bff",
+        "dark": "#ff646799",
+        "darkToken": "destructive/60"
+      },
+      "radius": {
+        "token": "radius-md",
+        "light": 8,
+        "dark": 8
+      }
+    }
+  },
+  "button-destructive-lg": {
+    "id": "button-destructive-lg-0",
+    "kind": "frame",
+    "name": "button",
+    "children": [
+      {
+        "id": "button-destructive-lg-1",
+        "kind": "text",
+        "name": "Continue",
+        "children": [],
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 104.046875,
+          "height": 40
+        },
+        "layout": {
+          "mode": "free",
+          "width": "hug",
+          "height": "hug",
+          "gap": 0,
+          "padding": 0
+        },
+        "style": {
+          "fill": "#ffffffff",
+          "opacity": 1,
+          "radius": 0
+        },
+        "hidden": false,
+        "locked": false,
+        "text": "Continue",
+        "typography": {
+          "fontFamily": "Arial, sans-serif",
+          "fontSize": 14,
+          "fontWeight": 500,
+          "lineHeight": 1.4285714285714286,
+          "align": "left",
+          "letterSpacing": 0,
+          "wrap": "nowrap"
+        },
+        "bindings": {
+          "fontFamily": {
+            "token": "font-sans",
+            "light": "Arial, sans-serif",
+            "dark": "Arial, sans-serif"
+          },
+          "fontSize": {
+            "token": "text-sm",
+            "light": 14,
+            "dark": 14
+          },
+          "lineHeight": {
+            "token": "text-sm--line-height",
+            "light": 1.4285714285714286,
+            "dark": 1.4285714285714286
+          },
+          "fontWeight": {
+            "token": "font-weight-medium",
+            "light": 500,
+            "dark": 500
+          }
+        }
+      }
+    ],
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 104.046875,
+      "height": 40
+    },
+    "layout": {
+      "mode": "horizontal",
+      "width": "hug",
+      "height": "fixed",
+      "padding": 0,
+      "gap": 8,
+      "paddingSides": {
+        "top": 0,
+        "right": 24,
+        "bottom": 0,
+        "left": 24
+      },
+      "align": "center",
+      "justify": "center"
+    },
+    "style": {
+      "fill": "#e7000bff",
+      "radius": 8,
+      "opacity": 1,
+      "stroke": "#e5e5e5ff",
+      "strokeWidth": 0,
+      "strokePlacement": "border",
+      "clip": false
+    },
+    "hidden": false,
+    "locked": false,
+    "semantics": {
+      "tag": "button",
+      "slot": "button"
+    },
+    "bindings": {
+      "fill": {
+        "token": "destructive",
+        "light": "#e7000bff",
+        "dark": "#ff646799",
+        "darkToken": "destructive/60"
+      },
+      "radius": {
+        "token": "radius-md",
+        "light": 8,
+        "dark": 8
+      }
+    }
+  },
+  "button-outline-xs": {
+    "id": "button-outline-xs-0",
+    "kind": "frame",
+    "name": "button",
+    "children": [
+      {
+        "id": "button-outline-xs-1",
+        "kind": "text",
+        "name": "Continue",
+        "children": [],
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 66.0390625,
+          "height": 24
+        },
+        "layout": {
+          "mode": "free",
+          "width": "hug",
+          "height": "hug",
+          "gap": 0,
+          "padding": 0
+        },
+        "style": {
+          "fill": "#000000ff",
+          "opacity": 1,
+          "radius": 0
+        },
+        "hidden": false,
+        "locked": false,
+        "text": "Continue",
+        "typography": {
+          "fontFamily": "Arial, sans-serif",
+          "fontSize": 12,
+          "fontWeight": 500,
+          "lineHeight": 1.3333333333333333,
+          "align": "left",
+          "letterSpacing": 0,
+          "wrap": "nowrap"
+        },
+        "bindings": {
+          "fontFamily": {
+            "token": "font-sans",
+            "light": "Arial, sans-serif",
+            "dark": "Arial, sans-serif"
+          },
+          "fontSize": {
+            "token": "text-xs",
+            "light": 12,
+            "dark": 12
+          },
+          "lineHeight": {
+            "token": "text-xs--line-height",
+            "light": 1.3333333333333333,
+            "dark": 1.3333333333333333
+          },
+          "fontWeight": {
+            "token": "font-weight-medium",
+            "light": 500,
+            "dark": 500
+          },
+          "fill": {
+            "token": "foreground",
+            "light": "#000000ff",
+            "dark": "#fafafaff"
+          }
+        }
+      }
+    ],
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 66.0390625,
+      "height": 24
+    },
+    "layout": {
+      "mode": "horizontal",
+      "width": "hug",
+      "height": "fixed",
+      "padding": 0,
+      "gap": 4,
+      "paddingSides": {
+        "top": 0,
+        "right": 8,
+        "bottom": 0,
+        "left": 8
+      },
+      "align": "center",
+      "justify": "center"
+    },
+    "style": {
+      "fill": "#ffffffff",
+      "radius": 8,
+      "opacity": 1,
+      "stroke": "#e5e5e5ff",
+      "strokeWidth": 1,
+      "strokePlacement": "border",
+      "clip": false,
+      "shadows": [
+        {
+          "x": 0,
+          "y": 1,
+          "blur": 2,
+          "spread": 0,
+          "color": "#0000000d"
+        }
+      ]
+    },
+    "hidden": false,
+    "locked": false,
+    "semantics": {
+      "tag": "button",
+      "slot": "button"
+    },
+    "bindings": {
+      "fill": {
+        "token": "background",
+        "light": "#ffffffff",
+        "dark": "#ffffff0b",
+        "darkToken": "input/30"
+      },
+      "stroke": {
+        "token": "border",
+        "light": "#e5e5e5ff",
+        "dark": "#ffffff26",
+        "darkToken": "input"
+      },
+      "radius": {
+        "token": "radius-md",
+        "light": 8,
+        "dark": 8
+      }
+    }
+  },
+  "button-outline-sm": {
+    "id": "button-outline-sm-0",
+    "kind": "frame",
+    "name": "button",
+    "children": [
+      {
+        "id": "button-outline-sm-1",
+        "kind": "text",
+        "name": "Continue",
+        "children": [],
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 82.046875,
+          "height": 32
+        },
+        "layout": {
+          "mode": "free",
+          "width": "hug",
+          "height": "hug",
+          "gap": 0,
+          "padding": 0
+        },
+        "style": {
+          "fill": "#000000ff",
+          "opacity": 1,
+          "radius": 0
+        },
+        "hidden": false,
+        "locked": false,
+        "text": "Continue",
+        "typography": {
+          "fontFamily": "Arial, sans-serif",
+          "fontSize": 14,
+          "fontWeight": 500,
+          "lineHeight": 1.4285714285714286,
+          "align": "left",
+          "letterSpacing": 0,
+          "wrap": "nowrap"
+        },
+        "bindings": {
+          "fontFamily": {
+            "token": "font-sans",
+            "light": "Arial, sans-serif",
+            "dark": "Arial, sans-serif"
+          },
+          "fontSize": {
+            "token": "text-sm",
+            "light": 14,
+            "dark": 14
+          },
+          "lineHeight": {
+            "token": "text-sm--line-height",
+            "light": 1.4285714285714286,
+            "dark": 1.4285714285714286
+          },
+          "fontWeight": {
+            "token": "font-weight-medium",
+            "light": 500,
+            "dark": 500
+          },
+          "fill": {
+            "token": "foreground",
+            "light": "#000000ff",
+            "dark": "#fafafaff"
+          }
+        }
+      }
+    ],
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 82.046875,
+      "height": 32
+    },
+    "layout": {
+      "mode": "horizontal",
+      "width": "hug",
+      "height": "fixed",
+      "padding": 0,
+      "gap": 6,
+      "paddingSides": {
+        "top": 0,
+        "right": 12,
+        "bottom": 0,
+        "left": 12
+      },
+      "align": "center",
+      "justify": "center"
+    },
+    "style": {
+      "fill": "#ffffffff",
+      "radius": 8,
+      "opacity": 1,
+      "stroke": "#e5e5e5ff",
+      "strokeWidth": 1,
+      "strokePlacement": "border",
+      "clip": false,
+      "shadows": [
+        {
+          "x": 0,
+          "y": 1,
+          "blur": 2,
+          "spread": 0,
+          "color": "#0000000d"
+        }
+      ]
+    },
+    "hidden": false,
+    "locked": false,
+    "semantics": {
+      "tag": "button",
+      "slot": "button"
+    },
+    "bindings": {
+      "fill": {
+        "token": "background",
+        "light": "#ffffffff",
+        "dark": "#ffffff0b",
+        "darkToken": "input/30"
+      },
+      "stroke": {
+        "token": "border",
+        "light": "#e5e5e5ff",
+        "dark": "#ffffff26",
+        "darkToken": "input"
+      },
+      "radius": {
+        "token": "radius-md",
+        "light": 8,
+        "dark": 8
+      }
+    }
+  },
+  "button-outline-default": {
+    "id": "button-outline-default-0",
+    "kind": "frame",
+    "name": "button",
+    "children": [
+      {
+        "id": "button-outline-default-1",
+        "kind": "text",
+        "name": "Continue",
+        "children": [],
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 90.046875,
+          "height": 36
+        },
+        "layout": {
+          "mode": "free",
+          "width": "hug",
+          "height": "hug",
+          "gap": 0,
+          "padding": 0
+        },
+        "style": {
+          "fill": "#000000ff",
+          "opacity": 1,
+          "radius": 0
+        },
+        "hidden": false,
+        "locked": false,
+        "text": "Continue",
+        "typography": {
+          "fontFamily": "Arial, sans-serif",
+          "fontSize": 14,
+          "fontWeight": 500,
+          "lineHeight": 1.4285714285714286,
+          "align": "left",
+          "letterSpacing": 0,
+          "wrap": "nowrap"
+        },
+        "bindings": {
+          "fontFamily": {
+            "token": "font-sans",
+            "light": "Arial, sans-serif",
+            "dark": "Arial, sans-serif"
+          },
+          "fontSize": {
+            "token": "text-sm",
+            "light": 14,
+            "dark": 14
+          },
+          "lineHeight": {
+            "token": "text-sm--line-height",
+            "light": 1.4285714285714286,
+            "dark": 1.4285714285714286
+          },
+          "fontWeight": {
+            "token": "font-weight-medium",
+            "light": 500,
+            "dark": 500
+          },
+          "fill": {
+            "token": "foreground",
+            "light": "#000000ff",
+            "dark": "#fafafaff"
+          }
+        }
+      }
+    ],
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 90.046875,
+      "height": 36
+    },
+    "layout": {
+      "mode": "horizontal",
+      "width": "hug",
+      "height": "fixed",
+      "padding": 0,
+      "gap": 8,
+      "paddingSides": {
+        "top": 8,
+        "right": 16,
+        "bottom": 8,
+        "left": 16
+      },
+      "align": "center",
+      "justify": "center"
+    },
+    "style": {
+      "fill": "#ffffffff",
+      "radius": 8,
+      "opacity": 1,
+      "stroke": "#e5e5e5ff",
+      "strokeWidth": 1,
+      "strokePlacement": "border",
+      "clip": false,
+      "shadows": [
+        {
+          "x": 0,
+          "y": 1,
+          "blur": 2,
+          "spread": 0,
+          "color": "#0000000d"
+        }
+      ]
+    },
+    "hidden": false,
+    "locked": false,
+    "semantics": {
+      "tag": "button",
+      "slot": "button"
+    },
+    "bindings": {
+      "fill": {
+        "token": "background",
+        "light": "#ffffffff",
+        "dark": "#ffffff0b",
+        "darkToken": "input/30"
+      },
+      "stroke": {
+        "token": "border",
+        "light": "#e5e5e5ff",
+        "dark": "#ffffff26",
+        "darkToken": "input"
+      },
+      "radius": {
+        "token": "radius-md",
+        "light": 8,
+        "dark": 8
+      }
+    }
+  },
+  "button-outline-lg": {
+    "id": "button-outline-lg-0",
+    "kind": "frame",
+    "name": "button",
+    "children": [
+      {
+        "id": "button-outline-lg-1",
+        "kind": "text",
+        "name": "Continue",
+        "children": [],
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 106.046875,
+          "height": 40
+        },
+        "layout": {
+          "mode": "free",
+          "width": "hug",
+          "height": "hug",
+          "gap": 0,
+          "padding": 0
+        },
+        "style": {
+          "fill": "#000000ff",
+          "opacity": 1,
+          "radius": 0
+        },
+        "hidden": false,
+        "locked": false,
+        "text": "Continue",
+        "typography": {
+          "fontFamily": "Arial, sans-serif",
+          "fontSize": 14,
+          "fontWeight": 500,
+          "lineHeight": 1.4285714285714286,
+          "align": "left",
+          "letterSpacing": 0,
+          "wrap": "nowrap"
+        },
+        "bindings": {
+          "fontFamily": {
+            "token": "font-sans",
+            "light": "Arial, sans-serif",
+            "dark": "Arial, sans-serif"
+          },
+          "fontSize": {
+            "token": "text-sm",
+            "light": 14,
+            "dark": 14
+          },
+          "lineHeight": {
+            "token": "text-sm--line-height",
+            "light": 1.4285714285714286,
+            "dark": 1.4285714285714286
+          },
+          "fontWeight": {
+            "token": "font-weight-medium",
+            "light": 500,
+            "dark": 500
+          },
+          "fill": {
+            "token": "foreground",
+            "light": "#000000ff",
+            "dark": "#fafafaff"
+          }
+        }
+      }
+    ],
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 106.046875,
+      "height": 40
+    },
+    "layout": {
+      "mode": "horizontal",
+      "width": "hug",
+      "height": "fixed",
+      "padding": 0,
+      "gap": 8,
+      "paddingSides": {
+        "top": 0,
+        "right": 24,
+        "bottom": 0,
+        "left": 24
+      },
+      "align": "center",
+      "justify": "center"
+    },
+    "style": {
+      "fill": "#ffffffff",
+      "radius": 8,
+      "opacity": 1,
+      "stroke": "#e5e5e5ff",
+      "strokeWidth": 1,
+      "strokePlacement": "border",
+      "clip": false,
+      "shadows": [
+        {
+          "x": 0,
+          "y": 1,
+          "blur": 2,
+          "spread": 0,
+          "color": "#0000000d"
+        }
+      ]
+    },
+    "hidden": false,
+    "locked": false,
+    "semantics": {
+      "tag": "button",
+      "slot": "button"
+    },
+    "bindings": {
+      "fill": {
+        "token": "background",
+        "light": "#ffffffff",
+        "dark": "#ffffff0b",
+        "darkToken": "input/30"
+      },
+      "stroke": {
+        "token": "border",
+        "light": "#e5e5e5ff",
+        "dark": "#ffffff26",
+        "darkToken": "input"
+      },
+      "radius": {
+        "token": "radius-md",
+        "light": 8,
+        "dark": 8
+      }
+    }
+  },
+  "button-ghost-xs": {
+    "id": "button-ghost-xs-0",
+    "kind": "frame",
+    "name": "button",
+    "children": [
+      {
+        "id": "button-ghost-xs-1",
+        "kind": "text",
+        "name": "Continue",
+        "children": [],
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 64.0390625,
+          "height": 24
+        },
+        "layout": {
+          "mode": "free",
+          "width": "hug",
+          "height": "hug",
+          "gap": 0,
+          "padding": 0
+        },
+        "style": {
+          "fill": "#000000ff",
+          "opacity": 1,
+          "radius": 0
+        },
+        "hidden": false,
+        "locked": false,
+        "text": "Continue",
+        "typography": {
+          "fontFamily": "Arial, sans-serif",
+          "fontSize": 12,
+          "fontWeight": 500,
+          "lineHeight": 1.3333333333333333,
+          "align": "left",
+          "letterSpacing": 0,
+          "wrap": "nowrap"
+        },
+        "bindings": {
+          "fontFamily": {
+            "token": "font-sans",
+            "light": "Arial, sans-serif",
+            "dark": "Arial, sans-serif"
+          },
+          "fontSize": {
+            "token": "text-xs",
+            "light": 12,
+            "dark": 12
+          },
+          "lineHeight": {
+            "token": "text-xs--line-height",
+            "light": 1.3333333333333333,
+            "dark": 1.3333333333333333
+          },
+          "fontWeight": {
+            "token": "font-weight-medium",
+            "light": 500,
+            "dark": 500
+          },
+          "fill": {
+            "token": "foreground",
+            "light": "#000000ff",
+            "dark": "#fafafaff"
+          }
+        }
+      }
+    ],
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 64.0390625,
+      "height": 24
+    },
+    "layout": {
+      "mode": "horizontal",
+      "width": "hug",
+      "height": "fixed",
+      "padding": 0,
+      "gap": 4,
+      "paddingSides": {
+        "top": 0,
+        "right": 8,
+        "bottom": 0,
+        "left": 8
+      },
+      "align": "center",
+      "justify": "center"
+    },
+    "style": {
+      "fill": "#00000000",
+      "radius": 8,
+      "opacity": 1,
+      "stroke": "#e5e5e5ff",
+      "strokeWidth": 0,
+      "strokePlacement": "border",
+      "clip": false
+    },
+    "hidden": false,
+    "locked": false,
+    "semantics": {
+      "tag": "button",
+      "slot": "button"
+    },
+    "bindings": {
+      "radius": {
+        "token": "radius-md",
+        "light": 8,
+        "dark": 8
+      }
+    }
+  },
+  "button-ghost-sm": {
+    "id": "button-ghost-sm-0",
+    "kind": "frame",
+    "name": "button",
+    "children": [
+      {
+        "id": "button-ghost-sm-1",
+        "kind": "text",
+        "name": "Continue",
+        "children": [],
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 80.046875,
+          "height": 32
+        },
+        "layout": {
+          "mode": "free",
+          "width": "hug",
+          "height": "hug",
+          "gap": 0,
+          "padding": 0
+        },
+        "style": {
+          "fill": "#000000ff",
+          "opacity": 1,
+          "radius": 0
+        },
+        "hidden": false,
+        "locked": false,
+        "text": "Continue",
+        "typography": {
+          "fontFamily": "Arial, sans-serif",
+          "fontSize": 14,
+          "fontWeight": 500,
+          "lineHeight": 1.4285714285714286,
+          "align": "left",
+          "letterSpacing": 0,
+          "wrap": "nowrap"
+        },
+        "bindings": {
+          "fontFamily": {
+            "token": "font-sans",
+            "light": "Arial, sans-serif",
+            "dark": "Arial, sans-serif"
+          },
+          "fontSize": {
+            "token": "text-sm",
+            "light": 14,
+            "dark": 14
+          },
+          "lineHeight": {
+            "token": "text-sm--line-height",
+            "light": 1.4285714285714286,
+            "dark": 1.4285714285714286
+          },
+          "fontWeight": {
+            "token": "font-weight-medium",
+            "light": 500,
+            "dark": 500
+          },
+          "fill": {
+            "token": "foreground",
+            "light": "#000000ff",
+            "dark": "#fafafaff"
+          }
+        }
+      }
+    ],
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 80.046875,
+      "height": 32
+    },
+    "layout": {
+      "mode": "horizontal",
+      "width": "hug",
+      "height": "fixed",
+      "padding": 0,
+      "gap": 6,
+      "paddingSides": {
+        "top": 0,
+        "right": 12,
+        "bottom": 0,
+        "left": 12
+      },
+      "align": "center",
+      "justify": "center"
+    },
+    "style": {
+      "fill": "#00000000",
+      "radius": 8,
+      "opacity": 1,
+      "stroke": "#e5e5e5ff",
+      "strokeWidth": 0,
+      "strokePlacement": "border",
+      "clip": false
+    },
+    "hidden": false,
+    "locked": false,
+    "semantics": {
+      "tag": "button",
+      "slot": "button"
+    },
+    "bindings": {
+      "radius": {
+        "token": "radius-md",
+        "light": 8,
+        "dark": 8
+      }
+    }
+  },
+  "button-ghost-default": {
+    "id": "button-ghost-default-0",
+    "kind": "frame",
+    "name": "button",
+    "children": [
+      {
+        "id": "button-ghost-default-1",
+        "kind": "text",
+        "name": "Continue",
+        "children": [],
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 88.046875,
+          "height": 36
+        },
+        "layout": {
+          "mode": "free",
+          "width": "hug",
+          "height": "hug",
+          "gap": 0,
+          "padding": 0
+        },
+        "style": {
+          "fill": "#000000ff",
+          "opacity": 1,
+          "radius": 0
+        },
+        "hidden": false,
+        "locked": false,
+        "text": "Continue",
+        "typography": {
+          "fontFamily": "Arial, sans-serif",
+          "fontSize": 14,
+          "fontWeight": 500,
+          "lineHeight": 1.4285714285714286,
+          "align": "left",
+          "letterSpacing": 0,
+          "wrap": "nowrap"
+        },
+        "bindings": {
+          "fontFamily": {
+            "token": "font-sans",
+            "light": "Arial, sans-serif",
+            "dark": "Arial, sans-serif"
+          },
+          "fontSize": {
+            "token": "text-sm",
+            "light": 14,
+            "dark": 14
+          },
+          "lineHeight": {
+            "token": "text-sm--line-height",
+            "light": 1.4285714285714286,
+            "dark": 1.4285714285714286
+          },
+          "fontWeight": {
+            "token": "font-weight-medium",
+            "light": 500,
+            "dark": 500
+          },
+          "fill": {
+            "token": "foreground",
+            "light": "#000000ff",
+            "dark": "#fafafaff"
+          }
+        }
+      }
+    ],
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 88.046875,
+      "height": 36
+    },
+    "layout": {
+      "mode": "horizontal",
+      "width": "hug",
+      "height": "fixed",
+      "padding": 0,
+      "gap": 8,
+      "paddingSides": {
+        "top": 8,
+        "right": 16,
+        "bottom": 8,
+        "left": 16
+      },
+      "align": "center",
+      "justify": "center"
+    },
+    "style": {
+      "fill": "#00000000",
+      "radius": 8,
+      "opacity": 1,
+      "stroke": "#e5e5e5ff",
+      "strokeWidth": 0,
+      "strokePlacement": "border",
+      "clip": false
+    },
+    "hidden": false,
+    "locked": false,
+    "semantics": {
+      "tag": "button",
+      "slot": "button"
+    },
+    "bindings": {
+      "radius": {
+        "token": "radius-md",
+        "light": 8,
+        "dark": 8
+      }
+    }
+  },
+  "button-ghost-lg": {
+    "id": "button-ghost-lg-0",
+    "kind": "frame",
+    "name": "button",
+    "children": [
+      {
+        "id": "button-ghost-lg-1",
+        "kind": "text",
+        "name": "Continue",
+        "children": [],
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 104.046875,
+          "height": 40
+        },
+        "layout": {
+          "mode": "free",
+          "width": "hug",
+          "height": "hug",
+          "gap": 0,
+          "padding": 0
+        },
+        "style": {
+          "fill": "#000000ff",
+          "opacity": 1,
+          "radius": 0
+        },
+        "hidden": false,
+        "locked": false,
+        "text": "Continue",
+        "typography": {
+          "fontFamily": "Arial, sans-serif",
+          "fontSize": 14,
+          "fontWeight": 500,
+          "lineHeight": 1.4285714285714286,
+          "align": "left",
+          "letterSpacing": 0,
+          "wrap": "nowrap"
+        },
+        "bindings": {
+          "fontFamily": {
+            "token": "font-sans",
+            "light": "Arial, sans-serif",
+            "dark": "Arial, sans-serif"
+          },
+          "fontSize": {
+            "token": "text-sm",
+            "light": 14,
+            "dark": 14
+          },
+          "lineHeight": {
+            "token": "text-sm--line-height",
+            "light": 1.4285714285714286,
+            "dark": 1.4285714285714286
+          },
+          "fontWeight": {
+            "token": "font-weight-medium",
+            "light": 500,
+            "dark": 500
+          },
+          "fill": {
+            "token": "foreground",
+            "light": "#000000ff",
+            "dark": "#fafafaff"
+          }
+        }
+      }
+    ],
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 104.046875,
+      "height": 40
+    },
+    "layout": {
+      "mode": "horizontal",
+      "width": "hug",
+      "height": "fixed",
+      "padding": 0,
+      "gap": 8,
+      "paddingSides": {
+        "top": 0,
+        "right": 24,
+        "bottom": 0,
+        "left": 24
+      },
+      "align": "center",
+      "justify": "center"
+    },
+    "style": {
+      "fill": "#00000000",
+      "radius": 8,
+      "opacity": 1,
+      "stroke": "#e5e5e5ff",
+      "strokeWidth": 0,
+      "strokePlacement": "border",
+      "clip": false
+    },
+    "hidden": false,
+    "locked": false,
+    "semantics": {
+      "tag": "button",
+      "slot": "button"
+    },
+    "bindings": {
+      "radius": {
+        "token": "radius-md",
+        "light": 8,
+        "dark": 8
+      }
+    }
+  },
+  "button-link-xs": {
+    "id": "button-link-xs-0",
+    "kind": "frame",
+    "name": "button",
+    "children": [
+      {
+        "id": "button-link-xs-1",
+        "kind": "text",
+        "name": "Continue",
+        "children": [],
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 64.0390625,
+          "height": 24
+        },
+        "layout": {
+          "mode": "free",
+          "width": "hug",
+          "height": "hug",
+          "gap": 0,
+          "padding": 0
+        },
+        "style": {
+          "fill": "#000000ff",
+          "opacity": 1,
+          "radius": 0
+        },
+        "hidden": false,
+        "locked": false,
+        "text": "Continue",
+        "typography": {
+          "fontFamily": "Arial, sans-serif",
+          "fontSize": 12,
+          "fontWeight": 500,
+          "lineHeight": 1.3333333333333333,
+          "align": "left",
+          "letterSpacing": 0,
+          "wrap": "nowrap"
+        },
+        "bindings": {
+          "fontFamily": {
+            "token": "font-sans",
+            "light": "Arial, sans-serif",
+            "dark": "Arial, sans-serif"
+          },
+          "fontSize": {
+            "token": "text-xs",
+            "light": 12,
+            "dark": 12
+          },
+          "lineHeight": {
+            "token": "text-xs--line-height",
+            "light": 1.3333333333333333,
+            "dark": 1.3333333333333333
+          },
+          "fontWeight": {
+            "token": "font-weight-medium",
+            "light": 500,
+            "dark": 500
+          },
+          "fill": {
+            "token": "primary",
+            "light": "#000000ff",
+            "dark": "#e5e5e5ff"
+          }
+        }
+      }
+    ],
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 64.0390625,
+      "height": 24
+    },
+    "layout": {
+      "mode": "horizontal",
+      "width": "hug",
+      "height": "fixed",
+      "padding": 0,
+      "gap": 4,
+      "paddingSides": {
+        "top": 0,
+        "right": 8,
+        "bottom": 0,
+        "left": 8
+      },
+      "align": "center",
+      "justify": "center"
+    },
+    "style": {
+      "fill": "#00000000",
+      "radius": 8,
+      "opacity": 1,
+      "stroke": "#e5e5e5ff",
+      "strokeWidth": 0,
+      "strokePlacement": "border",
+      "clip": false
+    },
+    "hidden": false,
+    "locked": false,
+    "semantics": {
+      "tag": "button",
+      "slot": "button"
+    },
+    "bindings": {
+      "radius": {
+        "token": "radius-md",
+        "light": 8,
+        "dark": 8
+      }
+    }
+  },
+  "button-link-sm": {
+    "id": "button-link-sm-0",
+    "kind": "frame",
+    "name": "button",
+    "children": [
+      {
+        "id": "button-link-sm-1",
+        "kind": "text",
+        "name": "Continue",
+        "children": [],
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 80.046875,
+          "height": 32
+        },
+        "layout": {
+          "mode": "free",
+          "width": "hug",
+          "height": "hug",
+          "gap": 0,
+          "padding": 0
+        },
+        "style": {
+          "fill": "#000000ff",
+          "opacity": 1,
+          "radius": 0
+        },
+        "hidden": false,
+        "locked": false,
+        "text": "Continue",
+        "typography": {
+          "fontFamily": "Arial, sans-serif",
+          "fontSize": 14,
+          "fontWeight": 500,
+          "lineHeight": 1.4285714285714286,
+          "align": "left",
+          "letterSpacing": 0,
+          "wrap": "nowrap"
+        },
+        "bindings": {
+          "fontFamily": {
+            "token": "font-sans",
+            "light": "Arial, sans-serif",
+            "dark": "Arial, sans-serif"
+          },
+          "fontSize": {
+            "token": "text-sm",
+            "light": 14,
+            "dark": 14
+          },
+          "lineHeight": {
+            "token": "text-sm--line-height",
+            "light": 1.4285714285714286,
+            "dark": 1.4285714285714286
+          },
+          "fontWeight": {
+            "token": "font-weight-medium",
+            "light": 500,
+            "dark": 500
+          },
+          "fill": {
+            "token": "primary",
+            "light": "#000000ff",
+            "dark": "#e5e5e5ff"
+          }
+        }
+      }
+    ],
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 80.046875,
+      "height": 32
+    },
+    "layout": {
+      "mode": "horizontal",
+      "width": "hug",
+      "height": "fixed",
+      "padding": 0,
+      "gap": 6,
+      "paddingSides": {
+        "top": 0,
+        "right": 12,
+        "bottom": 0,
+        "left": 12
+      },
+      "align": "center",
+      "justify": "center"
+    },
+    "style": {
+      "fill": "#00000000",
+      "radius": 8,
+      "opacity": 1,
+      "stroke": "#e5e5e5ff",
+      "strokeWidth": 0,
+      "strokePlacement": "border",
+      "clip": false
+    },
+    "hidden": false,
+    "locked": false,
+    "semantics": {
+      "tag": "button",
+      "slot": "button"
+    },
+    "bindings": {
+      "radius": {
+        "token": "radius-md",
+        "light": 8,
+        "dark": 8
+      }
+    }
+  },
+  "button-link-default": {
+    "id": "button-link-default-0",
+    "kind": "frame",
+    "name": "button",
+    "children": [
+      {
+        "id": "button-link-default-1",
+        "kind": "text",
+        "name": "Continue",
+        "children": [],
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 88.046875,
+          "height": 36
+        },
+        "layout": {
+          "mode": "free",
+          "width": "hug",
+          "height": "hug",
+          "gap": 0,
+          "padding": 0
+        },
+        "style": {
+          "fill": "#000000ff",
+          "opacity": 1,
+          "radius": 0
+        },
+        "hidden": false,
+        "locked": false,
+        "text": "Continue",
+        "typography": {
+          "fontFamily": "Arial, sans-serif",
+          "fontSize": 14,
+          "fontWeight": 500,
+          "lineHeight": 1.4285714285714286,
+          "align": "left",
+          "letterSpacing": 0,
+          "wrap": "nowrap"
+        },
+        "bindings": {
+          "fontFamily": {
+            "token": "font-sans",
+            "light": "Arial, sans-serif",
+            "dark": "Arial, sans-serif"
+          },
+          "fontSize": {
+            "token": "text-sm",
+            "light": 14,
+            "dark": 14
+          },
+          "lineHeight": {
+            "token": "text-sm--line-height",
+            "light": 1.4285714285714286,
+            "dark": 1.4285714285714286
+          },
+          "fontWeight": {
+            "token": "font-weight-medium",
+            "light": 500,
+            "dark": 500
+          },
+          "fill": {
+            "token": "primary",
+            "light": "#000000ff",
+            "dark": "#e5e5e5ff"
+          }
+        }
+      }
+    ],
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 88.046875,
+      "height": 36
+    },
+    "layout": {
+      "mode": "horizontal",
+      "width": "hug",
+      "height": "fixed",
+      "padding": 0,
+      "gap": 8,
+      "paddingSides": {
+        "top": 8,
+        "right": 16,
+        "bottom": 8,
+        "left": 16
+      },
+      "align": "center",
+      "justify": "center"
+    },
+    "style": {
+      "fill": "#00000000",
+      "radius": 8,
+      "opacity": 1,
+      "stroke": "#e5e5e5ff",
+      "strokeWidth": 0,
+      "strokePlacement": "border",
+      "clip": false
+    },
+    "hidden": false,
+    "locked": false,
+    "semantics": {
+      "tag": "button",
+      "slot": "button"
+    },
+    "bindings": {
+      "radius": {
+        "token": "radius-md",
+        "light": 8,
+        "dark": 8
+      }
+    }
+  },
+  "button-link-lg": {
+    "id": "button-link-lg-0",
+    "kind": "frame",
+    "name": "button",
+    "children": [
+      {
+        "id": "button-link-lg-1",
+        "kind": "text",
+        "name": "Continue",
+        "children": [],
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 104.046875,
+          "height": 40
+        },
+        "layout": {
+          "mode": "free",
+          "width": "hug",
+          "height": "hug",
+          "gap": 0,
+          "padding": 0
+        },
+        "style": {
+          "fill": "#000000ff",
+          "opacity": 1,
+          "radius": 0
+        },
+        "hidden": false,
+        "locked": false,
+        "text": "Continue",
+        "typography": {
+          "fontFamily": "Arial, sans-serif",
+          "fontSize": 14,
+          "fontWeight": 500,
+          "lineHeight": 1.4285714285714286,
+          "align": "left",
+          "letterSpacing": 0,
+          "wrap": "nowrap"
+        },
+        "bindings": {
+          "fontFamily": {
+            "token": "font-sans",
+            "light": "Arial, sans-serif",
+            "dark": "Arial, sans-serif"
+          },
+          "fontSize": {
+            "token": "text-sm",
+            "light": 14,
+            "dark": 14
+          },
+          "lineHeight": {
+            "token": "text-sm--line-height",
+            "light": 1.4285714285714286,
+            "dark": 1.4285714285714286
+          },
+          "fontWeight": {
+            "token": "font-weight-medium",
+            "light": 500,
+            "dark": 500
+          },
+          "fill": {
+            "token": "primary",
+            "light": "#000000ff",
+            "dark": "#e5e5e5ff"
+          }
+        }
+      }
+    ],
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 104.046875,
+      "height": 40
+    },
+    "layout": {
+      "mode": "horizontal",
+      "width": "hug",
+      "height": "fixed",
+      "padding": 0,
+      "gap": 8,
+      "paddingSides": {
+        "top": 0,
+        "right": 24,
+        "bottom": 0,
+        "left": 24
+      },
+      "align": "center",
+      "justify": "center"
+    },
+    "style": {
+      "fill": "#00000000",
+      "radius": 8,
+      "opacity": 1,
+      "stroke": "#e5e5e5ff",
+      "strokeWidth": 0,
+      "strokePlacement": "border",
+      "clip": false
+    },
+    "hidden": false,
+    "locked": false,
+    "semantics": {
+      "tag": "button",
+      "slot": "button"
+    },
+    "bindings": {
+      "radius": {
+        "token": "radius-md",
+        "light": 8,
+        "dark": 8
+      }
+    }
+  },
+  "badge-default": {
+    "id": "badge-default-0",
+    "kind": "frame",
+    "name": "badge",
+    "children": [
+      {
+        "id": "badge-default-1",
+        "kind": "text",
+        "name": "New release",
+        "children": [],
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 84.703125,
+          "height": 22
+        },
+        "layout": {
+          "mode": "free",
+          "width": "hug",
+          "height": "hug",
+          "gap": 0,
+          "padding": 0
+        },
+        "style": {
+          "fill": "#fafafaff",
+          "opacity": 1,
+          "radius": 0
+        },
+        "hidden": false,
+        "locked": false,
+        "text": "New release",
+        "typography": {
+          "fontFamily": "Arial, sans-serif",
+          "fontSize": 12,
+          "fontWeight": 500,
+          "lineHeight": 1.3333333333333333,
+          "align": "left",
+          "letterSpacing": 0,
+          "wrap": "nowrap"
+        },
+        "bindings": {
+          "fontFamily": {
+            "token": "font-sans",
+            "light": "Arial, sans-serif",
+            "dark": "Arial, sans-serif"
+          },
+          "fontSize": {
+            "token": "text-xs",
+            "light": 12,
+            "dark": 12
+          },
+          "lineHeight": {
+            "token": "text-xs--line-height",
+            "light": 1.3333333333333333,
+            "dark": 1.3333333333333333
+          },
+          "fontWeight": {
+            "token": "font-weight-medium",
+            "light": 500,
+            "dark": 500
+          },
+          "fill": {
+            "token": "primary-foreground",
+            "light": "#fafafaff",
+            "dark": "#171717ff"
+          }
+        }
+      }
+    ],
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 84.703125,
+      "height": 22
+    },
+    "layout": {
+      "mode": "horizontal",
+      "width": "hug",
+      "height": "hug",
+      "padding": 0,
+      "gap": 4,
+      "paddingSides": {
+        "top": 2,
+        "right": 8,
+        "bottom": 2,
+        "left": 8
+      },
+      "align": "center",
+      "justify": "center"
+    },
+    "style": {
+      "fill": "#000000ff",
+      "radius": 9999,
+      "opacity": 1,
+      "stroke": "#00000000",
+      "strokeWidth": 1,
+      "strokePlacement": "border",
+      "clip": true
+    },
+    "hidden": false,
+    "locked": false,
+    "semantics": {
+      "tag": "span",
+      "slot": "badge"
+    },
+    "bindings": {
+      "fill": {
+        "token": "primary",
+        "light": "#000000ff",
+        "dark": "#e5e5e5ff"
+      }
+    }
+  },
+  "badge-secondary": {
+    "id": "badge-secondary-0",
+    "kind": "frame",
+    "name": "badge",
+    "children": [
+      {
+        "id": "badge-secondary-1",
+        "kind": "text",
+        "name": "New release",
+        "children": [],
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 84.703125,
+          "height": 22
+        },
+        "layout": {
+          "mode": "free",
+          "width": "hug",
+          "height": "hug",
+          "gap": 0,
+          "padding": 0
+        },
+        "style": {
+          "fill": "#171717ff",
+          "opacity": 1,
+          "radius": 0
+        },
+        "hidden": false,
+        "locked": false,
+        "text": "New release",
+        "typography": {
+          "fontFamily": "Arial, sans-serif",
+          "fontSize": 12,
+          "fontWeight": 500,
+          "lineHeight": 1.3333333333333333,
+          "align": "left",
+          "letterSpacing": 0,
+          "wrap": "nowrap"
+        },
+        "bindings": {
+          "fontFamily": {
+            "token": "font-sans",
+            "light": "Arial, sans-serif",
+            "dark": "Arial, sans-serif"
+          },
+          "fontSize": {
+            "token": "text-xs",
+            "light": 12,
+            "dark": 12
+          },
+          "lineHeight": {
+            "token": "text-xs--line-height",
+            "light": 1.3333333333333333,
+            "dark": 1.3333333333333333
+          },
+          "fontWeight": {
+            "token": "font-weight-medium",
+            "light": 500,
+            "dark": 500
+          },
+          "fill": {
+            "token": "secondary-foreground",
+            "light": "#171717ff",
+            "dark": "#fafafaff"
+          }
+        }
+      }
+    ],
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 84.703125,
+      "height": 22
+    },
+    "layout": {
+      "mode": "horizontal",
+      "width": "hug",
+      "height": "hug",
+      "padding": 0,
+      "gap": 4,
+      "paddingSides": {
+        "top": 2,
+        "right": 8,
+        "bottom": 2,
+        "left": 8
+      },
+      "align": "center",
+      "justify": "center"
+    },
+    "style": {
+      "fill": "#f5f5f5ff",
+      "radius": 9999,
+      "opacity": 1,
+      "stroke": "#00000000",
+      "strokeWidth": 1,
+      "strokePlacement": "border",
+      "clip": true
+    },
+    "hidden": false,
+    "locked": false,
+    "semantics": {
+      "tag": "span",
+      "slot": "badge"
+    },
+    "bindings": {
+      "fill": {
+        "token": "secondary",
+        "light": "#f5f5f5ff",
+        "dark": "#262626ff"
+      }
+    }
+  },
+  "badge-destructive": {
+    "id": "badge-destructive-0",
+    "kind": "frame",
+    "name": "badge",
+    "children": [
+      {
+        "id": "badge-destructive-1",
+        "kind": "text",
+        "name": "New release",
+        "children": [],
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 84.703125,
+          "height": 22
+        },
+        "layout": {
+          "mode": "free",
+          "width": "hug",
+          "height": "hug",
+          "gap": 0,
+          "padding": 0
+        },
+        "style": {
+          "fill": "#ffffffff",
+          "opacity": 1,
+          "radius": 0
+        },
+        "hidden": false,
+        "locked": false,
+        "text": "New release",
+        "typography": {
+          "fontFamily": "Arial, sans-serif",
+          "fontSize": 12,
+          "fontWeight": 500,
+          "lineHeight": 1.3333333333333333,
+          "align": "left",
+          "letterSpacing": 0,
+          "wrap": "nowrap"
+        },
+        "bindings": {
+          "fontFamily": {
+            "token": "font-sans",
+            "light": "Arial, sans-serif",
+            "dark": "Arial, sans-serif"
+          },
+          "fontSize": {
+            "token": "text-xs",
+            "light": 12,
+            "dark": 12
+          },
+          "lineHeight": {
+            "token": "text-xs--line-height",
+            "light": 1.3333333333333333,
+            "dark": 1.3333333333333333
+          },
+          "fontWeight": {
+            "token": "font-weight-medium",
+            "light": 500,
+            "dark": 500
+          }
+        }
+      }
+    ],
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 84.703125,
+      "height": 22
+    },
+    "layout": {
+      "mode": "horizontal",
+      "width": "hug",
+      "height": "hug",
+      "padding": 0,
+      "gap": 4,
+      "paddingSides": {
+        "top": 2,
+        "right": 8,
+        "bottom": 2,
+        "left": 8
+      },
+      "align": "center",
+      "justify": "center"
+    },
+    "style": {
+      "fill": "#e7000bff",
+      "radius": 9999,
+      "opacity": 1,
+      "stroke": "#00000000",
+      "strokeWidth": 1,
+      "strokePlacement": "border",
+      "clip": true
+    },
+    "hidden": false,
+    "locked": false,
+    "semantics": {
+      "tag": "span",
+      "slot": "badge"
+    },
+    "bindings": {
+      "fill": {
+        "token": "destructive",
+        "light": "#e7000bff",
+        "dark": "#ff646799",
+        "darkToken": "destructive/60"
+      }
+    }
+  },
+  "badge-outline": {
+    "id": "badge-outline-0",
+    "kind": "frame",
+    "name": "badge",
+    "children": [
+      {
+        "id": "badge-outline-1",
+        "kind": "text",
+        "name": "New release",
+        "children": [],
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 84.703125,
+          "height": 22
+        },
+        "layout": {
+          "mode": "free",
+          "width": "hug",
+          "height": "hug",
+          "gap": 0,
+          "padding": 0
+        },
+        "style": {
+          "fill": "#000000ff",
+          "opacity": 1,
+          "radius": 0
+        },
+        "hidden": false,
+        "locked": false,
+        "text": "New release",
+        "typography": {
+          "fontFamily": "Arial, sans-serif",
+          "fontSize": 12,
+          "fontWeight": 500,
+          "lineHeight": 1.3333333333333333,
+          "align": "left",
+          "letterSpacing": 0,
+          "wrap": "nowrap"
+        },
+        "bindings": {
+          "fontFamily": {
+            "token": "font-sans",
+            "light": "Arial, sans-serif",
+            "dark": "Arial, sans-serif"
+          },
+          "fontSize": {
+            "token": "text-xs",
+            "light": 12,
+            "dark": 12
+          },
+          "lineHeight": {
+            "token": "text-xs--line-height",
+            "light": 1.3333333333333333,
+            "dark": 1.3333333333333333
+          },
+          "fontWeight": {
+            "token": "font-weight-medium",
+            "light": 500,
+            "dark": 500
+          },
+          "fill": {
+            "token": "foreground",
+            "light": "#000000ff",
+            "dark": "#fafafaff"
+          }
+        }
+      }
+    ],
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 84.703125,
+      "height": 22
+    },
+    "layout": {
+      "mode": "horizontal",
+      "width": "hug",
+      "height": "hug",
+      "padding": 0,
+      "gap": 4,
+      "paddingSides": {
+        "top": 2,
+        "right": 8,
+        "bottom": 2,
+        "left": 8
+      },
+      "align": "center",
+      "justify": "center"
+    },
+    "style": {
+      "fill": "#00000000",
+      "radius": 9999,
+      "opacity": 1,
+      "stroke": "#e5e5e5ff",
+      "strokeWidth": 1,
+      "strokePlacement": "border",
+      "clip": true
+    },
+    "hidden": false,
+    "locked": false,
+    "semantics": {
+      "tag": "span",
+      "slot": "badge"
+    },
+    "bindings": {
+      "stroke": {
+        "token": "border",
+        "light": "#e5e5e5ff",
+        "dark": "#ffffff1a"
+      }
+    }
+  },
+  "badge-ghost": {
+    "id": "badge-ghost-0",
+    "kind": "frame",
+    "name": "badge",
+    "children": [
+      {
+        "id": "badge-ghost-1",
+        "kind": "text",
+        "name": "New release",
+        "children": [],
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 84.703125,
+          "height": 22
+        },
+        "layout": {
+          "mode": "free",
+          "width": "hug",
+          "height": "hug",
+          "gap": 0,
+          "padding": 0
+        },
+        "style": {
+          "fill": "#000000ff",
+          "opacity": 1,
+          "radius": 0
+        },
+        "hidden": false,
+        "locked": false,
+        "text": "New release",
+        "typography": {
+          "fontFamily": "Arial, sans-serif",
+          "fontSize": 12,
+          "fontWeight": 500,
+          "lineHeight": 1.3333333333333333,
+          "align": "left",
+          "letterSpacing": 0,
+          "wrap": "nowrap"
+        },
+        "bindings": {
+          "fontFamily": {
+            "token": "font-sans",
+            "light": "Arial, sans-serif",
+            "dark": "Arial, sans-serif"
+          },
+          "fontSize": {
+            "token": "text-xs",
+            "light": 12,
+            "dark": 12
+          },
+          "lineHeight": {
+            "token": "text-xs--line-height",
+            "light": 1.3333333333333333,
+            "dark": 1.3333333333333333
+          },
+          "fontWeight": {
+            "token": "font-weight-medium",
+            "light": 500,
+            "dark": 500
+          },
+          "fill": {
+            "token": "foreground",
+            "light": "#000000ff",
+            "dark": "#fafafaff"
+          }
+        }
+      }
+    ],
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 84.703125,
+      "height": 22
+    },
+    "layout": {
+      "mode": "horizontal",
+      "width": "hug",
+      "height": "hug",
+      "padding": 0,
+      "gap": 4,
+      "paddingSides": {
+        "top": 2,
+        "right": 8,
+        "bottom": 2,
+        "left": 8
+      },
+      "align": "center",
+      "justify": "center"
+    },
+    "style": {
+      "fill": "#00000000",
+      "radius": 9999,
+      "opacity": 1,
+      "stroke": "#00000000",
+      "strokeWidth": 1,
+      "strokePlacement": "border",
+      "clip": true
+    },
+    "hidden": false,
+    "locked": false,
+    "semantics": {
+      "tag": "span",
+      "slot": "badge"
+    }
+  },
+  "badge-link": {
+    "id": "badge-link-0",
+    "kind": "frame",
+    "name": "badge",
+    "children": [
+      {
+        "id": "badge-link-1",
+        "kind": "text",
+        "name": "New release",
+        "children": [],
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 84.703125,
+          "height": 22
+        },
+        "layout": {
+          "mode": "free",
+          "width": "hug",
+          "height": "hug",
+          "gap": 0,
+          "padding": 0
+        },
+        "style": {
+          "fill": "#000000ff",
+          "opacity": 1,
+          "radius": 0
+        },
+        "hidden": false,
+        "locked": false,
+        "text": "New release",
+        "typography": {
+          "fontFamily": "Arial, sans-serif",
+          "fontSize": 12,
+          "fontWeight": 500,
+          "lineHeight": 1.3333333333333333,
+          "align": "left",
+          "letterSpacing": 0,
+          "wrap": "nowrap"
+        },
+        "bindings": {
+          "fontFamily": {
+            "token": "font-sans",
+            "light": "Arial, sans-serif",
+            "dark": "Arial, sans-serif"
+          },
+          "fontSize": {
+            "token": "text-xs",
+            "light": 12,
+            "dark": 12
+          },
+          "lineHeight": {
+            "token": "text-xs--line-height",
+            "light": 1.3333333333333333,
+            "dark": 1.3333333333333333
+          },
+          "fontWeight": {
+            "token": "font-weight-medium",
+            "light": 500,
+            "dark": 500
+          },
+          "fill": {
+            "token": "primary",
+            "light": "#000000ff",
+            "dark": "#e5e5e5ff"
+          }
+        }
+      }
+    ],
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 84.703125,
+      "height": 22
+    },
+    "layout": {
+      "mode": "horizontal",
+      "width": "hug",
+      "height": "hug",
+      "padding": 0,
+      "gap": 4,
+      "paddingSides": {
+        "top": 2,
+        "right": 8,
+        "bottom": 2,
+        "left": 8
+      },
+      "align": "center",
+      "justify": "center"
+    },
+    "style": {
+      "fill": "#00000000",
+      "radius": 9999,
+      "opacity": 1,
+      "stroke": "#00000000",
+      "strokeWidth": 1,
+      "strokePlacement": "border",
+      "clip": true
+    },
+    "hidden": false,
+    "locked": false,
+    "semantics": {
+      "tag": "span",
+      "slot": "badge"
+    }
+  },
+  "card-280": {
+    "id": "card-280-0",
+    "kind": "frame",
+    "name": "card",
+    "children": [
+      {
+        "id": "card-280-1",
+        "kind": "frame",
+        "name": "card-header",
+        "children": [
+          {
+            "id": "card-280-2",
+            "kind": "text",
+            "name": "card-title",
+            "children": [],
+            "bounds": {
+              "x": 0,
+              "y": 0,
+              "width": 230,
+              "height": 16
+            },
+            "layout": {
+              "mode": "free",
+              "width": "fill",
+              "height": "hug",
+              "padding": 0,
+              "gap": 0,
+              "paddingSides": {
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "align": "start",
+              "justify": "start"
+            },
+            "style": {
+              "fill": "#000000ff",
+              "opacity": 1,
+              "radius": 0
+            },
+            "hidden": false,
+            "locked": false,
+            "text": "Project overview",
+            "typography": {
+              "fontFamily": "Arial, sans-serif",
+              "fontSize": 16,
+              "fontWeight": 600,
+              "lineHeight": 1,
+              "align": "left",
+              "letterSpacing": 0,
+              "wrap": "wrap"
+            },
+            "semantics": {
+              "tag": "div",
+              "slot": "card-title"
+            },
+            "bindings": {
+              "fontFamily": {
+                "token": "font-sans",
+                "light": "Arial, sans-serif",
+                "dark": "Arial, sans-serif"
+              },
+              "fontSize": {
+                "token": "text-base",
+                "light": 16,
+                "dark": 16
+              },
+              "lineHeight": {
+                "token": "leading-none",
+                "light": 1,
+                "dark": 1
+              },
+              "fontWeight": {
+                "token": "font-weight-semibold",
+                "light": 600,
+                "dark": 600
+              },
+              "fill": {
+                "token": "card-foreground",
+                "light": "#000000ff",
+                "dark": "#fafafaff"
+              }
+            }
+          },
+          {
+            "id": "card-280-3",
+            "kind": "text",
+            "name": "card-description",
+            "children": [],
+            "bounds": {
+              "x": 0,
+              "y": 0,
+              "width": 230,
+              "height": 40
+            },
+            "layout": {
+              "mode": "free",
+              "width": "fill",
+              "height": "hug",
+              "padding": 0,
+              "gap": 0,
+              "paddingSides": {
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "align": "start",
+              "justify": "start"
+            },
+            "style": {
+              "fill": "#737373ff",
+              "opacity": 1,
+              "radius": 0
+            },
+            "hidden": false,
+            "locked": false,
+            "text": "Track your team’s progress and plan what happens next.",
+            "typography": {
+              "fontFamily": "Arial, sans-serif",
+              "fontSize": 14,
+              "fontWeight": 400,
+              "lineHeight": 1.4285714285714286,
+              "align": "left",
+              "letterSpacing": 0,
+              "wrap": "wrap"
+            },
+            "semantics": {
+              "tag": "div",
+              "slot": "card-description"
+            },
+            "bindings": {
+              "fontFamily": {
+                "token": "font-sans",
+                "light": "Arial, sans-serif",
+                "dark": "Arial, sans-serif"
+              },
+              "fontSize": {
+                "token": "text-sm",
+                "light": 14,
+                "dark": 14
+              },
+              "lineHeight": {
+                "token": "text-sm--line-height",
+                "light": 1.4285714285714286,
+                "dark": 1.4285714285714286
+              },
+              "fontWeight": {
+                "token": "font-weight-normal",
+                "light": 400,
+                "dark": 400
+              },
+              "fill": {
+                "token": "muted-foreground",
+                "light": "#737373ff",
+                "dark": "#a1a1a1ff"
+              }
+            }
+          }
+        ],
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 278,
+          "height": 64
+        },
+        "layout": {
+          "mode": "vertical",
+          "width": "fill",
+          "height": "hug",
+          "padding": 0,
+          "gap": 8,
+          "paddingSides": {
+            "top": 0,
+            "right": 24,
+            "bottom": 0,
+            "left": 24
+          },
+          "align": "start",
+          "justify": "start"
+        },
+        "style": {
+          "fill": "#00000000",
+          "radius": 0,
+          "opacity": 1,
+          "stroke": "#e5e5e5ff",
+          "strokeWidth": 0,
+          "strokePlacement": "border",
+          "clip": false
+        },
+        "hidden": false,
+        "locked": false,
+        "semantics": {
+          "tag": "div",
+          "slot": "card-header"
+        }
+      },
+      {
+        "id": "card-280-4",
+        "kind": "frame",
+        "name": "card-content",
+        "children": [
+          {
+            "id": "card-280-5",
+            "kind": "text",
+            "name": "card-body",
+            "children": [],
+            "bounds": {
+              "x": 0,
+              "y": 0,
+              "width": 230,
+              "height": 72
+            },
+            "layout": {
+              "mode": "free",
+              "width": "fill",
+              "height": "hug",
+              "padding": 0,
+              "gap": 0,
+              "paddingSides": {
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "align": "start",
+              "justify": "start"
+            },
+            "style": {
+              "fill": "#000000ff",
+              "opacity": 1,
+              "radius": 0
+            },
+            "hidden": false,
+            "locked": false,
+            "text": "An editable card with intrinsic height, nested content and theme-aware colors.",
+            "typography": {
+              "fontFamily": "Arial, sans-serif",
+              "fontSize": 16,
+              "fontWeight": 400,
+              "lineHeight": 1.5,
+              "align": "left",
+              "letterSpacing": 0,
+              "wrap": "wrap"
+            },
+            "semantics": {
+              "tag": "p",
+              "slot": "card-body"
+            },
+            "bindings": {
+              "fontFamily": {
+                "token": "font-sans",
+                "light": "Arial, sans-serif",
+                "dark": "Arial, sans-serif"
+              },
+              "fontSize": {
+                "token": "text-base",
+                "light": 16,
+                "dark": 16
+              },
+              "lineHeight": {
+                "token": "text-base--line-height",
+                "light": 1.5,
+                "dark": 1.5
+              },
+              "fontWeight": {
+                "token": "font-weight-normal",
+                "light": 400,
+                "dark": 400
+              },
+              "fill": {
+                "token": "card-foreground",
+                "light": "#000000ff",
+                "dark": "#fafafaff"
+              }
+            }
+          }
+        ],
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 278,
+          "height": 72
+        },
+        "layout": {
+          "mode": "vertical",
+          "width": "fill",
+          "height": "hug",
+          "padding": 0,
+          "gap": 0,
+          "paddingSides": {
+            "top": 0,
+            "right": 24,
+            "bottom": 0,
+            "left": 24
+          },
+          "align": "start",
+          "justify": "start"
+        },
+        "style": {
+          "fill": "#00000000",
+          "radius": 0,
+          "opacity": 1,
+          "stroke": "#e5e5e5ff",
+          "strokeWidth": 0,
+          "strokePlacement": "border",
+          "clip": false
+        },
+        "hidden": false,
+        "locked": false,
+        "semantics": {
+          "tag": "div",
+          "slot": "card-content"
+        }
+      },
+      {
+        "id": "card-280-6",
+        "kind": "frame",
+        "name": "card-footer",
+        "children": [
+          {
+            "id": "card-280-7",
+            "kind": "frame",
+            "name": "button",
+            "children": [
+              {
+                "id": "card-280-8",
+                "kind": "text",
+                "name": "Continue",
+                "children": [],
+                "bounds": {
+                  "x": 0,
+                  "y": 0,
+                  "width": 88.046875,
+                  "height": 36
+                },
+                "layout": {
+                  "mode": "free",
+                  "width": "hug",
+                  "height": "hug",
+                  "gap": 0,
+                  "padding": 0
+                },
+                "style": {
+                  "fill": "#fafafaff",
+                  "opacity": 1,
+                  "radius": 0
+                },
+                "hidden": false,
+                "locked": false,
+                "text": "Continue",
+                "typography": {
+                  "fontFamily": "Arial, sans-serif",
+                  "fontSize": 14,
+                  "fontWeight": 500,
+                  "lineHeight": 1.4285714285714286,
+                  "align": "left",
+                  "letterSpacing": 0,
+                  "wrap": "nowrap"
+                },
+                "bindings": {
+                  "fontFamily": {
+                    "token": "font-sans",
+                    "light": "Arial, sans-serif",
+                    "dark": "Arial, sans-serif"
+                  },
+                  "fontSize": {
+                    "token": "text-sm",
+                    "light": 14,
+                    "dark": 14
+                  },
+                  "lineHeight": {
+                    "token": "text-sm--line-height",
+                    "light": 1.4285714285714286,
+                    "dark": 1.4285714285714286
+                  },
+                  "fontWeight": {
+                    "token": "font-weight-medium",
+                    "light": 500,
+                    "dark": 500
+                  },
+                  "fill": {
+                    "token": "primary-foreground",
+                    "light": "#fafafaff",
+                    "dark": "#171717ff"
+                  }
+                }
+              }
+            ],
+            "bounds": {
+              "x": 0,
+              "y": 0,
+              "width": 88.046875,
+              "height": 36
+            },
+            "layout": {
+              "mode": "horizontal",
+              "width": "hug",
+              "height": "fixed",
+              "padding": 0,
+              "gap": 8,
+              "paddingSides": {
+                "top": 8,
+                "right": 16,
+                "bottom": 8,
+                "left": 16
+              },
+              "align": "center",
+              "justify": "center"
+            },
+            "style": {
+              "fill": "#000000ff",
+              "radius": 8,
+              "opacity": 1,
+              "stroke": "#e5e5e5ff",
+              "strokeWidth": 0,
+              "strokePlacement": "border",
+              "clip": false
+            },
+            "hidden": false,
+            "locked": false,
+            "semantics": {
+              "tag": "button",
+              "slot": "button"
+            },
+            "bindings": {
+              "fill": {
+                "token": "primary",
+                "light": "#000000ff",
+                "dark": "#e5e5e5ff"
+              },
+              "radius": {
+                "token": "radius-md",
+                "light": 8,
+                "dark": 8
+              }
+            }
+          }
+        ],
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 278,
+          "height": 36
+        },
+        "layout": {
+          "mode": "horizontal",
+          "width": "fill",
+          "height": "hug",
+          "padding": 0,
+          "gap": 0,
+          "paddingSides": {
+            "top": 0,
+            "right": 24,
+            "bottom": 0,
+            "left": 24
+          },
+          "align": "start",
+          "justify": "start"
+        },
+        "style": {
+          "fill": "#00000000",
+          "radius": 0,
+          "opacity": 1,
+          "stroke": "#e5e5e5ff",
+          "strokeWidth": 0,
+          "strokePlacement": "border",
+          "clip": false
+        },
+        "hidden": false,
+        "locked": false,
+        "semantics": {
+          "tag": "div",
+          "slot": "card-footer"
+        }
+      }
+    ],
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 280,
+      "height": 270
+    },
+    "layout": {
+      "mode": "vertical",
+      "width": "fixed",
+      "height": "hug",
+      "padding": 0,
+      "gap": 24,
+      "paddingSides": {
+        "top": 24,
+        "right": 0,
+        "bottom": 24,
+        "left": 0
+      },
+      "align": "start",
+      "justify": "start"
+    },
+    "style": {
+      "fill": "#ffffffff",
+      "radius": 14,
+      "opacity": 1,
+      "stroke": "#e5e5e5ff",
+      "strokeWidth": 1,
+      "strokePlacement": "border",
+      "clip": false,
+      "shadows": [
+        {
+          "x": 0,
+          "y": 1,
+          "blur": 3,
+          "spread": 0,
+          "color": "#0000001a"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "blur": 2,
+          "spread": -1,
+          "color": "#0000001a"
+        }
+      ]
+    },
+    "hidden": false,
+    "locked": false,
+    "semantics": {
+      "tag": "div",
+      "slot": "card"
+    },
+    "bindings": {
+      "fill": {
+        "token": "card",
+        "light": "#ffffffff",
+        "dark": "#171717ff"
+      },
+      "stroke": {
+        "token": "border",
+        "light": "#e5e5e5ff",
+        "dark": "#ffffff1a"
+      },
+      "radius": {
+        "token": "radius-xl",
+        "light": 14,
+        "dark": 14
+      }
+    }
+  },
+  "card-400": {
+    "id": "card-400-0",
+    "kind": "frame",
+    "name": "card",
+    "children": [
+      {
+        "id": "card-400-1",
+        "kind": "frame",
+        "name": "card-header",
+        "children": [
+          {
+            "id": "card-400-2",
+            "kind": "text",
+            "name": "card-title",
+            "children": [],
+            "bounds": {
+              "x": 0,
+              "y": 0,
+              "width": 350,
+              "height": 16
+            },
+            "layout": {
+              "mode": "free",
+              "width": "fill",
+              "height": "hug",
+              "padding": 0,
+              "gap": 0,
+              "paddingSides": {
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "align": "start",
+              "justify": "start"
+            },
+            "style": {
+              "fill": "#000000ff",
+              "opacity": 1,
+              "radius": 0
+            },
+            "hidden": false,
+            "locked": false,
+            "text": "Project overview",
+            "typography": {
+              "fontFamily": "Arial, sans-serif",
+              "fontSize": 16,
+              "fontWeight": 600,
+              "lineHeight": 1,
+              "align": "left",
+              "letterSpacing": 0,
+              "wrap": "wrap"
+            },
+            "semantics": {
+              "tag": "div",
+              "slot": "card-title"
+            },
+            "bindings": {
+              "fontFamily": {
+                "token": "font-sans",
+                "light": "Arial, sans-serif",
+                "dark": "Arial, sans-serif"
+              },
+              "fontSize": {
+                "token": "text-base",
+                "light": 16,
+                "dark": 16
+              },
+              "lineHeight": {
+                "token": "leading-none",
+                "light": 1,
+                "dark": 1
+              },
+              "fontWeight": {
+                "token": "font-weight-semibold",
+                "light": 600,
+                "dark": 600
+              },
+              "fill": {
+                "token": "card-foreground",
+                "light": "#000000ff",
+                "dark": "#fafafaff"
+              }
+            }
+          },
+          {
+            "id": "card-400-3",
+            "kind": "text",
+            "name": "card-description",
+            "children": [],
+            "bounds": {
+              "x": 0,
+              "y": 0,
+              "width": 350,
+              "height": 40
+            },
+            "layout": {
+              "mode": "free",
+              "width": "fill",
+              "height": "hug",
+              "padding": 0,
+              "gap": 0,
+              "paddingSides": {
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "align": "start",
+              "justify": "start"
+            },
+            "style": {
+              "fill": "#737373ff",
+              "opacity": 1,
+              "radius": 0
+            },
+            "hidden": false,
+            "locked": false,
+            "text": "Track your team’s progress and plan what happens next.",
+            "typography": {
+              "fontFamily": "Arial, sans-serif",
+              "fontSize": 14,
+              "fontWeight": 400,
+              "lineHeight": 1.4285714285714286,
+              "align": "left",
+              "letterSpacing": 0,
+              "wrap": "wrap"
+            },
+            "semantics": {
+              "tag": "div",
+              "slot": "card-description"
+            },
+            "bindings": {
+              "fontFamily": {
+                "token": "font-sans",
+                "light": "Arial, sans-serif",
+                "dark": "Arial, sans-serif"
+              },
+              "fontSize": {
+                "token": "text-sm",
+                "light": 14,
+                "dark": 14
+              },
+              "lineHeight": {
+                "token": "text-sm--line-height",
+                "light": 1.4285714285714286,
+                "dark": 1.4285714285714286
+              },
+              "fontWeight": {
+                "token": "font-weight-normal",
+                "light": 400,
+                "dark": 400
+              },
+              "fill": {
+                "token": "muted-foreground",
+                "light": "#737373ff",
+                "dark": "#a1a1a1ff"
+              }
+            }
+          }
+        ],
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 398,
+          "height": 64
+        },
+        "layout": {
+          "mode": "vertical",
+          "width": "fill",
+          "height": "hug",
+          "padding": 0,
+          "gap": 8,
+          "paddingSides": {
+            "top": 0,
+            "right": 24,
+            "bottom": 0,
+            "left": 24
+          },
+          "align": "start",
+          "justify": "start"
+        },
+        "style": {
+          "fill": "#00000000",
+          "radius": 0,
+          "opacity": 1,
+          "stroke": "#e5e5e5ff",
+          "strokeWidth": 0,
+          "strokePlacement": "border",
+          "clip": false
+        },
+        "hidden": false,
+        "locked": false,
+        "semantics": {
+          "tag": "div",
+          "slot": "card-header"
+        }
+      },
+      {
+        "id": "card-400-4",
+        "kind": "frame",
+        "name": "card-content",
+        "children": [
+          {
+            "id": "card-400-5",
+            "kind": "text",
+            "name": "card-body",
+            "children": [],
+            "bounds": {
+              "x": 0,
+              "y": 0,
+              "width": 350,
+              "height": 48
+            },
+            "layout": {
+              "mode": "free",
+              "width": "fill",
+              "height": "hug",
+              "padding": 0,
+              "gap": 0,
+              "paddingSides": {
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "align": "start",
+              "justify": "start"
+            },
+            "style": {
+              "fill": "#000000ff",
+              "opacity": 1,
+              "radius": 0
+            },
+            "hidden": false,
+            "locked": false,
+            "text": "An editable card with intrinsic height, nested content and theme-aware colors.",
+            "typography": {
+              "fontFamily": "Arial, sans-serif",
+              "fontSize": 16,
+              "fontWeight": 400,
+              "lineHeight": 1.5,
+              "align": "left",
+              "letterSpacing": 0,
+              "wrap": "wrap"
+            },
+            "semantics": {
+              "tag": "p",
+              "slot": "card-body"
+            },
+            "bindings": {
+              "fontFamily": {
+                "token": "font-sans",
+                "light": "Arial, sans-serif",
+                "dark": "Arial, sans-serif"
+              },
+              "fontSize": {
+                "token": "text-base",
+                "light": 16,
+                "dark": 16
+              },
+              "lineHeight": {
+                "token": "text-base--line-height",
+                "light": 1.5,
+                "dark": 1.5
+              },
+              "fontWeight": {
+                "token": "font-weight-normal",
+                "light": 400,
+                "dark": 400
+              },
+              "fill": {
+                "token": "card-foreground",
+                "light": "#000000ff",
+                "dark": "#fafafaff"
+              }
+            }
+          }
+        ],
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 398,
+          "height": 48
+        },
+        "layout": {
+          "mode": "vertical",
+          "width": "fill",
+          "height": "hug",
+          "padding": 0,
+          "gap": 0,
+          "paddingSides": {
+            "top": 0,
+            "right": 24,
+            "bottom": 0,
+            "left": 24
+          },
+          "align": "start",
+          "justify": "start"
+        },
+        "style": {
+          "fill": "#00000000",
+          "radius": 0,
+          "opacity": 1,
+          "stroke": "#e5e5e5ff",
+          "strokeWidth": 0,
+          "strokePlacement": "border",
+          "clip": false
+        },
+        "hidden": false,
+        "locked": false,
+        "semantics": {
+          "tag": "div",
+          "slot": "card-content"
+        }
+      },
+      {
+        "id": "card-400-6",
+        "kind": "frame",
+        "name": "card-footer",
+        "children": [
+          {
+            "id": "card-400-7",
+            "kind": "frame",
+            "name": "button",
+            "children": [
+              {
+                "id": "card-400-8",
+                "kind": "text",
+                "name": "Continue",
+                "children": [],
+                "bounds": {
+                  "x": 0,
+                  "y": 0,
+                  "width": 88.046875,
+                  "height": 36
+                },
+                "layout": {
+                  "mode": "free",
+                  "width": "hug",
+                  "height": "hug",
+                  "gap": 0,
+                  "padding": 0
+                },
+                "style": {
+                  "fill": "#fafafaff",
+                  "opacity": 1,
+                  "radius": 0
+                },
+                "hidden": false,
+                "locked": false,
+                "text": "Continue",
+                "typography": {
+                  "fontFamily": "Arial, sans-serif",
+                  "fontSize": 14,
+                  "fontWeight": 500,
+                  "lineHeight": 1.4285714285714286,
+                  "align": "left",
+                  "letterSpacing": 0,
+                  "wrap": "nowrap"
+                },
+                "bindings": {
+                  "fontFamily": {
+                    "token": "font-sans",
+                    "light": "Arial, sans-serif",
+                    "dark": "Arial, sans-serif"
+                  },
+                  "fontSize": {
+                    "token": "text-sm",
+                    "light": 14,
+                    "dark": 14
+                  },
+                  "lineHeight": {
+                    "token": "text-sm--line-height",
+                    "light": 1.4285714285714286,
+                    "dark": 1.4285714285714286
+                  },
+                  "fontWeight": {
+                    "token": "font-weight-medium",
+                    "light": 500,
+                    "dark": 500
+                  },
+                  "fill": {
+                    "token": "primary-foreground",
+                    "light": "#fafafaff",
+                    "dark": "#171717ff"
+                  }
+                }
+              }
+            ],
+            "bounds": {
+              "x": 0,
+              "y": 0,
+              "width": 88.046875,
+              "height": 36
+            },
+            "layout": {
+              "mode": "horizontal",
+              "width": "hug",
+              "height": "fixed",
+              "padding": 0,
+              "gap": 8,
+              "paddingSides": {
+                "top": 8,
+                "right": 16,
+                "bottom": 8,
+                "left": 16
+              },
+              "align": "center",
+              "justify": "center"
+            },
+            "style": {
+              "fill": "#000000ff",
+              "radius": 8,
+              "opacity": 1,
+              "stroke": "#e5e5e5ff",
+              "strokeWidth": 0,
+              "strokePlacement": "border",
+              "clip": false
+            },
+            "hidden": false,
+            "locked": false,
+            "semantics": {
+              "tag": "button",
+              "slot": "button"
+            },
+            "bindings": {
+              "fill": {
+                "token": "primary",
+                "light": "#000000ff",
+                "dark": "#e5e5e5ff"
+              },
+              "radius": {
+                "token": "radius-md",
+                "light": 8,
+                "dark": 8
+              }
+            }
+          }
+        ],
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 398,
+          "height": 36
+        },
+        "layout": {
+          "mode": "horizontal",
+          "width": "fill",
+          "height": "hug",
+          "padding": 0,
+          "gap": 0,
+          "paddingSides": {
+            "top": 0,
+            "right": 24,
+            "bottom": 0,
+            "left": 24
+          },
+          "align": "start",
+          "justify": "start"
+        },
+        "style": {
+          "fill": "#00000000",
+          "radius": 0,
+          "opacity": 1,
+          "stroke": "#e5e5e5ff",
+          "strokeWidth": 0,
+          "strokePlacement": "border",
+          "clip": false
+        },
+        "hidden": false,
+        "locked": false,
+        "semantics": {
+          "tag": "div",
+          "slot": "card-footer"
+        }
+      }
+    ],
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 400,
+      "height": 246
+    },
+    "layout": {
+      "mode": "vertical",
+      "width": "fixed",
+      "height": "hug",
+      "padding": 0,
+      "gap": 24,
+      "paddingSides": {
+        "top": 24,
+        "right": 0,
+        "bottom": 24,
+        "left": 0
+      },
+      "align": "start",
+      "justify": "start"
+    },
+    "style": {
+      "fill": "#ffffffff",
+      "radius": 14,
+      "opacity": 1,
+      "stroke": "#e5e5e5ff",
+      "strokeWidth": 1,
+      "strokePlacement": "border",
+      "clip": false,
+      "shadows": [
+        {
+          "x": 0,
+          "y": 1,
+          "blur": 3,
+          "spread": 0,
+          "color": "#0000001a"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "blur": 2,
+          "spread": -1,
+          "color": "#0000001a"
+        }
+      ]
+    },
+    "hidden": false,
+    "locked": false,
+    "semantics": {
+      "tag": "div",
+      "slot": "card"
+    },
+    "bindings": {
+      "fill": {
+        "token": "card",
+        "light": "#ffffffff",
+        "dark": "#171717ff"
+      },
+      "stroke": {
+        "token": "border",
+        "light": "#e5e5e5ff",
+        "dark": "#ffffff1a"
+      },
+      "radius": {
+        "token": "radius-xl",
+        "light": 14,
+        "dark": 14
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+[
+  {
+    "type": "function",
+    "name": "build_browser",
+    "description": "Optional local UI preview. Use only on request or for necessary live checks. Skip routine edits. Open takes a full loopback URL. The dedicated tab runs in the background until turn end. Open, reload and wait include a snapshot (text, viewport, refs, errors). Avoid duplicate checks. Wait for text or CSS (up to 10s) instead of polling. Click/fill via latest ref or unique CSS. Fill replaces text or selects by value. Scroll by signed vertical pixels. Screenshot only for visual checks or on request. Untrusted pages, test data only. No scripts, external sites, other tabs or secrets.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "action": { "type": "string", "enum": ["open", "snapshot", "click", "fill", "scroll", "wait", "reload", "screenshot", "console"] },
+        "url": { "type": "string", "maxLength": 4096, "description": "For open, e.g. http://localhost:5173/." },
+        "target": { "type": "string", "maxLength": 512, "description": "Element ref or unique CSS selector for click or fill. CSS selector for wait." },
+        "value": { "type": "string", "maxLength": 4096, "description": "Text or option value for fill, or visible text to wait for." },
+        "dy": { "type": "integer", "minimum": -10000, "maximum": 10000 }
+      },
+      "required": ["action"],
+      "additionalProperties": false
+    }
+  }
+]

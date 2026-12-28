@@ -1,0 +1,37 @@
+.project-dialog {
+  width: min(440px, calc(100vw - 40px));
+  margin: auto;
+  padding: 0;
+  border: 1px solid #333;
+  border-radius: 12px;
+  background: var(--ui-raised);
+  overflow: auto;
+  color: #eee;
+  box-shadow: 0 24px 80px #0008;
+}
+.project-dialog::backdrop { background: #000a; backdrop-filter: blur(4px); }
+.project-dialog-heading { display: flex; align-items: center; gap: 12px; }
+.project-dialog h2 { margin: 0; font-size: var(--ui-text-20); font-weight: 600; }
+.project-dialog p { color: #999; font-size: var(--ui-text-14); line-height: 1.6; }
+.project-dialog label { display: block; margin: 0 0 8px; font-size: var(--ui-text-14); }
+.project-dialog input { width: 100%; padding: 8px 10px; min-height: 38px; border: 1px solid #3a3a3a; border-radius: 7px; caret-color: var(--ws-accent); background: #101010; color: #eee; font: inherit; font-size: var(--ui-text-14); }
+.project-dialog input:focus-visible { outline: none; border-color: var(--ws-accent); }
+.project-dialog .project-dialog-hint { margin: 10px 0 0; font-size: var(--ui-text-13); }
+.project-dialog .project-dialog-error { color: #f29a91; }
+.project-dialog .project-dialog-progress { color: var(--ws-accent); }
+.project-dialog-progress p { color: inherit; }
+.project-dialog-progress progress { display: block; width: 100%; height: 6px; accent-color: var(--ws-accent); }
+.project-dialog button { border: 1px solid #383838; border-radius: 8px; padding: 10px 16px; background: #222; color: #ddd; cursor: pointer; font-size: var(--ui-text-14); }
+.project-dialog .dialog-close { margin-left: auto; display: grid; place-items: center; width: 24px; height: 24px; border: 0; padding: 0; background: transparent; color: #999; }
+.project-dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin: 0; padding: 20px 24px; border-top: 1px solid #333; }
+.project-dialog button:disabled, .project-dialog input:disabled { opacity: .5; cursor: default; }
+.project-dialog button:focus-visible { outline: 2px solid var(--ws-accent); outline-offset: 3px; }
+
+.project-dialog-body { padding: 22px 24px 18px; }
+.project-dialog-icon { display: grid; place-items: center; width: 32px; height: 32px; flex-shrink: 0; border-radius: 8px; color: var(--ws-accent); background: var(--ws-selected); }
+.project-dialog-icon svg { width: 20px; height: 20px; }
+.project-dialog .dialog-close svg { width: 18px; height: 18px; stroke-width: 1.5; }
+.project-dialog #project-dialog-description { margin: 10px 0 24px; }
+.project-dialog-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 8px 16px; font-weight: 500; background: transparent; }
+.project-dialog-actions .dialog-primary { background: #eee; border-color: #eee; color: var(--ui-background); }
+.project-dialog .dialog-primary svg { width: 16px; height: 16px; flex-shrink: 0; }

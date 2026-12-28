@@ -1,0 +1,29 @@
+.agent-changes-review { --review-removed: #f7768e; display: flex; flex: 1; min-height: 0; min-width: 0; background: var(--ws-bg); }
+.agent-review-files { width: 240px; flex-shrink: 0; overflow-y: auto; border-right: 1px solid var(--ws-border); background: var(--ws-panel); padding: 20px 8px; }
+.agent-review-files h2 { margin: 0 12px; font-size: var(--ui-text-15); font-weight: 600; }
+.agent-review-files > p { margin: 8px 12px 20px; color: var(--ws-muted); font-size: var(--ui-text-12); }
+.agent-review-files nav { display: flex; flex-direction: column; gap: 4px; }
+.workspace .agent-review-files button { width: 100%; text-align: left; padding: 10px 12px; border-radius: 4px; font-size: var(--ui-text-12); line-height: 1.5; }
+.workspace .agent-review-files button[aria-current=page] { background: var(--ws-selected); box-shadow: inset 2px 0 var(--ws-accent); }
+.agent-review-files button > span { display: block; overflow-wrap: anywhere; }
+.agent-review-files small { display: flex; gap: 6px; margin-top: 4px; font-size: var(--ui-text-11); color: var(--ws-muted); font-variant-numeric: tabular-nums; }
+.agent-review-added { color: var(--ws-default-accent); }
+.agent-review-removed { color: var(--review-removed); }
+.agent-review-main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.agent-review-header { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 16px 24px; border-bottom: 1px solid var(--ws-border); background: var(--ws-panel); }
+.agent-review-header > div { min-width: 0; }
+.agent-review-header h2 { margin: 0; font-size: var(--ui-text-13); line-height: 1.5; font-weight: 600; overflow-wrap: anywhere; }
+.agent-review-header p { margin: 4px 0 0; color: var(--ws-muted); font-size: var(--ui-text-11); }
+.workspace .agent-review-header button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 0; white-space: nowrap; font-size: var(--ui-text-12); color: var(--ws-muted); }
+.workspace .agent-review-header button:hover { background: transparent; color: var(--ws-text); }
+.agent-review-code { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 8px 0; user-select: text; }
+.agent-review-lines { width: max-content; min-width: 100%; font-size: var(--ui-text-13); line-height: 1.8; font-family: var(--ui-family, ui-monospace), SFMono-Regular, Consolas, monospace; }
+.agent-review-line { display: grid; grid-template-columns: 5ch 5ch 3ch auto; padding: 0 16px; }
+.agent-review-line code { font: inherit; white-space: pre; tab-size: 4; }
+.agent-review-number, .agent-review-sign { color: var(--ws-muted); text-align: right; padding-right: 1ch; user-select: none; }
+.agent-review-line.is-meta { color: var(--ws-muted); }
+.agent-review-line.is-added { color: var(--ws-default-accent); background: color-mix(in srgb, var(--ws-default-accent) 12%, var(--ws-bg)); }
+.agent-review-line.is-removed { color: var(--review-removed); background: color-mix(in srgb, var(--review-removed) 12%, var(--ws-bg)); }
+.is-added .agent-review-sign, .is-removed .agent-review-sign { color: inherit; }
+.agent-review-empty { padding: 20px 24px; color: var(--ws-muted); font-size: var(--ui-text-12); }
+@media (max-width: 600px) { .agent-review-files { width: 160px; padding: 16px 4px; } .agent-review-header { flex-wrap: wrap; gap: 8px; padding: 12px 16px; } }

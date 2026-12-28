@@ -1,0 +1,23 @@
+.storage-manager { min-width: 0; }
+.storage-manager > .pref-actions { justify-content: space-between; }
+.storage-manager .pref-search { flex: 1 1 12em; min-width: 0; }
+.storage-manager .pref-select select { padding-right: 1em; appearance: auto; }
+.storage-manager input[type=checkbox] { accent-color: var(--ws-text); }
+.storage-manager :disabled { opacity: .5; cursor: default; }
+.storage-manager :is(p, small) { font-size: var(--ui-text-12); color: var(--pref-muted); }
+.storage-distribution { height: .55em; border-radius: 1em; display: flex; overflow: hidden; background: var(--ws-border); }
+.storage-distribution span { background: var(--ws-text); }
+.storage-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15em), 1fr)); gap: .4em; }
+.workspace .storage-groups button, .storage-confirm { padding: .7em 1em; border: 1px solid var(--ws-border); border-radius: .5em; text-align: left; }
+.storage-groups button strong { display: block; font-size: var(--ui-text-14); color: var(--ws-text); font-weight: 500; }
+.workspace .storage-groups button { font-size: var(--ui-text-12); color: var(--pref-muted); }
+.workspace .storage-groups button[aria-pressed=true], .workspace .storage-groups button:hover { background: var(--ws-border); }
+.storage-confirm .pref-actions { margin-top: 1em; justify-content: flex-end; }
+.storage-item { border-top: 1px solid var(--ws-border); }
+.storage-item > div, .workspace .storage-item button { display: flex; align-items: center; gap: .7em; }
+.workspace .storage-item button { flex: 1; min-width: 0; text-align: left; padding: .8em 0; }
+.storage-item button span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.storage-item small { display: block; }
+.storage-item button[aria-expanded=true] svg { transform: rotate(90deg); }
+.storage-item pre { max-height: 20em; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--ui-text-12); background: var(--ws-bg); padding: 1em; user-select: text; }
+.storage-item img { display: block; max-width: 100%; max-height: 20em; margin: 0 auto 1em; }

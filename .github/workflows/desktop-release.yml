@@ -1,0 +1,83 @@
+name: Desktop release
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Platform to build
+        type: choice
+        options: [windows-linux, windows, linux, macos]
+        default: windows-linux
+      version:
+        description: Optional X.Y.Z for this run only (defaults to package.json)
+        type: string
+      publish:
+        description: Publish after tests and signing (unchecked keeps test artifacts only)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  # Job conditions run on GitHub before a runner or matrix is allocated.
+  checks:
+    if: >-
+      github.event_name == 'push' && !github.event.deleted && (
+        startsWith(github.event.head_commit.message, '[ci]') ||
+        startsWith(github.event.head_commit.message, '[ci windows]') ||
+        startsWith(github.event.head_commit.message, '[ci linux]') ||
+        startsWith(github.event.head_commit.message, '[ci macos]'))
+    uses: ./.github/workflows/e2e.yml
+    with:
+      platform: >-
+        ${{ startsWith(github.event.head_commit.message, '[ci windows]') && 'windows' ||
+            startsWith(github.event.head_commit.message, '[ci linux]') && 'linux' ||
+            startsWith(github.event.head_commit.message, '[ci macos]') && 'macos' || '' }}
+      version: ''
+
+  desktop:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'push' && !github.event.deleted &&
+       github.repository == 'OneMinute-Stack/Build' && github.ref == 'refs/heads/master' && (
+        startsWith(github.event.head_commit.message, '[release windows]') ||
+        startsWith(github.event.head_commit.message, '[release linux]') ||
+        startsWith(github.event.head_commit.message, '[release windows-linux]')))
+    name: ${{ matrix.platform }}
+    concurrency:
+      group: desktop-build-${{ matrix.platform }}-${{ github.sha }}-${{ inputs.version || 'package' }}
+      cancel-in-progress: false
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        platform: >-
+          ${{ fromJSON(
+            (inputs.platform == 'windows' || startsWith(github.event.head_commit.message, '[release windows]')) && '["windows"]' ||
+            (inputs.platform == 'linux' || startsWith(github.event.head_commit.message, '[release linux]')) && '["linux"]' ||
+            inputs.platform == 'macos' && '["macos"]' || '["linux","windows"]') }}
+    permissions:
+      contents: write
+      id-token: write
+    uses: ./.github/workflows/desktop-platform.yml
+    # Environment secrets must be passed through both reusable workflow calls.
+    secrets:
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+      AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+      AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      AZURE_SIGNING_METADATA: ${{ secrets.AZURE_SIGNING_METADATA }}
+      APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+      APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+      APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+      APPLE_ID: ${{ secrets.APPLE_ID }}
+      APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+    with:
+      platform: ${{ matrix.platform }}
+      version: ${{ inputs.version || '' }}
+      publish: ${{ github.event_name == 'push' || inputs.publish || false }}

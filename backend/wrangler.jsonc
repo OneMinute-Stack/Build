@@ -1,0 +1,143 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "oneminute-build-gateway",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-06-01",
+  "workers_dev": false,
+  "ratelimits": [
+    {
+      "name": "AUTH_LIMIT",
+      "namespace_id": "1001",
+      "simple": {
+        "limit": 120,
+        "period": 60
+      }
+    },
+    {
+      "name": "REGISTRATION_LIMIT",
+      "namespace_id": "1002",
+      "simple": {
+        "limit": 20,
+        "period": 60
+      }
+    },
+    {
+      "name": "TOKEN_LIMIT",
+      "namespace_id": "1003",
+      "simple": {
+        "limit": 6,
+        "period": 60
+      }
+    },
+    {
+      "name": "TELEMETRY_LIMIT",
+      "namespace_id": "1004",
+      "simple": {
+        "limit": 12,
+        "period": 60
+      }
+    },
+    {
+      "name": "VOICE_LIMIT",
+      "namespace_id": "1005",
+      "simple": {
+        "limit": 12,
+        "period": 60
+      }
+    }
+  ],
+  "observability": {
+    "enabled": false
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "GUARD",
+        "class_name": "Guard"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "Guard"
+      ]
+    }
+  ],
+  "vars": {
+    "PUBLIC_ORIGIN": "http://127.0.0.1:8788",
+    "VOICE_ENABLED": "1",
+    "NODE_ENV": "development"
+  },
+  "env": {
+    "production": {
+      "name": "oneminute-build-gateway",
+      "account_id": "f3dd704bec22fa7a5095651166b1a095",
+      "workers_dev": true,
+      "preview_urls": false,
+      "ratelimits": [
+        {
+          "name": "AUTH_LIMIT",
+          "namespace_id": "243144519",
+          "simple": {
+            "limit": 120,
+            "period": 60
+          }
+        },
+        {
+          "name": "REGISTRATION_LIMIT",
+          "namespace_id": "243144520",
+          "simple": {
+            "limit": 20,
+            "period": 60
+          }
+        },
+        {
+          "name": "TOKEN_LIMIT",
+          "namespace_id": "243144521",
+          "simple": {
+            "limit": 6,
+            "period": 60
+          }
+        },
+        {
+          "name": "TELEMETRY_LIMIT",
+          "namespace_id": "243144522",
+          "simple": {
+            "limit": 12,
+            "period": 60
+          }
+        },
+        {
+          "name": "VOICE_LIMIT",
+          "namespace_id": "243144523",
+          "simple": {
+            "limit": 12,
+            "period": 60
+          }
+        }
+      ],
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "GUARD",
+            "class_name": "Guard"
+          }
+        ]
+      },
+      "vars": {
+        "PUBLIC_ORIGIN": "https://api.oneminute.build",
+        "VOICE_ENABLED": "1",
+        "NODE_ENV": "production"
+      },
+      "routes": [
+        {
+          "pattern": "api.oneminute.build",
+          "custom_domain": true,
+          "zone_id": "6b8394452de04ac41e5c848031d32329"
+        }
+      ]
+    }
+  }
+}

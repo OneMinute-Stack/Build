@@ -1,0 +1,33 @@
+.markdown-view-select { margin-left: auto; padding-left: 16px; flex-shrink: 0; }
+.workspace .markdown-view-select .workspace-select > button { display: flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; border-radius: 5px; color: var(--ws-muted); font: inherit; font-size: var(--ui-text-12); line-height: 16px; white-space: nowrap; }
+.workspace .markdown-view-select .workspace-select > button:hover, .workspace .markdown-view-select .workspace-select > button[aria-expanded=true] { color: var(--ws-text); background: var(--ws-raised); }
+.markdown-view-select svg { width: 12px; height: 12px; }
+.markdown-view-menu .design-context-menu { display: flex; flex-direction: column; gap: 4px; width: 196px; padding: 6px; border-radius: 8px; }
+.workspace .workspace-select-menu.markdown-view-menu .design-context-menu > button { min-height: 28px; padding: 6px 8px; border-radius: 4px; font-size: var(--ui-text-12); line-height: 16px; font-weight: 400; color: var(--ws-muted); background: transparent; }
+.markdown-view-menu .design-menu-icon { display: none; }
+.workspace .workspace-select-menu.markdown-view-menu .design-context-menu > button[aria-checked=true] { color: var(--ws-text); }
+.workspace .workspace-select-menu.markdown-view-menu .design-context-menu > button:hover, .workspace .workspace-select-menu.markdown-view-menu .design-context-menu > button:focus-visible { color: var(--ws-text); background: var(--ws-raised); }
+.markdown-view-menu .design-menu-trailing { width: 12px; height: 12px; }
+.markdown-preview { position: absolute; inset: 0; overflow: auto; padding: 24px 32px; background: var(--ws-bg); color: var(--ws-text); line-height: 1.7; user-select: text; overflow-wrap: anywhere; }
+.markdown-preview article { max-width: 880px; margin: 0 auto; }
+.markdown-preview article > :first-child { margin-top: 0; }
+.markdown-preview h1 { font-size: 2em; }
+.markdown-preview h2 { font-size: 1.5em; }
+.markdown-preview h3 { font-size: 1.25em; }
+.markdown-preview h1, .markdown-preview h2 { padding-bottom: 8px; border-bottom: 1px solid var(--ws-border); }
+.markdown-preview :is(h1, h2, h3, h4, h5, h6) { margin: 24px 0 12px; line-height: 1.3; scroll-margin-top: 24px; }
+.markdown-preview :is(p, ul, ol, pre, blockquote, table) { margin: 12px 0; }
+.markdown-preview :is(ul, ol) { padding-left: 24px; }
+.markdown-preview a { color: var(--ws-accent); text-decoration: underline; }
+.markdown-preview blockquote { margin-inline: 0; padding-left: 16px; border-left: 3px solid var(--ws-border); color: var(--ws-muted); }
+.markdown-preview code { padding: 2px 4px; border-radius: 4px; background: var(--ws-raised); font-size: 0.95em; }
+.markdown-preview pre { padding: 16px; overflow: auto; background: var(--ws-panel); border-radius: 8px; }
+.markdown-preview pre code { padding: 0; background: transparent; white-space: pre; }
+.markdown-preview table { display: block; max-width: 100%; overflow: auto; border-collapse: collapse; }
+.markdown-preview :is(th, td) { padding: 8px 12px; border: 1px solid var(--ws-border); }
+.markdown-preview th { background: var(--ws-panel); text-align: left; }
+.markdown-preview img { max-width: 100%; }
+.markdown-preview img:is([width], :not([height])) { height: auto; }
+.markdown-preview hr { border: 0; border-top: 1px solid var(--ws-border); margin: 24px 0; }
+.markdown-preview .contains-task-list { list-style: none; }
+.markdown-image-placeholder { color: var(--ws-muted); }
