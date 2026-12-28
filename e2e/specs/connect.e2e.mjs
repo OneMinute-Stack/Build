@@ -79,7 +79,7 @@ journey('First connection', { ...nothing, project: false }, step => {
     assert.deepEqual(agents.requests().filter(({ kind }) => kind === 'code').map(({ code }) => code.split('#')[0]), ['wrong', 'good']);
     await nothingRuns(main, app);
     await agents.setAccount('claude', { connected: false });
-    await main.eval(`(window.dispatchEvent(new Event('focus')), {})`);
+    await app.invoke('claude_auth_status', { again: true });
     await main.click(button('Connect Claude Code'));
     await main.see('Finish signing in to Claude Code in your browser');
   });
@@ -100,7 +100,7 @@ journey('First connection', { ...nothing, project: false }, step => {
   });
   step('connects both providers at the same time', async ({ app, main, agents }) => {
     await agents.setAccount('claude', { connected: false });
-    await main.eval(`(window.dispatchEvent(new Event('focus')), {})`);
+    await app.invoke('claude_auth_status', { again: true });
     await main.click(button('Connect Codex'));
     await main.click(button('Connect Claude Code'));
     await main.see('Finish signing in to Codex in your browser', 20_000);

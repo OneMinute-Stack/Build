@@ -1,9 +1,8 @@
 use serde::Serialize;
 use serde_json::Value;
-use std::{process::Stdio, time::Duration};
-use tokio::time::timeout;
+use std::{io::ErrorKind, process::Stdio, time::Duration};
 
-#[derive(Serialize)]
+#[derive(Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct HarnessModel {
     pub id: String,
@@ -48,13 +47,18 @@ pub fn codex_turn_tier(params: &Value) -> &'static str {
 
 // Metadata comes from the official SDK without submitting a prompt or saving a session.
 #[tauri::command]
-pub async fn claude_models(app: tauri::AppHandle) -> Result<Vec<HarnessModel>, String> {
-    let mut command = crate::agents::claude_command(&app)?;
-    command.arg("--models").current_dir(std::env::temp_dir())
-        .stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null()).kill_on_drop(true);
-    let output = timeout(Duration::from_secs(30), command.output()).await
-        .map_err(|_| "Claude model discovery timed out. Check the installed Claude CLI.")?
-        .map_err(|e| format!("Could not start the bundled Claude bridge: {e}"))?;
+pub async fn claude_models(app: tauri::AppHandle, auth: tauri::State<'_, crate::claude_auth::ClaudeAuth>, again: Option<bool>) -> Result<Vec<HarnessModel>, String> {
+    auth.models.read(again.unwrap_or_default(), || list_claude_models(&app, &auth), || {}).await
+}
+
+async fn list_claude_models(app: &tauri::AppHandle, auth: &crate::claude_auth::ClaudeAuth) -> Result<Vec<HarnessModel>, String> {
+    let mut command = crate::agents::claude_command(app)?;
+    auth.share(app, &mut command).await?;
+    command.arg("--models").current_dir(std::env::temp_dir()).stdin(Stdio::null()).stderr(Stdio::null());
+    let output = crate::background::output(command, Duration::from_secs(30)).await.map_err(|error| match error.kind() {
+        ErrorKind::TimedOut => "Claude model discovery timed out. Check the installed Claude CLI.".into(),
+        _ => format!("Could not start the bundled Claude bridge: {error}"),
+    })?;
     if !output.status.success() { return Err("Claude model discovery failed. Check the Claude Code connection in Profile.".into()); }
     let rows: Value = serde_json::from_slice(&output.stdout).map_err(|_| "Invalid Claude model list.")?;
     normalize_models("claude", &rows)

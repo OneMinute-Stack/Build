@@ -4,9 +4,14 @@ use std::{
     env, fs,
     io::Read,
     path::{Path, PathBuf},
+    time::Duration,
 };
-use tauri::Manager;
+use tauri::{Emitter, Manager};
 use tokio::process::Command;
+
+/// How long Build trusts what it knows. Signing in or out in Build counts at once.
+pub(crate) const ACCOUNT_FRESH: Duration = Duration::from_secs(5 * 60);
+pub(crate) const MODELS_FRESH: Duration = Duration::from_secs(30 * 60);
 
 #[derive(Clone, Copy)]
 pub(crate) enum Provider {
@@ -222,6 +227,10 @@ impl Provider {
             Self::Codex => "Codex",
             Self::Claude => "Claude Code",
         }
+    }
+    /// Every window shows the same account, so all of them look again.
+    pub fn account_changed(self, app: &tauri::AppHandle) {
+        let _ = app.emit("provider-account-changed", self.name());
     }
     pub fn package(self) -> Package {
         #[cfg(feature = "e2e")]

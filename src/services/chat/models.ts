@@ -1,4 +1,5 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
+import { providerAccounts } from "../providerAccounts";
 export type HarnessModel = { id: string; supportsFastMode?: boolean; resolvedModel?: string | null; provider: "codex" | "claude"; name: string; description: string; isDefault: boolean; efforts: string[]; defaultEffort: string | null };
 export type ModelCatalog = { models: HarnessModel[]; errors: string[]; connections?: Partial<Record<HarnessModel["provider"], boolean>> };
 export const modelKey = (model: HarnessModel) => `${model.provider}:${model.id}`;
@@ -7,9 +8,8 @@ export type FastModeChoices = Partial<Record<Provider, boolean>>;
 export function usesFastMode(model: HarnessModel | undefined, choices: FastModeChoices) {
   return model?.supportsFastMode === true && choices[model.provider] === true;
 }
-const pending = new Map<Provider, Promise<ModelCatalog>>();
-const cached = new Map<Provider, { at: number; account: string; value: ModelCatalog }>();
-let generation = 0;
+// The native side keeps the lists for all windows. A cleared one is read again at the next lookup.
+const cleared = new Set<Provider>();
 // Older adapters listed Claude aliases even without credentials. Only accept
 // the checked catalog and restore the original SDK ID before using a model.
 export function availableModels(models: HarnessModel[]) {
@@ -20,39 +20,24 @@ export function availableModels(models: HarnessModel[]) {
     return [{ ...model, id: model.id.slice(prefix.length) }];
   });
 }
-function loadProviderModels(provider: Provider): Promise<ModelCatalog> {
-  const running = pending.get(provider);
-  if (running) return running;
-  const version = generation;
-  // Native model lists may exist while signed out. Authentication is checked
-  // before reading even a cached catalog; a list alone is not authorization.
-  const request = (async (): Promise<ModelCatalog> => {
-    let connected: boolean | undefined;
-    try {
-      const account = await invoke<{ connected: boolean }>(`${provider}_auth_status`);
-      if (version !== generation) return loadProviderModels(provider);
-      connected = account.connected === true;
-      if (!connected) return { models: [], errors: [], connections: { [provider]: false } };
-      const identity = JSON.stringify(account);
-      const saved = cached.get(provider);
-      if (saved && saved.account === identity && Date.now() - saved.at < 60_000) return saved.value;
-      const models = await invoke<HarnessModel[]>(`${provider}_models`);
-      const value = { models: availableModels(models), errors: [], connections: { [provider]: true } };
-      if (version === generation) cached.set(provider, { at: Date.now(), account: identity, value });
-      return value;
-    } catch {
-      return { models: [], errors: [`Couldn’t load ${provider === "codex" ? "ChatGPT" : "Claude"} models. Try again.`],
-        connections: connected === undefined ? {} : { [provider]: connected } };
-    }
-  })().then(value => version === generation ? value : loadProviderModels(provider))
-    .finally(() => { if (pending.get(provider) === request) pending.delete(provider); });
-  pending.set(provider, request);
-  return request;
+// A list may exist while signed out, so the account comes first. When it changes, every
+// view loads its models again.
+async function loadProviderModels(provider: Provider, again: boolean): Promise<ModelCatalog> {
+  let connected: boolean | undefined;
+  try {
+    connected = (await providerAccounts[provider].refresh(again)).connected === true;
+    if (!connected) return { models: [], errors: [], connections: { [provider]: false } };
+    const models = await invoke<HarnessModel[]>(`${provider}_models`, { again: cleared.delete(provider) || again });
+    return { models: availableModels(models), errors: [], connections: { [provider]: true } };
+  } catch {
+    return { models: [], errors: [`Couldn’t load ${provider === "codex" ? "ChatGPT" : "Claude"} models. Try again.`],
+      connections: connected === undefined ? {} : { [provider]: connected } };
+  }
 }
-export function loadHarnessModels(provider?: Provider): Promise<ModelCatalog> {
+export function loadHarnessModels(provider?: Provider, again = false): Promise<ModelCatalog> {
   if (!isTauri()) return Promise.resolve({ models: [], errors: ["Model discovery is available in the desktop app."] });
   const providers: Provider[] = provider ? [provider] : ["codex", "claude"];
-  return Promise.all(providers.map(loadProviderModels)).then(catalogs => ({
+  return Promise.all(providers.map(owner => loadProviderModels(owner, again))).then(catalogs => ({
     connections: Object.assign({}, ...catalogs.map(catalog => catalog.connections)),
     models: catalogs.flatMap(catalog => catalog.models), errors: catalogs.flatMap(catalog => catalog.errors),
   }));
@@ -75,7 +60,5 @@ export function resolveModelSelection(models: HarnessModel[], key: string, effor
 }
 
 export function clearModelCache() {
-  generation++;
-  pending.clear();
-  cached.clear();
+  cleared.add("codex").add("claude");
 }

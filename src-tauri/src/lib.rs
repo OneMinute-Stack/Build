@@ -37,6 +37,7 @@ mod research_evidence;
 mod research_transcript;
 mod research_image_download;
 mod harness_models;
+mod known;
 mod model_routing;
 mod browser;
 mod browser_preview;
@@ -72,6 +73,7 @@ fn shutdown(app: &tauri::AppHandle) {
     telemetry::save(app);
     for agents in app.state::<window_state::WindowStates<agents::Agents>>().values() { agents.close(); }
     app.state::<terminal::Terminals>().close_window(None);
+    background::stop();
 }
 
 fn app_context() -> tauri::Context<tauri::Wry> {

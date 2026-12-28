@@ -88,12 +88,8 @@ fn codex_options(command: &mut Command) {
 }
 
 async fn ask(mut command: Command, input: String, limit: usize) -> Result<Value, String> {
-    let mut child = command
-        .kill_on_drop(true)
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .spawn()
+    command.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null());
+    let (mut child, running) = crate::background::spawn(&mut command)
         .map_err(|_| "Could not start the selected harness.")?;
     child
         .stdin
@@ -116,6 +112,7 @@ async fn ask(mut command: Command, input: String, limit: usize) -> Result<Value,
             "Model selection failed. Check the connection or select a model manually.".into(),
         );
     }
+    running.finished();
     serde_json::from_slice(&output)
         .map_err(|_| "Invalid model selection. Try again or choose a model manually.".into())
 }

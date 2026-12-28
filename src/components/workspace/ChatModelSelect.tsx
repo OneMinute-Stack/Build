@@ -100,12 +100,12 @@ export default function ChatModelSelect({ harness, disabled, onSelect, fastMode,
         action: () => fastMode ? onFastModeChange(false) : setConfirmSpeed(speedProvider),
       } : undefined}
       placeholder={harness.loading ? "Loading models…" : "Choose model"}
-      title={fastMode ? `${harness.model?.name} · Fast mode on` : harness.model?.description} onOpen={harness.refresh} onChange={key => {
+      title={fastMode ? `${harness.model?.name} · Fast mode on` : harness.model?.description} onOpen={() => harness.refresh()} onChange={key => {
         const model = harness.models.find(item => modelKey(item) === key);
         if (model && model !== harness.model) onSelect(model);
       }} />}
     {!harness.loading && harness.errors.length > 0 && <div className="workspace-select">
-      <button type="button" title={harness.errors.join("\n")} disabled={disabled} onClick={harness.refresh}>Retry models</button>
+      <button type="button" title={harness.errors.join("\n")} disabled={disabled} onClick={() => harness.refresh(true)}>Retry models</button>
     </div>}
     {loginAttempted && !codex.account.connected && <>
       {codex.account.pending && <button type="button" className="agent-text-button" disabled={codex.busy} onClick={() => void codex.cancel()}>Cancel sign-in</button>}

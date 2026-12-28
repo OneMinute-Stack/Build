@@ -1,6 +1,8 @@
+use crate::harness_models::HarnessModel;
+use crate::known::Known;
 use crate::provider_install::ensure;
 use crate::provider_login::{Attempt, BROWSER_LIMIT, Login, Progress, Step, finish};
-use crate::provider_runtime::Provider;
+use crate::provider_runtime::{ACCOUNT_FRESH, MODELS_FRESH, Provider};
 use crate::profile_cache::ProfileCache;
 use serde::Serialize;
 use serde_json::{Value, json};
@@ -17,13 +19,40 @@ type Slot = Arc<Mutex<Option<Client>>>;
 
 const TOO_OLD: &str = "The Codex on this computer is too old. Connect it again to install the current version.";
 
-#[derive(Default)]
 pub struct CodexAuth {
     client: Slot,
     login: Login,
+    account: Known<AuthStatus>,
+    models: Known<Vec<HarnessModel>>,
+}
+
+impl Default for CodexAuth {
+    fn default() -> Self {
+        Self { client: Slot::default(), login: Login::default(), account: Known::new(ACCOUNT_FRESH), models: Known::new(MODELS_FRESH) }
+    }
 }
 
 impl CodexAuth {
+    async fn status(&self, app: &tauri::AppHandle, again: bool) -> Result<AuthStatus, String> {
+        let ask = || async {
+            let mut slot = self.client.lock().await;
+            if slot.is_none() && Provider::Codex.executable(&base(app)?).is_none() {
+                return Ok(AuthStatus::default());
+            }
+            let status = match ensure_client(&mut slot, app).await {
+                Ok(client) => client.status().await,
+                Err(error) => Err(error),
+            };
+            release(&mut slot).await;
+            status
+        };
+        let status = self.account.read(again, ask, || self.changed(app)).await?;
+        Ok(AuthStatus { checked_at: self.account.checked_at(), ..status })
+    }
+    fn changed(&self, app: &tauri::AppHandle) {
+        self.models.forget();
+        Provider::Codex.account_changed(app);
+    }
     // Reading local history must not start a new client or refresh credentials.
     pub(crate) async fn connected_for_usage(&self) -> bool {
         if self.login.progress().is_some() { return false; }
@@ -49,7 +78,7 @@ async fn release(slot: &mut Option<Client>) {
     }
 }
 
-#[derive(Default, Serialize)]
+#[derive(Clone, Default, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AuthStatus {
     connected: bool,
@@ -59,6 +88,7 @@ pub struct AuthStatus {
     name: Option<String>,
     plan: Option<String>,
     error: Option<String>,
+    checked_at: Option<u64>,
 }
 
 struct Client {
@@ -290,7 +320,7 @@ fn base(app: &tauri::AppHandle) -> Result<PathBuf, String> {
     app.path().app_local_data_dir().map_err(|_| "Unable to locate application storage.".into())
 }
 
-async fn list_models(client: &mut Client) -> Result<Vec<crate::harness_models::HarnessModel>, String> {
+async fn list_models(client: &mut Client) -> Result<Vec<HarnessModel>, String> {
     let mut models = Vec::new();
     let mut cursor = Value::Null;
     let mut seen = std::collections::HashSet::new();
@@ -306,11 +336,14 @@ async fn list_models(client: &mut Client) -> Result<Vec<crate::harness_models::H
 }
 
 #[tauri::command]
-pub async fn codex_models(app: tauri::AppHandle, state: State<'_, CodexAuth>) -> Result<Vec<crate::harness_models::HarnessModel>, String> {
-    let mut slot = state.client.lock().await;
-    let models = list_models(ensure_client(&mut slot, &app).await?).await;
-    release(&mut slot).await;
-    models
+pub async fn codex_models(app: tauri::AppHandle, state: State<'_, CodexAuth>, again: Option<bool>) -> Result<Vec<HarnessModel>, String> {
+    let ask = || async {
+        let mut slot = state.client.lock().await;
+        let models = list_models(ensure_client(&mut slot, &app).await?).await;
+        release(&mut slot).await;
+        models
+    };
+    state.models.read(again.unwrap_or_default(), ask, || {}).await
 }
 
 #[tauri::command]
@@ -325,22 +358,14 @@ pub async fn codex_plan_limits(app: tauri::AppHandle, state: State<'_, CodexAuth
 pub async fn codex_auth_status(
     app: tauri::AppHandle,
     state: State<'_, CodexAuth>,
+    again: Option<bool>,
 ) -> Result<AuthStatus, String> {
     // Never wait for a download or the browser here: every window asks this.
     if let Some(progress) = state.login.progress() {
         return Ok(AuthStatus { pending: true, progress: Some(progress), ..AuthStatus::default() });
     }
-    let mut slot = state.client.lock().await;
     let error = state.login.error();
-    if slot.is_none() && Provider::Codex.executable(&base(&app)?).is_none() {
-        return Ok(AuthStatus { error, ..AuthStatus::default() });
-    }
-    let status = match ensure_client(&mut slot, &app).await {
-        Ok(client) => client.status().await,
-        Err(error) => Err(error),
-    };
-    release(&mut slot).await;
-    match status {
+    match state.status(&app, again.unwrap_or_default()).await {
         Ok(status) => Ok(AuthStatus { error: error.filter(|_| !status.connected), ..status }),
         // The reason why signing in failed says more than a second failure.
         Err(_) if error.is_some() => Ok(AuthStatus { error, ..AuthStatus::default() }),
@@ -349,12 +374,12 @@ pub async fn codex_auth_status(
 }
 
 /// Find or install a Codex that works, then wait until the browser sign-in ends.
-async fn sign_in(app: tauri::AppHandle, slot: Slot, attempt: Attempt) -> Result<(), String> {
-    let base = base(&app)?;
-    let mut result = ensure(Provider::Codex, &app, &base, &attempt, || open_client(&app, &slot)).await;
+async fn sign_in(app: &tauri::AppHandle, slot: &Slot, attempt: Attempt) -> Result<(), String> {
+    let base = base(app)?;
+    let mut result = ensure(Provider::Codex, app, &base, &attempt, || open_client(app, slot)).await;
     if result.is_ok() {
         result = tokio::select! {
-            result = browser_sign_in(&app, &slot, &attempt) => result,
+            result = browser_sign_in(app, slot, &attempt) => result,
             _ = attempt.stopped() => Err(String::new()),
         };
     }
@@ -417,8 +442,15 @@ pub async fn codex_login(
     app: tauri::AppHandle,
     state: State<'_, CodexAuth>,
 ) -> Result<AuthStatus, String> {
-    let slot = state.client.clone();
-    state.login.begin(|attempt| sign_in(app, slot, attempt)).await;
+    let handle = app.clone();
+    state.login.begin(|attempt| async move {
+        let state = handle.state::<CodexAuth>();
+        let result = sign_in(&handle, &state.client, attempt).await;
+        state.account.forget();
+        state.changed(&handle);
+        result
+    }).await;
+    Provider::Codex.account_changed(&app);
     Ok(AuthStatus { pending: true, progress: state.login.progress(), ..AuthStatus::default() })
 }
 
@@ -434,8 +466,15 @@ pub async fn codex_logout(
     state: State<'_, CodexAuth>,
 ) -> Result<(), String> {
     state.login.cancel().await;
-    let mut slot = state.client.lock().await;
-    let client = ensure_client(&mut slot, &app).await?;
+    let result = sign_out(&app, &state.client).await;
+    state.account.forget();
+    state.changed(&app);
+    result
+}
+
+async fn sign_out(app: &tauri::AppHandle, slot: &Slot) -> Result<(), String> {
+    let mut slot = slot.lock().await;
+    let client = ensure_client(&mut slot, app).await?;
     let result = client.rpc("account/logout", json!({})).await;
     if result.is_ok() {
         client.connected = false;

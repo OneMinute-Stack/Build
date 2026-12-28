@@ -44,6 +44,7 @@ export async function installAgents(directory, data, { connected = ['codex', 'cl
   const accounts = () => JSON.parse(readFileSync(file, 'utf8'));
   await writeFile(file, JSON.stringify(Object.fromEntries(['codex', 'claude'].map(name => [name, { connected: connected.includes(name) }]))));
   const requests = () => { const log = join(state, 'requests.jsonl'); return existsSync(log) ? readFileSync(log, 'utf8').trim().split('\n').filter(Boolean).map(line => JSON.parse(line)) : []; };
+  const started = name => { const log = join(state, 'processes.jsonl'); return existsSync(log) ? readFileSync(log, 'utf8').trim().split('\n').map(line => JSON.parse(line)).filter(({ agent }) => agent === name) : []; };
   return {
     state, accounts, requests, place,
     /** What the agent does when a message contains `when`. See play.mjs for the steps. */
@@ -52,12 +53,10 @@ export async function installAgents(directory, data, { connected = ['codex', 'cl
     /** Let a scene waiting at { hold: name } continue. */
     release: name => writeFile(join(state, 'held', name), ''),
     hold: name => rm(join(state, 'held', name), { force: true }),
-    /** The scripted agents that are still running, as their arguments. */
-    running(name) {
-      const log = join(state, 'processes.jsonl');
-      const started = existsSync(log) ? readFileSync(log, 'utf8').trim().split('\n').map(line => JSON.parse(line)) : [];
-      return started.filter(({ agent, pid }) => { try { return agent === name && process.kill(pid, 0); } catch { return false; } }).map(({ args }) => args.join(' '));
-    },
+    /** Every scripted agent that was ever started, as its arguments. */
+    started: name => started(name).map(({ args }) => args.join(' ')),
+    /** The ones that are still running. */
+    running: name => started(name).filter(({ pid }) => { try { return process.kill(pid, 0); } catch { return false; } }).map(({ args }) => args.join(' ')),
     /** Agents that opened a console window on the user's screen. Only Windows does this. */
     windows: () => existsSync(join(state, 'windows.txt')) ? readFileSync(join(state, 'windows.txt'), 'utf8').trim().split('\n') : [],
     log: () => requests().map(entry => JSON.stringify(entry).slice(0, 2000)).join('\n'),

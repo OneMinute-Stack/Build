@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useState } from "react";
 import type { Provider } from "../services/chat/native";
-import { claudeAccount } from "./useClaudeAuth";
+import { providerAccounts } from "../services/providerAccounts";
 
 /** For when the browser didn’t open. Claude’s page then shows a code instead of returning to Build. */
 export function useSignInLink(provider: Provider, link: string | undefined) {
@@ -25,7 +25,7 @@ export function useSignInLink(provider: Provider, link: string | undefined) {
     try {
       await invoke("claude_login_code", { code });
       setCode("");
-      void claudeAccount.refresh().catch(() => {});
+      void providerAccounts.claude.refresh().catch(() => {});
     } catch (error) { setProblem({ link, text: String(error) }); }
   }
   const error = link && problem?.link === link ? problem.text : "";

@@ -17,7 +17,9 @@ const models = [
 
 if (args[0] === 'auth') {
   if (args[1] === 'status') {
-    const { connected } = account('claude');
+    const { connected, broken, hangs } = account('claude');
+    if (broken) { console.log('Segmentation fault'); process.exit(1); }
+    if (hangs) await new Promise(() => setInterval(() => {}, 1000));
     console.log(JSON.stringify(connected ? { loggedIn: true, authMethod: 'claude.ai', apiProvider: 'firstParty', email: 'claude@example.com', subscriptionType: 'max' } : { loggedIn: false, authMethod: 'none' }));
     process.exit(connected ? 0 : 1);
   }

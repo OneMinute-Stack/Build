@@ -37,6 +37,9 @@ if (!isAbsolute(process.env.BUILD_CLAUDE_EXECUTABLE ?? '')) {
   throw new Error('Connect Claude Code in Build to install its native executable.');
 }
 const cli = await realpath(process.env.BUILD_CLAUDE_EXECUTABLE);
+// Build passes on the account it knows when it only wants the models or the plan limits.
+const known = process.env.BUILD_CLAUDE_ACCOUNT ? JSON.parse(process.env.BUILD_CLAUDE_ACCOUNT) : undefined;
+delete process.env.BUILD_CLAUDE_ACCOUNT;
 async function authStatus() {
   try {
     const { stdout } = await promisify(execFile)(cli, ['auth', 'status', '--json'], { timeout: 15000, windowsHide: true });
@@ -44,7 +47,6 @@ async function authStatus() {
     return { loggedIn: value.loggedIn === true, authMethod: value.authMethod, subscriptionType: value.subscriptionType };
   } catch { return { loggedIn: false }; }
 }
-async function authenticated() { return (await authStatus()).loggedIn; }
 const authHelp = 'Connect Claude Code in Build to complete native sign-in, or configure a supported API or cloud provider.';
 async function ownedSession(id) {
   await scope.require(id);
@@ -71,7 +73,7 @@ function ask(method, params, signal) {
 }
 async function dispatch(method, params) {
   switch (method) {
-    case 'initialize': return { authenticated: await authenticated(), authHelp, profile, board, modes, supportsSteer: true, supportsFastMode: true, supportsBrowser: true, supportsHistory: true, supportsTurnResult: true };
+    case 'initialize': return { profile, board, modes, supportsSteer: true, supportsFastMode: true, supportsBrowser: true, supportsHistory: true, supportsTurnResult: true };
     case 'sessions/list':
       return sessionPage(listSessions, cwd, params.cursor, scope.matches);
     case 'session/read':
@@ -255,10 +257,10 @@ if (summarizing || process.argv.includes('--route')) {
     }
   } finally { release(false); router.close(); }
 } else if (process.argv.includes('--plan-usage')) {
-  if (!await authenticated()) send({ status: 'unavailable', limits: [], checkedAt: Date.now() });
+  if (!(known ?? await authStatus()).loggedIn) send({ status: 'unavailable', limits: [], checkedAt: Date.now() });
   else send(await readPlanUsage(startup, { cwd, pathToClaudeCodeExecutable: cli }));
 } else if (listingModels) {
-  const auth = await authStatus();
+  const auth = known ?? await authStatus();
   if (!auth.loggedIn) { send([]); process.exit(0); }
   const warm = await startup({ options: {
     cwd, pathToClaudeCodeExecutable: cli, persistSession: false,

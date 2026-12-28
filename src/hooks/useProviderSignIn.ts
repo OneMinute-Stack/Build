@@ -1,16 +1,14 @@
 import { useSyncExternalStore } from "react";
 import type { Provider } from "../services/chat/native";
 import type { ProviderAccount } from "../services/providerAccount";
+import { providerAccounts } from "../services/providerAccounts";
 import { downloadDetails } from "../services/virtualDevice";
-import { claudeAccount } from "./useClaudeAuth";
-import { codexAccount } from "./useCodexAuth";
 
 const names = { codex: "Codex", claude: "Claude Code" };
-const accounts = { codex: codexAccount, claude: claudeAccount };
 
 /** What a sign-in is doing right now, in words. */
 export function useProviderSignIn(provider: Provider) {
-  const { subscribe, getSnapshot, getProgress, login, cancel } = accounts[provider];
+  const { subscribe, getSnapshot, getProgress, login, cancel } = providerAccounts[provider];
   const { account } = useSyncExternalStore<{ account: ProviderAccount }>(subscribe, getSnapshot);
   const progress = useSyncExternalStore(subscribe, getProgress);
   const name = names[provider], step = progress?.step ?? "preparing";
