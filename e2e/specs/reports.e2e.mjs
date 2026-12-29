@@ -15,6 +15,10 @@ const batches = app => app.services.received.filter(({ path }) => path === '/v1/
 const events = app => batches(app).flatMap(({ body }) => body.events);
 const folder = (app, name) => { const path = join(app.directory, 'diagnostics', name); return existsSync(path) ? readdirSync(path) : []; };
 const choice = app => JSON.parse(readFileSync(join(app.directory, 'diagnostics', 'settings.json'), 'utf8'));
+// The session's file says how far the start got. Windows does not let others read it while Build
+// holds it, so there the test says it as well and waits for the answer.
+const started = app => process.platform === 'win32' ? app.invoke('diagnostics_ready')
+  : app.main.until(() => readFileSync(join(app.directory, 'diagnostics', 'sessions', folder(app, 'sessions')[0]), 'utf8').includes('ready'), 'the end of the start');
 // Reports of a normal session leave after a quiet moment.
 const arrival = 45_000;
 
@@ -47,7 +51,7 @@ journey('Crash reports', { project: false, known: /private notes/ }, step => {
     assert.equal(folder(app, 'sessions').length, 1);
     // Give the page time to say that it is usable.
     await main.see(button(/Open a project/));
-    await main.until(() => readFileSync(join(app.directory, 'diagnostics', 'sessions', folder(app, 'sessions')[0]), 'utf8').includes('ready'), 'the end of the start');
+    await started(app);
     if (process.platform !== 'win32') {
       // Linux ends apps this way when the user logs out.
       app.child.kill('SIGTERM');
@@ -55,7 +59,7 @@ journey('Crash reports', { project: false, known: /private notes/ }, step => {
       assert.deepEqual(folder(app, 'sessions'), [], 'being asked to end is not a crash');
       app.bridge.close();
       await app.start();
-      await main.until(() => readFileSync(join(app.directory, 'diagnostics', 'sessions', folder(app, 'sessions')[0]), 'utf8').includes('ready'), 'the end of the start');
+      await started(app);
     }
     await app.crash();
     await main.until(() => events(app).some(({ type }) => type === 'unexpected_exit'), 'the report', arrival);
