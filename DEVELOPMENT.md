@@ -488,8 +488,15 @@ answer do not establish provenance. When no source links are available, the foot
 is hidden entirely. Tool retrieval itself is not
 independent verification that every claim in an answer follows from those sources.
 For custom tool executions omitted by Codex's thread-item API, Build supplements
-the UI from its existing conversation checkpoints. Those events can arrive after
+the UI from the native conversation records. Those events can arrive after
 the provider persists them; no reasoning records or tool code are displayed.
+
+Research and Design answers are long, so finished rows must not be drawn again while
+a new answer streams. `AgentMessages` gives its memoized rows fixed callbacks
+(`useStableCallback`) and unchanged evidence objects, and the session shows streamed
+words together about 12 times a second. A finished Design response is skipped unless
+its items change or it holds a design question. A new prop that changes on every
+update brings back the parsing of every earlier answer for each word.
 
 Research citations (inline links and source footers) open new tabs in Build's
 existing browser. Successful evidence saves return the original URL and a short
@@ -514,9 +521,12 @@ messages, tool results, and runtime context. Existing native research history is
 imported when the history list opens; coding sessions are excluded. Canvas and
 Document board files retain their existing storage layout.
 
-While attached, the native UI transport checks for new persisted records every
-second and after item/turn completion. While detached, the background worker
-checkpoints after completion notifications, allowing native writes to flush.
+While a turn runs, the native UI transport looks for new persisted records every
+second and after item completion. It reads only what was appended, never the whole
+conversation again, and an idle chat is not checked at all. The project copy is
+written when a chat opens, at most once a minute during a turn, and when the turn
+ends. While detached, the background worker does the same after completion
+notifications, allowing native writes to flush.
 Both use the existing atomic replacement and file synchronization. Save failures
 appear in chat and leave the last valid copy intact. Files are limited to 100 MB;
 oversized histories report a backup failure. The archive captures records the

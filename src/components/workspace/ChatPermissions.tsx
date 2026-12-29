@@ -1,5 +1,5 @@
 import { Ban, Check, FolderCheck, LockKeyhole, MessageSquare, Shield, ShieldAlert, ShieldCheck } from "lucide-react";
-import { durations, type ApprovalAction, type Decide, type Duration } from "../../services/settings/approvals";
+import { durations, durationsFor, type ApprovalAction, type Decide, type Duration } from "../../services/settings/approvals";
 import type { NativeEvent, Provider } from "../../services/chat/native";
 import type { CodingPermission } from "../../services/settings/agent";
 import WorkspaceSelect, { type WorkspaceOption } from "./WorkspaceSelect";
@@ -30,7 +30,7 @@ export default function ChatPermissions({ provider, permission, locked, full, bl
       value: "ask", label: "Ask for approval", icon: Shield, disabled: locked || (disabled && !(liveAccess && active && permission === "ask")),
       description: locked ? "Read only is enforced in Settings → Permissions."
         : codex ? "Edit project files. Ask for extra access."
-        : "Follow your Claude Code approval settings.",
+        : "Ask before editing files or using extra access.",
     },
     codex
       ? { value: "read-only", label: "Read only", icon: LockKeyhole, disabled, description: "Inspect files without editing them." }
@@ -43,11 +43,12 @@ export default function ChatPermissions({ provider, permission, locked, full, bl
     },
     ...(full && !active ? [{ value: "revoke", label: "Revoke saved full access", icon: Ban, disabled,
       description: "Full access is paused for this chat.", action: () => onChange("ask") }] : []),
-    ...(pending ? [{ value: "request", label: pending.label, description: pending.directory, disabled: true, group: "duration", icon: Shield }] : []),
-    ...(active && !pending ? [] : durations).map(option => ({
+    ...(pending ? [{ value: "request", label: pending.label, description: "A saved approval covers " + pending.covers, disabled: true, group: "duration", icon: Shield }] : []),
+    ...(pending ? durationsFor(pending) : active ? [] : durations).map(option => ({
       ...option, icon: icons[option.value], group: "duration", disabled: locked || permission === "read-only",
       checked: pending ? undefined : preferred === option.value,
-      description: pending ? option.description : option.value === preferred ? "Highlighted on new requests. " + option.description : option.description,
+      // Without a request, this only chooses the highlighted button.
+      description: pending ? option.description : option.value === preferred ? "Highlighted on new requests." : "Highlight this answer on new requests.",
       action: () => pending ? void onDecide(pending.request, option.value) : onPrefer(option.value),
     })),
     ...(pending ? [{ value: "decline", label: "Decline", group: "duration", icon: Ban,

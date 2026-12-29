@@ -34,6 +34,14 @@ for (const provider of ['codex', 'claude']) {
       await main.until(() => agents.requests().filter(entry => entry.kind === 'ran' && entry.command === 'npm test').length === 3, 'the third run', 20_000);
       await idle(main);
       assert.equal(last(world, 'ran').allowed, true);
+      // Nor with other arguments. A command that does more is a new question.
+      await agents.script([{ when: 'Run one test', steps: [{ run: 'npm test -- cart 2>&1 | tail -5', output: '1 passed', ask: true }, { run: 'npm test && rm -rf src', ask: true }, { say: 'Ran one test.' }] }]);
+      await send(main, 'Run one test');
+      await main.see({ ...approval, text: 'npm test && rm -rf src' }, 20_000);
+      assert.equal(last(world, 'ran').allowed, true);
+      await main.click({ ...button('Decline'), within: approval });
+      await idle(main);
+      assert.equal(last(world, 'ran').allowed, false);
     });
     step('changes files, which appear in the editor and the review', async world => {
       const { main, agents, project } = world;

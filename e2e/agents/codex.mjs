@@ -13,7 +13,9 @@ const models = [
   { model: 'gpt-7-codex-mini', displayName: 'GPT-7 Codex Mini', description: 'Small test model', isDefault: false, defaultReasoningEffort: 'low', supportedReasoningEfforts: efforts },
 ];
 
-if (args.includes('exec')) {
+if (args.includes('--version')) {
+  console.log(`codex-cli ${account('codex').version ?? '0.172.0'}`);
+} else if (args.includes('exec')) {
   let prompt = '';
   for await (const chunk of process.stdin.setEncoding('utf8')) prompt += chunk;
   const summary = readFileSync(args[args.indexOf('--output-schema') + 1], 'utf8').includes('"summary"');
@@ -46,7 +48,7 @@ function serve() {
     sandbox: { type: { 'danger-full-access': 'dangerFullAccess', 'read-only': 'readOnly' }[params.sandbox] ?? 'workspaceWrite', networkAccess: false } });
 
   let active, sequence = 0;
-  const waiting = new Map();
+  const waiting = new Map(), remembered = new Set();
   const request = (method, params) => new Promise((resolve, reject) => { const id = 'ask-' + ++sequence; waiting.set(id, { resolve, reject }); send({ id, method, params }); })
     .finally(() => send({ method: 'serverRequest/resolved', params: { threadId: params.threadId, requestId: 'ask-' + sequence } }));
 
@@ -84,7 +86,9 @@ function serve() {
       async edit({ path, before, after, ask, write }) {
         const item = { type: 'fileChange', id: randomUUID(), status: 'inProgress', changes: [{ path, kind: { type: before ? 'update' : 'add' }, diff: diff(before, after) }] };
         emit('item/started', { item });
-        const allowed = !ask || free || (await request('item/fileChange/requestApproval', { ...ids, itemId: item.id, reason: 'Change ' + path })).decision === 'accept';
+        const answer = !ask || free || remembered.has(path) ? 'accept' : (await request('item/fileChange/requestApproval', { ...ids, itemId: item.id, reason: 'Change ' + path })).decision;
+        if (answer === 'acceptForSession') remembered.add(path);
+        const allowed = /^accept/.test(answer);
         abort.signal.throwIfAborted();
         if (allowed) write();
         complete({ ...item, status: allowed ? 'completed' : 'declined' });

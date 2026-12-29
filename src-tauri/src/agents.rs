@@ -392,7 +392,8 @@ fn claude_maintenance_command(app: &tauri::AppHandle) -> Result<Command, String>
     let mut command = crate::provider_runtime::node()?;
     crate::claude_auth::configure(app, &mut command)?;
     let cli = crate::claude_auth::executable(app)?.ok_or("Connect Claude Code to install its official native executable.")?;
-    command.arg(script).env("BUILD_CLAUDE_EXECUTABLE", cli);
+    command.arg(script).env("BUILD_CLAUDE_RUNTIME", crate::provider_runtime::runtime_id(cli.as_os_str()))
+        .env("BUILD_CLAUDE_EXECUTABLE", cli);
     Ok(command)
 }
 
@@ -491,16 +492,20 @@ pub async fn agent_connect(
         let saving = Arc::clone(&client);
         tauri::async_runtime::spawn(async move {
             let mut reported = false;
-            let mut reported_activities = std::collections::HashMap::<String, Value>::new();
+            let mut again = true;
             loop {
-                tokio::select! {
-                    _ = saving.backup_wake.notified() => {},
-                    _ = tokio::time::sleep(Duration::from_secs(1)) => {},
-                }
+                let notified = tokio::select! {
+                    _ = saving.backup_wake.notified() => true,
+                    _ = tokio::time::sleep(Duration::from_secs(1)), if again => false,
+                };
+                // Codex records some activity without a notice, and the last records
+                // of a turn can follow its notice. An idle chat needs no checks.
+                let running = saving.artifact_writes.load(Ordering::SeqCst) && !saving.closed.load(Ordering::SeqCst);
+                again = running || notified;
                 let backup = saving.research_backup.lock().unwrap().clone();
                 if let Some(backup) = backup {
                     let result = tokio::task::spawn_blocking(move || {
-                        backup.checkpoint()?;
+                        if running { backup.follow()? } else { backup.checkpoint()? }
                         Ok::<_, String>(backup.activity_events())
                     })
                     .await;
@@ -508,14 +513,7 @@ pub async fn agent_connect(
                         Ok(Ok(events)) => {
                             reported = false;
                             for event in events {
-                                let key = format!(
-                                    "{}:{}",
-                                    event["params"]["threadId"], event["params"]["item"]["id"]
-                                );
-                                if reported_activities.get(&key) != Some(&event) {
-                                    reported_activities.insert(key, event.clone());
-                                    let _ = saving.events.send(event);
-                                }
+                                let _ = saving.events.send(event);
                             }
                         }
                         result if !reported => {
@@ -556,7 +554,7 @@ pub async fn agent_connect(
         return Err(error);
     }
     state.get(id, &root)?;
-    Ok(json!({"id":id, "modes":initialized["modes"], "supportsSteer":provider == "codex" || initialized["supportsSteer"] == true,
+    Ok(json!({"id":id, "modes":initialized["modes"], "claudeRuntime":initialized["claudeRuntime"], "supportsSteer":provider == "codex" || initialized["supportsSteer"] == true,
         "supportsFastMode":provider == "codex" || initialized["supportsFastMode"] == true,
         "supportsBrowser":provider == "codex" || initialized["supportsBrowser"] == true,
         "supportsHistory":provider == "codex" || initialized["supportsHistory"] == true,
@@ -1150,7 +1148,10 @@ pub async fn agent_request(
     {
         return Err("Codex could not enforce read-only testing. No test was started.".into());
     }
-    if assistant && method == "turn/start" { client.research_fresh.store(false, Ordering::SeqCst); }
+    if assistant && method == "turn/start" {
+        client.research_fresh.store(false, Ordering::SeqCst);
+        client.backup_wake.notify_one();
+    }
     if assistant && method == "thread/turns/list" {
         if let Some(backup) = client.research_backup.lock().unwrap().clone() {
             backup.supplement_history(&mut result);
@@ -1202,6 +1203,7 @@ pub async fn agent_request(
                     .lock()
                     .unwrap()
                     .replace(Arc::new(backup));
+                client.backup_wake.notify_one();
                 if let Some(previous) = previous {
                     tokio::task::spawn_blocking(move || previous.checkpoint())
                         .await
@@ -1284,6 +1286,7 @@ async fn attach_worker(client: &Client) -> Result<Value, String> {
     if client.worker.lock().unwrap().is_none() { return Ok(Value::Null); }
     let state = client.rpc("build/attach", json!({})).await?;
     client.artifact_writes.store(state["busy"] == true, Ordering::SeqCst);
+    client.backup_wake.notify_one();
     if state["busy"] == true { client.allow_tools(&json!({"mode": state["approvalMode"]})); } else { client.revoke_tools(); }
     if let Some(error) = state["persistenceError"].as_str() {
         let _ = client.events.send(json!({"method":"build/persistenceError","params":{"message":format!("Conversation backup failed: {error}")}}));

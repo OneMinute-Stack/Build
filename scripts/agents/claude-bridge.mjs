@@ -8,7 +8,7 @@ import { homedir } from 'node:os';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { sessionScope } from './claude-sessions.mjs';
-import { codingOptions } from './claude-coding.mjs';
+import { codingOptions, projectEdit } from './claude-coding.mjs';
 import { claudeInput } from './claude-input.mjs';
 import { assistantOptions, buildTools } from './claude-tools.mjs';
 import { randomUUID } from 'node:crypto';
@@ -73,7 +73,7 @@ function ask(method, params, signal) {
 }
 async function dispatch(method, params) {
   switch (method) {
-    case 'initialize': return { profile, board, modes, supportsSteer: true, supportsFastMode: true, supportsBrowser: true, supportsHistory: true, supportsTurnResult: true };
+    case 'initialize': return { profile, board, modes, claudeRuntime: process.env.BUILD_CLAUDE_RUNTIME, supportsSteer: true, supportsFastMode: true, supportsBrowser: true, supportsHistory: true, supportsTurnResult: true };
     case 'sessions/list':
       return sessionPage(listSessions, cwd, params.cursor, scope.matches);
     case 'session/read':
@@ -162,6 +162,7 @@ async function dispatch(method, params) {
               const decision = await ask('claude/permission', {
                 toolName, input, toolUseID: options.toolUseID,
                 reason: options.decisionReason, blockedPath: options.blockedPath,
+                projectEdit: projectEdit(input, options, cwd), onceOnly: options.suppressAlwaysAllowRule === true,
               }, options.signal);
               if (decision.behavior !== 'allow') return { behavior: 'deny', message: decision.message || 'Declined by the user.' };
               // Only question answers may alter the original tool input.

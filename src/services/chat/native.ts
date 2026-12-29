@@ -1,5 +1,6 @@
 import type { ContextReference } from "./workspaceContext";
 import { readAttachmentImage } from "../attachmentImages.ts";
+import { providerAccounts } from "../providerAccounts";
 import { displayPrompt, type CodeSelection } from "./codeContext.ts";
 import { Channel, invoke, isTauri } from "@tauri-apps/api/core";
 export type Provider = "codex" | "claude";
@@ -15,11 +16,16 @@ export type AgentConnection = { id: number; refreshBeforeQuery: boolean; request
 export async function connectAgent(workspace: string, provider: Provider, onEvent: (event: NativeEvent) => void, profile: "coding" | "research" | "design" = "coding", sessionId?: string, boardId?: string): Promise<AgentConnection> {
   if (!isTauri()) throw new Error("Native coding agents are available in the desktop app.");
   const events = new Channel<NativeEvent>(); events.onmessage = onEvent;
-  const { id, modes, supportsSteer, supportsFastMode, supportsTurnResult, supportsBrowser, supportsHistory } = await invoke<{ id: number; modes: string[] | null; supportsSteer: boolean; supportsFastMode: boolean; supportsTurnResult: boolean; supportsBrowser: boolean; supportsHistory: boolean }>("agent_connect", { workspace, provider, events, profile, sessionId, boardId });
+  const { id, modes, claudeRuntime, supportsSteer, supportsFastMode, supportsTurnResult, supportsBrowser, supportsHistory } = await invoke<{ id: number; modes: string[] | null; claudeRuntime: string | null; supportsSteer: boolean; supportsFastMode: boolean; supportsTurnResult: boolean; supportsBrowser: boolean; supportsHistory: boolean }>("agent_connect", { workspace, provider, events, profile, sessionId, boardId });
   return {
     id,
     // Detached workers cache their initial handshake across app updates.
-    refreshBeforeQuery: provider === "claude" && (supportsTurnResult === false || supportsFastMode === false || supportsSteer === false || profile === "coding" && (supportsBrowser === false || supportsHistory === false || !modes?.includes("full") || !modes.includes("verify"))),
+    get refreshBeforeQuery() {
+      if (provider !== "claude") return false;
+      const { runtime } = providerAccounts.claude.getSnapshot().account;
+      return (!!runtime && runtime !== claudeRuntime) || supportsTurnResult === false || supportsFastMode === false || supportsSteer === false ||
+        profile === "coding" && (supportsBrowser === false || supportsHistory === false || !modes?.includes("full") || !modes.includes("verify"));
+    },
     request: (method, params = {}) => invoke("agent_request", { workspace, connection: id, method, params }),
     respond: (requestId, result, fullAccess) => invoke("agent_respond", { workspace, connection: id, id: requestId, result, fullAccess }),
     close: () => invoke("agent_disconnect", { connection: id }),

@@ -5,6 +5,7 @@ import { useModalDialog } from "../../hooks/useModalDialog";
 import { useLightTheme } from "../../hooks/useWorkspaceAppearance";
 import { buildVersion } from "../../services/settings/updates";
 import notes from "../../services/settings/releaseNotes.json";
+import ProviderUpdates from "../providers/ProviderUpdates";
 import ReleaseLink from "./ReleaseLink";
 import "./ReleaseNotesDialog.css";
 
@@ -30,6 +31,7 @@ export default function ReleaseNotesDialog({ onClose }: { onClose: () => void })
       <div className="release-body">
         <div className="release-success"><CircleCheck aria-hidden="true" />Update installed</div>
         <h2 id="release-title">What’s new in Build {buildVersion}</h2>
+        <ProviderUpdates inline />
         {matchesVersion ? <>
           <div className="release-highlights">
             {notes.highlights.map(({ icon, title, description }) => {

@@ -35,16 +35,18 @@ export function claudeTurnMode(mode: string, text: string) {
   return grant.test(text) ? "acceptEdits" : mode;
 }
 
+const shells = ["Bash", "PowerShell"];
+
 // Shared by the Claude pre-tool hook and Build's approval handler. Sandboxed
 // shell execution must still respect the user's install and network choices.
-export const installsDependency = /\b(?:(?:npm|pnpm|yarn|bun|pip3?|cargo|uv|gem|composer)\s+(?:install|add|i|ci)|go\s+get)\b/i;
-export const downloadsData = /\b(?:curl|wget|git\s+(?:clone|pull|push|fetch))\b/i;
+export const installsDependency = /\b(?:(?:npm|pnpm|yarn|bun|pip3?|cargo|uv|gem|composer|winget|choco|scoop)\s+(?:install|add|i|ci)|go\s+get|Install-(?:Module|Package))\b/i;
+export const downloadsData = /\b(?:curl|wget|git\s+(?:clone|pull|push|fetch)|Invoke-(?:WebRequest|RestMethod)|iwr|irm|Start-BitsTransfer)\b/i;
 
 export function commandApproval(request: NativeEvent) {
   const p = request.params;
   if (p.questions?.length || p.input?.questions?.length) return;
   if (request.method === "item/commandExecution/requestApproval" && (!p.availableDecisions || p.availableDecisions.includes("accept"))) return { decision: "accept" };
-  if (request.method === "claude/permission" && p.toolName === "Bash") return { behavior: "allow" };
+  if (request.method === "claude/permission" && shells.includes(p.toolName)) return { behavior: "allow" };
 }
 
 // A running turn keeps its original sandbox. Answer only access requests the
@@ -59,7 +61,7 @@ export function fullAccessApproval(request: NativeEvent) {
     return { decision: "accept" };
   }
   if (request.method === "claude/permission" && [
-    "Read", "Glob", "Grep", "Edit", "MultiEdit", "Write", "NotebookEdit", "PowerShell", "WebFetch", "WebSearch",
+    "Read", "Glob", "Grep", "Edit", "MultiEdit", "Write", "NotebookEdit", "WebFetch", "WebSearch", "SandboxNetworkAccess",
   ].includes(p.toolName)) return { behavior: "allow" };
   return commandApproval(request);
 }
@@ -69,11 +71,11 @@ export function declinedRequest(request: NativeEvent, preferences: Preferences) 
   if (!["claude/permission", "item/commandExecution/requestApproval", "item/permissions/requestApproval"].includes(request.method)) return;
   const p = request.params ?? {};
   const claude = request.method === "claude/permission";
-  const command = request.method === "item/commandExecution/requestApproval" || (claude && p.toolName === "Bash");
+  const command = request.method === "item/commandExecution/requestApproval" || (claude && shells.includes(p.toolName));
   const text = command ? String(p.command ?? p.input?.command ?? "") : "";
   if (preferences.install === "Decline" && installsDependency.test(text)) return "Dependency installation";
   if (preferences.network === "Decline" && (
-    (claude && ["WebFetch", "WebSearch"].includes(p.toolName)) || p.networkApprovalContext ||
+    (claude && ["WebFetch", "WebSearch", "SandboxNetworkAccess"].includes(p.toolName)) || p.networkApprovalContext ||
     p.permissions?.network?.enabled || downloadsData.test(text)
   )) return "Network access";
 }

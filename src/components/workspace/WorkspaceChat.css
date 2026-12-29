@@ -27,6 +27,8 @@
 .workspace-chat-settings .workspace-select > button span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .workspace-chat-settings .workspace-select > button svg { width: 12px; height: 12px; flex-shrink: 0; }
 .workspace-chat-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+/* The shield, only while full access is active. */
+.workspace-chat-actions .workspace-select[data-value="full"] > button svg { color: color-mix(in srgb, var(--ws-delete-bg) 56%, var(--ws-text)); }
 .voice-dictation { display: flex; align-items: center; gap: 6px; color: var(--ws-muted); font: inherit; }
 .workspace-chat .voice-dictation .voice-waveform { width: clamp(80px, 24cqw, 144px); height: 28px; overflow: hidden; color: var(--ws-muted); mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent); }
 .voice-dictation > .agent-spinner { width: 16px; height: 16px; }

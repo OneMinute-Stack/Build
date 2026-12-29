@@ -7,6 +7,7 @@ mod background;
 mod provider_install;
 mod provider_login;
 mod provider_runtime;
+mod provider_updates;
 mod claude_auth;
 mod claude_plan_usage;
 mod profile;
@@ -172,6 +173,7 @@ pub fn run() {
         })
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(updates::Updates::default())
+        .manage(provider_updates::Updates::default())
         .plugin(tauri_plugin_dialog::init())
         .plugin(native_ui::opener())
         .plugin(native_ui::clipboard())
@@ -194,6 +196,7 @@ pub fn run() {
                 storage::storage_transfer,
                 desktop::desktop_launch,
                 updates::build_update,
+                provider_updates::provider_updates,
                 devices::device_engine,
                 phones::phone_engine,
                 phones::phone_cancel,

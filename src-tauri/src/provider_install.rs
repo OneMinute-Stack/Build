@@ -1,4 +1,4 @@
-//! Installs a provider's official command-line tool when Connect needs it.
+//! Installs and updates Build’s private copies of the official agent programs.
 use crate::{
     provider_login::{Attempt, Progress, Step, finish},
     provider_runtime::{Provider, native, node, script},
@@ -119,16 +119,24 @@ where
         }
     };
     if !provider.is_managed(base) {
+        // An update can still be downloading. Reuse the working program for sign-in.
+        if provider.previous(base).is_some() {
+            if let Ok(found) = checked().await { return Ok(found); }
+        }
         for program in provider.installed() {
             if provider.choose(base, &program).is_err() { break; }
             if let Ok(found) = checked().await { return Ok(found); }
         }
-        install(provider, app, base, attempt).await?;
+        install(provider, app, base, |progress| attempt.report(progress), attempt.stopped()).await?;
     }
     checked().await
 }
 
-async fn install(provider: Provider, app: &tauri::AppHandle, base: &Path, attempt: &Attempt) -> Result<(), String> {
+pub(crate) async fn install(
+    provider: Provider, app: &tauri::AppHandle, base: &Path,
+    report: impl Fn(Progress), stopped: impl Future<Output = ()>,
+) -> Result<(), String> {
+    tokio::pin!(stopped);
     let failed = |error: io::Error| explain(provider, reason(&error));
     let root = base.join("providers");
     fs::create_dir_all(&root).map_err(failed)?;
@@ -137,6 +145,7 @@ async fn install(provider: Provider, app: &tauri::AppHandle, base: &Path, attemp
     if lock.try_lock().is_err() {
         return Err(format!("Another copy of Build is installing {}. Wait until it finishes, then try again.", provider.title()));
     }
+    if provider.is_managed(base) { return Ok(()); }
     let package = provider.package();
     let archive = root.join(format!(".download-{}-{}.tgz", provider.name(), package.version));
     remove_leftovers(&root, provider, &archive);
@@ -158,7 +167,7 @@ async fn install(provider: Provider, app: &tauri::AppHandle, base: &Path, attemp
         while let Ok(Some(line)) = lines.next_line().await {
             let Ok(message) = serde_json::from_str::<Value>(&line) else { continue };
             match message["step"].as_str() {
-                Some("downloading") => attempt.report(Progress {
+                Some("downloading") => report(Progress {
                     step: Step::Downloading,
                     received: message["received"].as_u64().unwrap_or(0),
                     total: message["total"].as_u64().unwrap_or(0),
@@ -166,7 +175,7 @@ async fn install(provider: Provider, app: &tauri::AppHandle, base: &Path, attemp
                     waiting: message["waiting"] == true,
                     link: None,
                 }),
-                Some("installing") => attempt.report(Step::Installing),
+                Some("installing") => report(Step::Installing.into()),
                 Some("done") => return Ok(()),
                 _ => return Err(explain(provider, message["error"].as_str().unwrap_or(""))),
             }
@@ -175,13 +184,13 @@ async fn install(provider: Provider, app: &tauri::AppHandle, base: &Path, attemp
     };
     let result = tokio::select! {
         result = read => result,
-        _ = attempt.stopped() => Err(String::new()),
+        _ = &mut stopped => Err(String::new()),
     };
     finish(&mut child).await;
     result?;
     tokio::select! {
-        result = installation.publish(BUSY_LIMIT, || attempt.report(Progress { waiting: true, ..Step::Installing.into() })) => result.map_err(|error| explain(provider, if busy(&error) { "busy" } else { reason(&error) }))?,
-        _ = attempt.stopped() => return Err(String::new()),
+        result = installation.publish(BUSY_LIMIT, || report(Progress { waiting: true, ..Step::Installing.into() })) => result.map_err(|error| explain(provider, if busy(&error) { "busy" } else { reason(&error) }))?,
+        _ = &mut stopped => return Err(String::new()),
     }
     let _ = fs::remove_file(archive);
     Ok(())

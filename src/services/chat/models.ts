@@ -10,6 +10,11 @@ export function usesFastMode(model: HarnessModel | undefined, choices: FastModeC
 }
 // The native side keeps the lists for all windows. A cleared one is read again at the next lookup.
 const cleared = new Set<Provider>();
+// Some Claude catalogs label an alias just "Opus" even when they report its version.
+function claudeName({ name, resolvedModel }: HarnessModel) {
+  const match = /^claude-(opus|sonnet|haiku|fable)-(\d+)-(\d{1,2})(?:-\d{8})?$/.exec(resolvedModel ?? "");
+  return match && name.toLowerCase() === match[1] ? `${name} ${match[2]}.${match[3]}` : name;
+}
 // Older adapters listed Claude aliases even without credentials. Only accept
 // the checked catalog and restore the original SDK ID before using a model.
 export function availableModels(models: HarnessModel[]) {
@@ -17,7 +22,7 @@ export function availableModels(models: HarnessModel[]) {
     if (model.provider !== "claude") return [model];
     const prefix = "claude:";
     if (!model.id.startsWith(prefix) || model.id.length === prefix.length) return [];
-    return [{ ...model, id: model.id.slice(prefix.length) }];
+    return [{ ...model, id: model.id.slice(prefix.length), name: claudeName(model) }];
   });
 }
 // A list may exist while signed out, so the account comes first. When it changes, every

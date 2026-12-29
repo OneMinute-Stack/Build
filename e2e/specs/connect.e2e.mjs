@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { chmodSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { copied, go, journey, watch } from '../lib/journey.mjs';
+import { ask, asked, pickModel, showChat } from '../lib/chat.mjs';
 import { exe } from '../lib/paths.mjs';
 
 const button = name => ({ role: 'button', name });
@@ -143,6 +144,38 @@ journey('Existing agents', { ...nothing, project: false }, step => {
     await main.click(button('Cancel Codex sign-in'));
     await main.see(button('Connect Codex'));
     await nothingRuns(main, app);
+  });
+});
+
+journey('Older Claude Code', { installed: ['codex'] }, step => {
+  step('upgrades Claude Code for an open chat without signing out or changing the external installation', async ({ app, main, agents }) => {
+    const folder = join(app.home, '.local', 'bin');
+    await agents.setAccount('claude', { oldExecutable: join(folder, 'claude' + exe) });
+    await agents.place('claude', folder);
+    await app.invoke('claude_auth_status', { again: true });
+    await showChat(main);
+    await pickModel(main, /^Opus 5\.5$/);
+    await ask(main, 'Before updating');
+    const first = asked(agents, 'claude', 'turn').at(-1);
+    assert.equal(first.executable, join(folder, 'claude' + exe));
+    await go(app, 'Profile');
+    await main.click(button('Connected accounts'));
+    await main.see('claude@example.com');
+    assert.deepEqual(app.services.state.download.requests, []);
+    const update = button('Update Claude Code for Build');
+    await main.click(update);
+    await main.gone(update, 20_000);
+    assert.deepEqual(app.services.state.download.requests, [0]);
+    assert.ok(providers(app).some(name => name.startsWith('claude-')));
+    assert.ok(existsSync(join(folder, 'claude' + exe)));
+    await main.see('claude@example.com');
+    assert.equal(agents.started('claude').includes('auth login'), false);
+    await main.click(button('Close Profile'));
+    await main.see({ ...button('Chat model'), text: 'Opus 5.6' });
+    await ask(main, 'After updating');
+    const next = asked(agents, 'claude', 'turn').at(-1);
+    assert.equal(next.session, first.session);
+    assert.equal(next.executable, join(app.data, 'providers', providers(app).find(name => name.startsWith('claude-')), 'claude' + exe));
   });
 });
 
