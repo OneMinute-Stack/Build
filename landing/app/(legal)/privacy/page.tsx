@@ -1,7 +1,7 @@
 export const metadata = {
   alternates: { canonical: "/privacy" },
   title: "Privacy Policy | OneMinute Build",
-  description: "How OneMinute Build handles project data, AI requests, voice recordings and usage analytics.",
+  description: "How OneMinute Build handles project data, AI requests, voice recordings, usage analytics and crash reports.",
 };
 
 export default function PrivacyPage() {
@@ -40,6 +40,28 @@ export default function PrivacyPage() {
         To opt out, open Settings → Privacy &amp; Data and turn off Usage analytics.
         This clears the local ID and unsent totals. Reports already delivered
         remain unaffected.
+      </p>
+
+      <h2>Crash reports</h2>
+      <p>
+        Release versions enable crash reports by default. Build shows this setting
+        before it sends the first report. A report is sent when Build crashes, does
+        not start, cannot update or has an error in its interface. It includes the
+        type of error, its position in Build’s own code, the time, the Build version,
+        the operating system and its version, the processor type and a random ID.
+        On macOS it also says whether the app is signed. The ID is different from
+        the one used for usage analytics. Reports exclude your code, file names,
+        prompts, audio, transcripts and account details.
+      </p>
+      <p>
+        To opt out, open Settings → Privacy &amp; Data and turn off Crash reports.
+        This deletes the ID and all unsent reports on your device. Reports already
+        delivered remain unaffected.
+      </p>
+      <p>
+        To prevent abuse, our server counts how many usage and crash reports come
+        from one network. For this it keeps a scrambled form of the network address
+        until the end of the day (UTC). It is not added to the reports.
       </p>
     </>
   );

@@ -12,7 +12,7 @@ import AccentColorSetting from "./AccentColorSetting";
 import { buildVersion } from "../../services/settings/updates";
 import type { useBuildUpdates } from "../../hooks/useBuildUpdates";
 import { Choice, Group, Row, Select, SettingsContext, Switch, Toggle } from "./Controls";
-import { useTelemetryPreference } from "../../hooks/useTelemetry";
+import { useCrashReports, useTelemetryPreference } from "../../hooks/useReportSetting";
 import { clearModelCache } from "../../services/chat/models";
 import { clearRecentProjects } from "../../hooks/useRecentProjects";
 import { clearBrowserHistory } from "../../services/browserHistory";
@@ -197,6 +197,7 @@ export function IntelligenceSettings() {
 }
 export function PrivacySettings({ onHistory }: { onHistory: () => void }) {
   const analytics = useTelemetryPreference();
+  const reports = useCrashReports();
   return <>
     {isTauri() && <StorageManager />}
     <Group title="Local data">
@@ -205,8 +206,9 @@ export function PrivacySettings({ onHistory }: { onHistory: () => void }) {
       <Row title="Browser activity" description="Remove recently visited sites from Build’s browser home."><Action label="Clear activity" run={clearBrowserHistory} confirm /></Row>
     </Group>
     <Group title="Conversation history"><Row title="Coding chats" description="Review saved conversations or delete individual sessions from chat history."><button className="pref-action" onClick={onHistory}>Manage chats</button></Row></Group>
-    <Group title="Telemetry"><Row title="Usage analytics" description="Share a random installation ID, operating system, Build version, the date analytics was enabled and daily active time. No chats, code, files, audio or account details. Pauses in the background and after one minute without interaction. Turning off clears unsent analytics on this device."><Switch label="Usage analytics" checked={analytics.enabled} disabled={!analytics.ready || analytics.saving} onChange={value => void analytics.change(value)} /></Row>
-      {analytics.error && <p role="status">{analytics.error}</p>}
+    <Group title="Telemetry"><Row title="Usage analytics" description="Share a random installation ID, operating system, Build version, the date analytics was enabled and daily active time. No chats, code, files, audio or account details. Pauses in the background and after one minute without interaction. Turning off clears unsent analytics on this device."><Switch label="Usage analytics" checked={analytics.value} disabled={!analytics.ready || analytics.saving} onChange={value => void analytics.change(value)} /></Row>
+      <Row title="Crash reports" description="Report crashes, errors in Build’s interface, and failed starts and updates. Shares the type of error, its position in Build’s code, the Build version, operating system, processor type and a random ID. No chats, code, file names or account details. Turning off deletes unsent reports on this device."><Switch label="Crash reports" checked={reports.value.enabled} disabled={!reports.ready || reports.saving} onChange={value => void reports.change(value)} /></Row>
+      {[analytics.error, reports.error].filter(Boolean).map(error => <p role="status" key={error}>{error}</p>)}
     </Group>
   </>;
 }

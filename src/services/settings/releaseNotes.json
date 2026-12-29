@@ -1,34 +1,34 @@
 {
-  "version": "0.1.2",
+  "version": "0.1.3",
   "highlights": [
     {
-      "icon": "restart",
-      "title": "Smoother long chats",
-      "description": "Keep scrolling and typing while answers stream in Coding, Research and Design."
-    },
-    {
-      "icon": "download",
-      "title": "Automatic agent updates",
-      "description": "Build updates its copies of Claude Code and Codex in the background. It reuses a matching or newer local version before downloading anything."
-    },
-    {
       "icon": "files",
-      "title": "Clearer permissions",
-      "description": "See what a saved approval covers and choose how long it applies. The shield turns muted red when Full Access is active."
+      "title": "Crash reports",
+      "description": "Build can now report crashes, errors in its interface, and failed starts and updates, so we can fix them sooner. Reports never include your chats, code, file names or account details."
+    },
+    {
+      "icon": "check",
+      "title": "Your choice",
+      "description": "Build asks before it sends the first report. You can change your choice at any time in Settings → Privacy & Data."
+    },
+    {
+      "icon": "restart",
+      "title": "Recover from a broken window",
+      "description": "If the interface runs into a problem, Build now shows what happened and lets you reload the window."
     }
   ],
   "details": [
     {
-      "title": "Claude model versions",
-      "description": "The model picker shows Opus 5.6 and Sonnet 5.6 when Claude Code makes them available to your account."
+      "title": "Fewer usage reports",
+      "description": "When usage analytics is on, Build sends about two reports a day instead of one every five minutes."
     },
     {
-      "title": "Download progress",
-      "description": "Track each agent’s download percentage, size and estimated time remaining. Interrupted downloads resume the next time you open Build."
+      "title": "Reports that cannot be sent",
+      "description": "They wait on your computer for up to seven days and are then deleted. Turning crash reports off deletes them immediately."
     },
     {
-      "title": "Less background work",
-      "description": "Research and Design read only new Codex activity during a reply and refresh the project backup when the reply finishes."
+      "title": "More reliable on Windows",
+      "description": "Build loads a window again if it stays empty, and keeps trying to save for a moment when another program is using the file."
     }
   ]
 }

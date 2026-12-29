@@ -68,7 +68,7 @@ fn write_marker(path: &std::path::Path) -> Result<(), String> {
     let mut file = tempfile::NamedTempFile::new_in(path.parent().ok_or("Invalid marker path")?)
         .map_err(|e| e.to_string())?;
     file.write_all(b"1").map_err(|e| e.to_string())?;
-    file.persist(path).map_err(|e| e.to_string())?;
+    crate::saved_file::replace(file, path).map_err(|e| e.to_string())?;
     Ok(())
 }
 // Read-only lookup used by background loaders. Missing storage is normal.
@@ -359,7 +359,7 @@ fn write_board(dir: &std::path::Path, board: &Value) -> Result<(), String> {
     let mut file = tempfile::NamedTempFile::new_in(&dir).map_err(|e| e.to_string())?;
     file.write_all(&data).map_err(|e| e.to_string())?;
     file.as_file().sync_all().map_err(|e| e.to_string())?;
-    file.persist(&destination).map_err(|e| e.to_string())?;
+    crate::saved_file::replace(file, &destination).map_err(|e| e.to_string())?;
     if let Some(previous) = previous {
         if previous != destination {
             fs::remove_file(previous).map_err(|e| e.to_string())?;
@@ -437,7 +437,7 @@ pub fn research_session(
             file.write_all(&serde_json::to_vec_pretty(&value).map_err(|e| e.to_string())?)
                 .map_err(|e| e.to_string())?;
             file.as_file().sync_all().map_err(|e| e.to_string())?;
-            file.persist(path).map_err(|e| e.to_string())?;
+            crate::saved_file::replace(file, path).map_err(|e| e.to_string())?;
             Ok(value)
         } else {
             Ok(previous)

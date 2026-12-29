@@ -15,27 +15,30 @@ pub fn load_key(origin: &str, authorize: bool) -> Result<Ed25519KeyPair, &'stati
     Ed25519KeyPair::from_pkcs8(&bytes).map_err(|_| "credential-key")
 }
 
+/// Signed by an Apple developer, not only for this computer.
+#[cfg(target_os = "macos")]
+pub fn is_signed() -> bool {
+    use security_framework::os::macos::code_signing::{Flags, SecCode, SecRequirement};
+    "anchor apple generic and certificate leaf[subject.OU] exists"
+        .parse::<SecRequirement>()
+        .and_then(|requirement| SecCode::for_self(Flags::NONE)?.check_validity(Flags::NONE, &requirement))
+        .is_ok()
+}
+
 #[cfg(all(target_os = "macos", not(feature = "e2e")))]
 fn read_or_create(
     service: &str,
     account: &str,
     authorize: bool,
 ) -> Result<Zeroizing<Vec<u8>>, &'static str> {
-    use security_framework::os::macos::{
-        code_signing::{Flags, SecCode, SecRequirement},
-        keychain::{SecKeychain, SecPreferencesDomain},
-    };
+    use security_framework::os::macos::keychain::{SecKeychain, SecPreferencesDomain};
     // An ad hoc signature is bound to a single code hash. Do not create another
     // installation credential that the next rebuild will be unable to read.
-    let requirement: SecRequirement =
-        "anchor apple generic and certificate leaf[subject.OU] exists"
-            .parse()
-            .map_err(|_| "credential-signing")?;
-    SecCode::for_self(Flags::NONE)
-        .and_then(|code| code.check_validity(Flags::NONE, &requirement))
-        .map_err(|_| "credential-signing")?;
+    if !is_signed() {
+        return Err("credential-signing");
+    }
 
-    // SESSION serializes these process-wide interaction settings. Only an
+    // The session's lock serializes these process-wide interaction settings. Only an
     // explicit recovery click permits macOS to authorize an existing item.
     let _interaction =
         if !authorize && SecKeychain::user_interaction_allowed().map_err(store_error)? {

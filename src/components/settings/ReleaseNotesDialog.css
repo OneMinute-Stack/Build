@@ -47,6 +47,7 @@
 .release-notes h2 { margin: 8px 0 24px; font-size: var(--ui-text-24); line-height: 1.22; letter-spacing: -.035em; font-weight: 600; }
 .release-notes h3 { margin: 0; font-size: var(--ui-text-14); line-height: 1.4; letter-spacing: -.012em; font-weight: 600; }
 .release-notes p { margin: 3px 0 0; color: color-mix(in srgb, var(--ws-muted) 65%, var(--ws-text)); }
+.release-body > p + p { margin-top: 12px; }
 .release-highlights { display: grid; gap: 20px; }
 .release-highlights > div { display: grid; grid-template-columns: 20px 1fr; gap: 13px; }
 .release-highlights svg { color: var(--ws-accent); width: 18px; height: 18px; margin-top: 1px; stroke-width: 1.7; }
@@ -57,3 +58,6 @@
 .release-notes [aria-expanded="true"] svg { transform: rotate(180deg); }
 .release-notes .release-done { min-width: 84px; margin-left: auto; background: var(--ws-accent); color: var(--ws-bg); font-weight: 600; }
 .release-notes .release-done:hover { background: var(--ws-accent); filter: brightness(1.06); }
+/* Neutral like Continue in onboarding: white in the dark theme, black in the light one. */
+.release-notes .reports-send, .release-notes .reports-send:hover { background: var(--ws-text); color: var(--ws-bg); filter: none; }
+.release-notes .reports-send:hover { opacity: .9; }

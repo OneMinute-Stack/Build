@@ -23,6 +23,10 @@ pub fn plugin() -> tauri::plugin::TauriPlugin<tauri::Wry> {
     tauri::plugin::Builder::new("webview-boundary")
         .on_navigation(|webview, url| {
             if crate::desktop::is_ide(webview.label()) {
+                #[cfg(feature = "e2e")]
+                if !crate::e2e::startup::navigation(webview.label(), url) {
+                    return false;
+                }
                 trusted_url(webview.app_handle(), url) || creative_preview_url(url)
             } else {
                 let browser = webview.label().starts_with("browser-");
@@ -37,8 +41,10 @@ pub fn plugin() -> tauri::plugin::TauriPlugin<tauri::Wry> {
             if crate::desktop::is_ide(webview.label()) {
                 allow_microphone(&webview);
             }
-            #[cfg(not(target_os = "linux"))]
-            let _ = webview;
+            crate::diagnostics::interface(&webview);
+            if crate::desktop::is_ide(webview.label()) {
+                crate::first_load::watch(&webview);
+            }
         })
         .build()
 }

@@ -84,7 +84,7 @@ build with the updater public key.
 
    | Prefix | What runs |
    | --- | --- |
-   | `[ci]` | Tests on all three operating systems |
+   | `[ci]` | Tests on Windows and Linux |
    | `[ci windows]`, `[ci linux]`, `[ci macos]` | Tests on the specified system |
    | `[release windows]`, `[release linux]` | Tests, signing and publishing for that system on `master` |
    | `[release windows-linux]` | Windows and Linux in parallel on `master` |
@@ -231,7 +231,10 @@ Opened projects' environment files are never consulted.
 
 Rust creates an installation-specific Ed25519 key at runtime and persists it in
 macOS Keychain, Windows Credential Manager, or Linux Secret Service using `keyring`.
-If secure storage fails, network authentication fails; there is no plaintext fallback.
+If secure storage fails, voice authentication fails; there is no plaintext fallback.
+Usage analytics and crash reports use a second key, unrelated to the first one. It is a
+file that only the user can read, because broken credential stores and unsigned macOS
+builds must be able to report too. Its tokens cannot use voice.
 The private key never goes to the frontend or server. A signed one-use challenge
 obtains a five-minute scoped access token, renewed automatically using the same key.
 Tokens stay in memory; signed requests bind the token, URL, method, content type,
@@ -298,8 +301,9 @@ This is an approximate active-use metric, not exact attention measurement; passi
 reading after the idle cutoff and interactions inside isolated embedded webviews
 can be undercounted. Multiple IDE windows in the same process do not multiply time.
 
-Changed totals are sent at most every five minutes, plus the initial first-launch
-report. A small local JSON file retains up to seven UTC days of totals for offline
+Every report is a stored row, so there are few of them: one at the first launch, one
+when a day first has active time, and the day's final total when Build runs on a later
+day. The total of someone's last day is therefore too low. A small local JSON file retains up to seven UTC days of totals for offline
 retry, saves every thirty seconds and on normal exit, and never stores input events.
 Abrupt termination can lose the last thirty seconds. The Worker forwards each report
 to the OML v2 endpoint and returns HTTP 202 after a successful response.
@@ -320,6 +324,45 @@ are necessarily visible to the receiving infrastructure but are not added to
 analytics payloads; hosting/proxy access-log retention is configured separately.
 First launches estimate installations, not unique people or installer downloads.
 Download counts must come from the release host/CDN.
+
+### Crash reports
+
+`src-tauri/src/diagnostics/` reports problems that the user cannot easily report, through
+the same backend's `POST /v1/diagnostics` route:
+
+| Problem | How it is found |
+| --- | --- |
+| Failed start | A panic before the interface answers, a start that never finished, or no interface after 60 seconds |
+| Crash | A panic, or a session file that a closed Build should have removed |
+| Interface process stopped | The system's WebView reports it |
+| Interface error | An error that nothing handled, or one that replaced the page |
+| Failed update | The download, its signature or the installation failed, or the version did not change |
+
+A report has a fixed problem name, the time, Build and system version, processor type,
+whether a macOS build is signed, the last step of the start and, if known, the position
+in Build's or a library's code and a Windows error code. Error texts are left out, because
+they can contain anything. The only exception are texts written in the source code itself.
+`event.rs` checks these rules before a report is saved, and the backend checks them again.
+A random key signs the reports. The backend turns it into an ID that cannot be connected
+to usage analytics in the logs.
+
+Reports wait as small files in the app's local data folder under `diagnostics`: at most
+200, for up to seven days. One background thread sends them in batches 20 seconds after
+the start. It sleeps while there is nothing to send, and waits from one minute up to six
+hours after a failure. A start that fails tries to send its report at once, for up to three
+seconds. The same problem is reported once per session, and a session reports at most 20.
+
+Crash reports are on by default in release builds and off in development. Nothing is sent
+until the setting was on screen, in the introduction or in a one-time notice. Change it in
+**Settings → Privacy & Data → Crash reports**. Turning it off deletes waiting reports and
+the key.
+
+- A forced quit looks like a crash without a panic, so `unexpected_exit` is only a warning.
+  A restart or power loss of the computer is recognized and not reported.
+- Crashes in native libraries end the process without a panic. They are noticed at the next
+  start, without a position.
+- To add a problem, call `diagnostics::report` with an existing kind and a new fixed name.
+  A new kind also needs an entry in `backend/worker/diagnostics.ts`. Deploy that first.
 
 ## Connecting agents
 

@@ -16,6 +16,9 @@ mod build_backend;
 mod installation_auth;
 mod installation_credentials;
 mod telemetry;
+mod diagnostics;
+mod first_load;
+mod saved_file;
 mod desktop;
 mod updates;
 mod devices;
@@ -73,6 +76,7 @@ fn shutdown(app: &tauri::AppHandle) {
     #[cfg(target_os = "macos")]
     app.state::<phones::Phones>().close();
     telemetry::save(app);
+    diagnostics::finish();
     for agents in app.state::<window_state::WindowStates<agents::Agents>>().values() { agents.close(); }
     app.state::<terminal::Terminals>().close_window(None);
     background::stop();
@@ -88,12 +92,18 @@ fn app_context() -> tauri::Context<tauri::Wry> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let app = tauri::Builder::default()
+    diagnostics::begin(diagnostics::Role::App);
+    let app = tauri::Builder::default();
+    #[cfg(target_os = "macos")]
+    let app = app.on_web_content_process_terminate(diagnostics::process_ended);
+    let app = app
         .manage(desktop::Desktop::default())
         .manage(devices::Devices::default())
         .manage(device_preview::Control::default())
         .manage(phones::Phones::default())
         .setup(|app| {
+            diagnostics::reach(diagnostics::Phase::Window);
+            diagnostics::startup(app.handle());
             #[cfg(target_os = "macos")]
             dock::install(app.handle())?;
             telemetry::start(app.handle());
@@ -130,9 +140,13 @@ pub fn run() {
             if window.label() == "main" {
                 e2e::startup::trace(&format!("main page {:?}", payload.event()));
             }
+            if window.label() == "main" && matches!(payload.event(), tauri::webview::PageLoadEvent::Finished) {
+                diagnostics::reach(diagnostics::Phase::Page);
+            }
             if desktop::is_ide(window.label())
                 && matches!(payload.event(), tauri::webview::PageLoadEvent::Started)
             {
+                first_load::started(window.label());
                 #[cfg(target_os = "macos")]
                 native_drop::install(window);
                 window.state::<device_preview::Control>().close(window.label());
@@ -269,6 +283,9 @@ pub fn run() {
                 voice::voice_prepare,
                 telemetry::telemetry_pulse,
                 telemetry::telemetry_settings,
+                diagnostics::diagnostics_ready,
+                diagnostics::diagnostics_error,
+                diagnostics::diagnostics_settings,
                 auth::codex_models,
                 harness_models::claude_models,
                 auth::codex_login,

@@ -1,5 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
-import { type Env, HttpError, MAX_SECONDS, VOICE_DAILY_SECONDS, VOICE_WEEKLY_SECONDS, now } from "./protocol.ts";
+import { DAILY_LOGS, type Env, HttpError, MAX_SECONDS, VOICE_DAILY_SECONDS, VOICE_WEEKLY_SECONDS, now } from "./protocol.ts";
 
 type Entry = { value: number; expires: number };
 const CLEANUP_INTERVAL_MS = 5 * 60_000;
@@ -43,6 +43,9 @@ export class Guard extends DurableObject<Env> {
         voice?: boolean;
         ticket?: string;
         seconds?: number;
+        kind?: keyof typeof DAILY_LOGS;
+        address?: string;
+        logs?: number;
       };
       const time = now(),
         day = Math.floor(time / 86400),
@@ -52,6 +55,13 @@ export class Guard extends DurableObject<Env> {
         if (input.action === "token") {
           this.take(`proof:${input.replay}`, 1, 1, time + 120, time);
           this.take(`challenge:${input.nonce}`, 1, 1, time + 120, time);
+        } else if (input.action === "logs") {
+          const limits = DAILY_LOGS[input.kind!], logs = input.logs!, tomorrow = (day + 1) * 86400;
+          this.take(`proof:${input.replay}`, 1, 1, time + 120, time);
+          // A refused request rolls all of these back.
+          this.take(`${input.kind}-address:${input.address}:${day}`, logs, limits.address, tomorrow, time);
+          this.take(`${input.kind}-installation:${input.id}:${day}`, logs, limits.installation, tomorrow, time);
+          this.take(`${input.kind}-total:${day}`, logs, limits.total, tomorrow, time);
         } else if (input.action === "admit") {
           this.take(`proof:${input.replay}`, 1, 1, time + 120, time);
           if (input.voice) {

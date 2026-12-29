@@ -88,6 +88,8 @@ async function keepCommands(app) {
 /** Skip the introduction and collect interface errors from here on. */
 export async function prepare(app) {
   await watch(app);
+  // Build asks again if someone leaves before this setting was on screen.
+  await app.main.see({ role: 'switch', name: /Send crash reports/ });
   await app.main.click({ role: 'button', name: 'Skip' });
   await app.main.see({ role: 'button', name: /Open a project/ });
 }

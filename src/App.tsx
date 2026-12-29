@@ -9,6 +9,7 @@ import { useClaudeAuth } from "./hooks/useClaudeAuth";
 import OnboardingPage from "./pages/OnboardingPage";
 import HomePage from "./pages/HomePage";
 import ProviderUpdates from "./components/providers/ProviderUpdates";
+import CrashReportsNotice from "./components/settings/CrashReportsNotice";
 import ReleaseNotesDialog from "./components/settings/ReleaseNotesDialog";
 import { hasInstalledUpdate, rememberInstalledVersion } from "./services/settings/updates";
 import { useNativeShortcutContext } from "./hooks/useNativeShortcuts";
@@ -17,13 +18,17 @@ import { useInterfaceTypography } from "./hooks/useInterfaceTypography";
 import { useInterfaceAccent } from "./hooks/useInterfaceAccent";
 import { useIdeZoom } from "./hooks/useIdeZoom";
 import { useTelemetry } from "./hooks/useTelemetry";
+import { useCrashReports } from "./hooks/useReportSetting";
+import { reportReady } from "./services/errorReports";
 import "./App.css";
 
 const onboardingKey = "oms.ide.onboarding-complete";
 const WorkspacePage = lazy(() => import("./pages/WorkspacePage"));
 
 export default function App() {
+  useEffect(reportReady, []);
   useTelemetry();
+  const reports = useCrashReports();
   useIdeZoom();
   useInterfaceTypography();
   useInterfaceAccent();
@@ -72,6 +77,7 @@ export default function App() {
     if (!previewOnboarding) saveLocalState(onboardingKey, true);
     setPreviewOnboarding(false);
     setOnboarded(true);
+    reports.accept();
   }
 
   if (launch.restoring && !previewOnboarding)
@@ -82,10 +88,13 @@ export default function App() {
     );
   if (showTour)
     return (
-      <><OnboardingPage auth={auth} claude={claude} onFinish={finishOnboarding} /><ProviderUpdates /></>
+      <><OnboardingPage auth={auth} claude={claude} reports={reports} onFinish={finishOnboarding} /><ProviderUpdates /></>
     );
   // Let startup trust prompts and any denial message finish first.
-  const notes = showNotes && !launch.error ? <ReleaseNotesDialog onClose={() => setShowNotes(false)} /> : <ProviderUpdates />;
+  const notes = launch.error ? <ProviderUpdates />
+    : showNotes ? <ReleaseNotesDialog onClose={() => setShowNotes(false)} />
+    : reports.unseen ? <CrashReportsNotice reports={reports} />
+    : <ProviderUpdates />;
   if (!project)
     return <><HomePage onProject={selectProject} launchError={launch.error} />{notes}</>;
 

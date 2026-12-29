@@ -59,6 +59,13 @@ journey('First start', { project: false, connected: [] }, step => {
   });
 });
 
+journey('An empty window', { project: false, env: { BUILD_E2E_BLANK: '1' } }, step => {
+  step('loads its page again by itself', async ({ app, main }) => {
+    assert.match(app.log, /main does not load [^]*main is still empty, loading it again/);
+    await main.see(button('Skip'));
+  });
+});
+
 journey('Project trust', { project: false }, step => {
   step('declining leaves Home and Recent projects untouched', async ({ app, main, documents }) => {
     await prepare(app);

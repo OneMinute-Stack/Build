@@ -78,7 +78,7 @@ Good to know:
 | `src-tauri/src` | The Rust backend: files, Git, terminals, agents, browser, storage |
 | `src-tauri/devices` | Emulators, simulators, and connected phones |
 | `scripts/agents` | The bridges to Claude Code and Codex |
-| `backend` | The Cloudflare Worker for dictation and analytics |
+| `backend` | The Cloudflare Worker for dictation, analytics and crash reports |
 | `landing` | The website |
 | `e2e` | End-to-end tests |
 

@@ -1,6 +1,7 @@
+import { MAX_DIAGNOSTICS, parseDiagnostics, RetryLater, sendDiagnostics } from "./diagnostics.ts";
 import { parseTelemetry, sendTelemetry } from "./telemetry.ts";
 import { transcribeVoice, voiceSeconds } from "./voice.ts";
-import { type Env, MAX_AUDIO, TOKEN_SECONDS, HttpError, fail, hash, ipKey, proof, readBody, sign, verify } from "./protocol.ts";
+import { type Env, MAX_AUDIO, now, TOKEN_SECONDS, HttpError, fail, hash, ipKey, proof, readBody, sign, verify } from "./protocol.ts";
 export { Guard } from "./guard.ts";
 
 async function guard(env: Env, body: Record<string, unknown>) {
@@ -22,8 +23,8 @@ async function handle(request: Request, env: Env) {
       if (!(await env.REGISTRATION_LIMIT.limit({ key: ip })).success) fail(429, "rate_limited");
       const body = await readBody(request, 4096);
       const input = JSON.parse(new TextDecoder().decode(body));
-      if (typeof input.keyId !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(input.keyId)) fail(400, "invalid_key");
-      return Response.json({ nonce: await sign(env, "build-challenge+jwt", { sub: input.keyId }, 60) });
+      if (typeof input?.keyId !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(input.keyId)) fail(400, "invalid_key");
+      return Response.json({ nonce: await sign(env, "build-challenge+jwt", { sub: input.keyId }, 60), time: now() });
     }
     const body = await readBody(request, 4096);
     const signed = await proof(request, env);
@@ -32,26 +33,33 @@ async function handle(request: Request, env: Env) {
     if (nonce.sub !== signed.id) fail(401, "invalid_proof");
     if (!(await env.TOKEN_LIMIT.limit({ key: signed.id })).success) fail(429, "rate_limited");
     await guard(env, { action: "token", replay: `${signed.id}:${signed.payload.jti}`, nonce: nonce.jti });
-    return Response.json({ access_token: await sign(env, "at+jwt", { sub: signed.id, cnf: { jkt: signed.id }, scope: "voice:transcribe telemetry:write" }, TOKEN_SECONDS), expires_in: TOKEN_SECONDS, token_type: "DPoP" });
+    // The key for reports is stored without the system's credential protection. Its
+    // tokens cannot use voice. Released clients send an empty object.
+    const scope = JSON.parse(new TextDecoder().decode(body))?.scope;
+    if (scope !== undefined && scope !== "reports") fail(400, "invalid_scope");
+    return Response.json({ access_token: await sign(env, "at+jwt", { sub: signed.id, cnf: { jkt: signed.id }, scope: scope ? "telemetry:write diagnostics:write" : "voice:transcribe telemetry:write" }, TOKEN_SECONDS), expires_in: TOKEN_SECONDS, token_type: "DPoP" });
   }
-  const voice = path === "/v1/voice/transcriptions";
-  if (!voice && path !== "/v1/telemetry") fail(404, "not_found");
+  const voice = path === "/v1/voice/transcriptions", diagnostics = path === "/v1/diagnostics";
+  if (!voice && !diagnostics && path !== "/v1/telemetry") fail(404, "not_found");
   const authorization = request.headers.get("authorization") || "";
   if (!authorization.startsWith("DPoP ") || authorization.length > 4096) fail(401, "unauthorized");
   const access = authorization.slice(5), claims = await verify(env, access, "at+jwt");
   const signed = await proof(request, env);
   const confirmation = claims.cnf as { jkt?: string } | undefined;
   if (claims.sub !== signed.id || confirmation?.jkt !== signed.id || signed.payload.ath !== await hash(access) ||
-      typeof claims.scope !== "string" || !claims.scope.split(" ").includes(voice ? "voice:transcribe" : "telemetry:write")) fail(401, "unauthorized");
-  if (!(await (voice ? env.VOICE_LIMIT : env.TELEMETRY_LIMIT).limit({ key: signed.id })).success) fail(429, "rate_limited");
+      typeof claims.scope !== "string" || !claims.scope.split(" ").includes(voice ? "voice:transcribe" : diagnostics ? "diagnostics:write" : "telemetry:write")) fail(401, "unauthorized");
+  if (!(await (voice ? env.VOICE_LIMIT : diagnostics ? env.DIAGNOSTICS_LIMIT : env.TELEMETRY_LIMIT).limit({ key: signed.id })).success) fail(429, "rate_limited");
+  // New keys are free. The address comes first, so one sender cannot use up the limit for everybody.
+  if (diagnostics && (!(await env.DIAGNOSTICS_LIMIT.limit({ key: `address:${ip}` })).success ||
+      !(await env.DIAGNOSTICS_TOTAL_LIMIT.limit({ key: "all" })).success)) fail(429, "rate_limited");
   const contentType = request.headers.get("content-type") || "";
   const voiceId = request.headers.get("x-voice-request-id") || "";
   if (signed.payload.ct !== contentType || (voice && (signed.payload.rid !== voiceId || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(voiceId)))) fail(401, "invalid_proof");
-  const bytes = await readBody(request, voice ? MAX_AUDIO : 2048);
+  const bytes = await readBody(request, voice ? MAX_AUDIO : diagnostics ? MAX_DIAGNOSTICS : 2048);
   const bodyHash = await hash(bytes);
   if (signed.payload.bht !== bodyHash) fail(401, "invalid_proof");
-  const ticket = crypto.randomUUID();
   if (voice && contentType === "audio/wav") {
+    const ticket = crypto.randomUUID();
     const seconds = voiceSeconds(bytes, contentType);
     if (!env.OPENAI_API_KEY?.trim()) fail(503, "voice_not_configured");
     await guard(env, { action: "admit", id: signed.id, replay: `${signed.id}:${signed.payload.jti}`, voice, voiceId, ticket });
@@ -60,11 +68,17 @@ async function handle(request: Request, env: Env) {
   }
   if (voice) fail(415, "unsupported_audio");
   if (contentType !== "application/json") fail(415, "unsupported_content_type");
-  const payload = parseTelemetry(JSON.parse(new TextDecoder().decode(bytes)));
-  if (!payload) fail(400, "invalid_telemetry");
+  const input = JSON.parse(new TextDecoder().decode(bytes));
   if (!env.ONE_MINUTE_LOGS_API_KEY?.trim() || !env.NODE_ENV) fail(503, "telemetry_not_configured");
-  await guard(env, { action: "admit", id: signed.id, replay: `${signed.id}:${signed.payload.jti}`, voice: false, ticket });
-  await guard(env, { action: "consume", id: signed.id, ticket, voice: false });
+  if (diagnostics) {
+    const batch = parseDiagnostics(input);
+    if (!batch) fail(400, "invalid_diagnostics");
+    await guard(env, { action: "logs", kind: "diagnostics", logs: batch.events.length, id: signed.id, address: ip, replay: `${signed.id}:${signed.payload.jti}` });
+    return sendDiagnostics(batch, signed.id, env, request.signal);
+  }
+  const payload = parseTelemetry(input);
+  if (!payload) fail(400, "invalid_telemetry");
+  await guard(env, { action: "logs", kind: "telemetry", logs: 1, id: signed.id, address: ip, replay: `${signed.id}:${signed.payload.jti}` });
   return sendTelemetry(payload, env, request.signal);
 }
 export default {
@@ -76,7 +90,10 @@ export default {
     } catch (error) {
       const status = error instanceof HttpError ? error.status : error instanceof SyntaxError ? 400 :
         typeof error === "object" && error && "code" in error && String(error.code).startsWith("ERR_J") ? 401 : 503;
-      return Response.json({ error: error instanceof HttpError ? error.message : status === 401 ? "unauthorized" : "unavailable" }, { status, headers: { "cache-control": "no-store", ...(status === 429 ? { "retry-after": "60" } : {}) } });
+      const retry = error instanceof RetryLater ? error.seconds : status === 429 ? 60 : 0;
+      // Only the type: messages can quote request data.
+      if (status === 503 && !(error instanceof HttpError)) console.error("Unexpected failure", new URL(request.url).pathname, error instanceof Error ? error.name : typeof error);
+      return Response.json({ error: error instanceof HttpError ? error.message : status === 401 ? "unauthorized" : "unavailable" }, { status, headers: { "cache-control": "no-store", ...(retry ? { "retry-after": String(retry) } : {}) } });
     }
   },
 };

@@ -1,6 +1,6 @@
 [package]
 name = "oneminute-build"
-version = "0.1.2"
+version = "0.1.3"
 description = "A Tauri App"
 authors = ["OneMinute Stack Inc."]
 license = "MIT"
@@ -54,6 +54,7 @@ reqwest = { version = "0.13", default-features = false, features = ["rustls", "j
 chrono = { version = "0.4", default-features = false, features = ["clock", "std", "serde"] }
 dotenvy = "0.15"
 dunce = "1"
+dirs = "7"
 getrandom = "0.4"
 zeroize = "1"
 aws-lc-rs = { version = "1", default-features = false, features = ["aws-lc-sys"] }
@@ -88,7 +89,7 @@ keyring = { version = "3.6.3", default-features = false, features = ["sync-secre
 keyring = { version = "3.6.3", default-features = false, features = ["windows-native"] }
 webview2-com = "0.39"
 windows-core = "0.62"
-windows = { version = "0.62", features = ["Win32_System_Com", "Win32_UI_Shell"] }
+windows = { version = "0.62", features = ["Wdk_System_SystemServices", "Win32_Foundation", "Win32_System_Com", "Win32_System_SystemInformation", "Win32_UI_Shell"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 idevice = { version = "=0.1.69", default-features = false, features = ["aws-lc", "usbmuxd", "pair", "amfi", "remote_pairing", "core_device_proxy", "tunnel_tcp_stack", "display_stream", "springboardservices"] }

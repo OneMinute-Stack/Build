@@ -196,7 +196,7 @@ fn replace(path: &Path, content: impl FnOnce(&mut dyn Write) -> Result<(), Strin
         return Err("Research conversation exceeds 100 MB.".into());
     }
     file.as_file().sync_all().map_err(|e| e.to_string())?;
-    file.persist(path).map_err(|e| e.to_string())?;
+    crate::saved_file::replace(file, path).map_err(|e| e.to_string())?;
     #[cfg(unix)]
     fs::File::open(path.parent().ok_or("Invalid conversation path")?)
         .and_then(|dir| dir.sync_all())
@@ -595,7 +595,7 @@ pub fn recovery_path(root: &str, home: &Path, id: &str) -> Result<PathBuf, Strin
     writer.flush().map_err(|e| e.to_string())?;
     drop(writer);
     file.as_file().sync_all().map_err(|e| e.to_string())?;
-    file.persist(&path).map_err(|e| e.to_string())?;
+    crate::saved_file::replace(file, &path).map_err(|e| e.to_string())?;
     Ok(path)
 }
 

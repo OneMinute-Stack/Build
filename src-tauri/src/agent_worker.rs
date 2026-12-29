@@ -48,7 +48,7 @@ pub fn bind(
     let path = index(base, workspace, provider, research, session);
     let mut file = tempfile::NamedTempFile::new_in(base).map_err(|e| e.to_string())?;
     serde_json::to_writer(&mut file, &worker).map_err(|e| e.to_string())?;
-    file.persist(path).map_err(|e| e.to_string())?;
+    crate::saved_file::replace(file, path).map_err(|e| e.to_string())?;
     Ok(())
 }
 /// Publish an authenticated loopback endpoint for Build's stdio proxy.
@@ -312,6 +312,7 @@ pub fn run_if_requested() -> bool {
     if mode != "--build-agent-worker" && mode != "--build-agent-proxy" {
         return false;
     }
+    crate::diagnostics::begin(crate::diagnostics::Role::AgentWorker);
     let result = args
         .next()
         .ok_or_else(|| "Missing agent transport directory".to_owned())

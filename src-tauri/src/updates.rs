@@ -123,9 +123,10 @@ async fn cache_download(
             || {},
         )
         .await
-        .map_err(
-            |_| "Couldn’t download or verify this update. Try again or open the release notes.",
-        )?;
+        .map_err(|error| {
+            crate::diagnostics::update_failed(&error);
+            "Couldn’t download or verify this update. Try again or open the release notes."
+        })?;
     // Avoid retaining a full app bundle in memory while the user keeps working.
     let dir = path.parent().unwrap();
     let error = "Couldn’t save the update. Check available disk space and try again.";
@@ -162,7 +163,10 @@ async fn check(app: &AppHandle) -> Result<Option<Update>, &'static str> {
     updater
         .check()
         .await
-        .map_err(|_| "Couldn’t check for updates. Try again or open the release notes.")
+        .map_err(|error| {
+            crate::diagnostics::update_failed(&error);
+            "Couldn’t check for updates. Try again or open the release notes."
+        })
 }
 
 fn protected(app: &AppHandle) -> bool {
@@ -180,8 +184,15 @@ async fn install(app: &AppHandle, update: Update) -> Result<(), &'static str> {
         return Err("Save your work in every window and wait for pending operations to finish.");
     }
     // install() verifies the bytes and signed version again after reading from disk.
+    crate::diagnostics::installing(true);
     let result = tokio::task::spawn_blocking(move || update.install(bytes)).await;
     if !matches!(result, Ok(Ok(()))) {
+        crate::diagnostics::installing(false);
+        if let Ok(Err(error)) = &result {
+            crate::diagnostics::update_failed(error);
+        }
+        // Windows prepares to quit before it opens the installer.
+        crate::diagnostics::resume();
         return Err("Couldn’t install the update. Check permissions or open the release notes.");
     }
     // Windows delegates relaunch to the installer and does not return here.

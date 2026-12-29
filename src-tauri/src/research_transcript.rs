@@ -135,7 +135,7 @@ fn save(path: &Path, data: &Transcript) -> Result<(), String> {
         tempfile::NamedTempFile::new_in(path.parent().unwrap()).map_err(|e| e.to_string())?;
     file.write_all(&bytes).map_err(|e| e.to_string())?;
     file.as_file().sync_all().map_err(|e| e.to_string())?;
-    file.persist(path).map_err(|e| e.to_string())?;
+    crate::saved_file::replace(file, path).map_err(|e| e.to_string())?;
     Ok(())
 }
 fn page(data: &Transcript, offset: usize, limit: usize, query: &str, cached: bool) -> Value {
