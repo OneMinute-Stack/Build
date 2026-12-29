@@ -27,8 +27,8 @@ jobs:
           key: e2e-windows-v2
       - name: Build the isolated app
         run: node e2e/build.mjs
-      - name: Compare individual and simultaneous first launches
-        run: node e2e/windows-startup.mjs
+      - name: Measure startup during project and agent work
+        run: node e2e/windows-load.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

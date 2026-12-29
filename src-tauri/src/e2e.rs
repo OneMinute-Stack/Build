@@ -81,6 +81,19 @@ pub fn start(app: &AppHandle) {
     startup::trace("native setup reached");
     #[cfg(windows)]
     startup::watch_webview(app);
+    // The bridge runs on a worker. Track UI-thread delays separately.
+    let handle = app.clone();
+    tauri::async_runtime::spawn(async move {
+        for _ in 0..30 {
+            tokio::time::sleep(Duration::from_secs(1)).await;
+            if system().lock().unwrap().used.contains("desktop_launch") { break; }
+            let sent = std::time::Instant::now();
+            startup::trace("queued native UI ping");
+            let _ = handle.run_on_main_thread(move || {
+                startup::trace(&format!("native UI ping took {}ms", sent.elapsed().as_millis()));
+            });
+        }
+    });
     let token = required("BUILD_E2E_TOKEN");
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
@@ -136,8 +149,8 @@ pub fn used(command: &str) {
     use std::io::Write;
     let mut system = system().lock().unwrap();
     if system.used.insert(command.to_owned()) {
-        if command == "storage_load" {
-            startup::trace("frontend requested storage");
+        if matches!(command, "storage_load" | "desktop_launch" | "provider_updates") {
+            startup::trace(command);
         }
         let file = std::fs::OpenOptions::new().create(true).append(true).open(directory().join("commands.txt"));
         writeln!(file.expect("test commands"), "{command}").expect("test commands");

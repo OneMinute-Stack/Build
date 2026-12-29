@@ -7,7 +7,7 @@ import { reports } from './lib/paths.mjs';
 
 await mkdir(reports, { recursive: true });
 const results = [];
-async function check(name, useDefaultWebview) {
+export async function check(name, useDefaultWebview) {
   const started = Date.now();
   let app;
   const result = { name, started: new Date(started).toISOString() };
@@ -38,11 +38,13 @@ async function check(name, useDefaultWebview) {
   }
 }
 
-for (let round = 1; round <= 10; round++) {
-  for (const defaults of round % 2 ? [true, false] : [false, true]) {
-    const group = (defaults ? 'default' : 'ci') + '-' + round;
-    await check(group + '-single', defaults);
-    await Promise.all([check(group + '-pair-a', defaults), check(group + '-pair-b', defaults)]);
+if (process.argv[1] === import.meta.filename) {
+  for (let round = 1; round <= 10; round++) {
+    for (const defaults of round % 2 ? [true, false] : [false, true]) {
+      const group = (defaults ? 'default' : 'ci') + '-' + round;
+      await check(group + '-single', defaults);
+      await Promise.all([check(group + '-pair-a', defaults), check(group + '-pair-b', defaults)]);
+    }
   }
+  console.log('First starts:', results.length, 'Failures:', results.filter(result => result.error).length);
 }
-console.log('First starts:', results.length, 'Failures:', results.filter(result => result.error).length);
