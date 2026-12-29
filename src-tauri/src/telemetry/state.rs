@@ -162,15 +162,17 @@ impl State {
         }
     }
 
-    pub fn pending(&self) -> Option<Payload> {
+    /// Every report is a stored row. The current day is reported once with active time, which
+    /// counts the installation as active, and its total follows on a later day.
+    pub fn pending(&self, today: NaiveDate) -> Option<Payload> {
         if !self.enabled {
             return None;
         }
         let usage = self.usage.as_ref()?;
-        let (date, day) = usage
-            .days
-            .iter()
-            .find(|(_, day)| day.sent_seconds != Some(day.millis / 1000))?;
+        let (date, day) = usage.days.iter().find(|(date, day)| {
+            day.sent_seconds != Some(day.millis / 1000)
+                && (**date < today || day.sent_seconds.unwrap_or(0) == 0)
+        })?;
         Some(Payload {
             installation_id: usage.installation_id.clone(),
             first_launch_date: usage.first_launch_date,
@@ -199,8 +201,28 @@ mod tests {
     use std::time::Duration;
 
     #[test]
+    fn a_first_day_counts_as_active_without_a_second_visit() {
+        let wall = "2026-01-02T12:00:00Z".parse::<DateTime<Utc>>().unwrap();
+        let (today, now, interval) = (wall.date_naive(), Instant::now(), Duration::from_secs(5));
+        let mut state = State::new();
+        state.set_enabled(true, today).unwrap();
+        for (tick, expected) in [Some(0), Some(5), None, None].into_iter().enumerate() {
+            let tick = tick as u32;
+            state.pulse("main", true, now + interval * tick, wall + interval * tick);
+            let report = state.pending(today);
+            assert_eq!(report.as_ref().map(|report| report.active_seconds), expected);
+            if let Some(report) = report {
+                state.acknowledge(&report);
+            }
+        }
+        let total = state.pending(today.succ_opt().unwrap()).unwrap();
+        assert_eq!(total.active_seconds, 15);
+    }
+
+    #[test]
     fn offline_days_keep_their_original_client_until_new_activity() {
         let wall = "2026-01-02T12:00:00Z".parse::<DateTime<Utc>>().unwrap();
+        let today = wall.date_naive();
         let mut state: State = serde_json::from_value(json!({
             "enabled": true,
             "usage": {
@@ -217,16 +239,16 @@ mod tests {
         }))
         .unwrap();
 
-        let legacy = state.pending().unwrap();
+        let legacy = state.pending(today).unwrap();
         let json = serde_json::to_value(&legacy).unwrap();
         assert!(json.get("os").is_none() && json.get("buildVersion").is_none());
         state.acknowledge(&legacy);
-        let prior = state.pending().unwrap();
+        let prior = state.pending(today).unwrap();
         let json = serde_json::to_value(&prior).unwrap();
         assert_eq!(json["os"], "linux");
         assert_eq!(json["buildVersion"], "0.0.1");
         state.acknowledge(&prior);
-        assert!(state.pending().is_none());
+        assert!(state.pending(today).is_none());
 
         let now = Instant::now();
         let interval = Duration::from_secs(5);
@@ -234,7 +256,9 @@ mod tests {
         state.pulse("main", true, now + interval, wall + interval);
         let saved = serde_json::to_vec(&state).unwrap();
         let restored: State = serde_json::from_slice(&saved).unwrap();
-        let report = serde_json::to_value(restored.pending().unwrap()).unwrap();
+        assert!(restored.pending(today).is_none(), "one report while the day lasts");
+        let tomorrow = today.succ_opt().unwrap();
+        let report = serde_json::to_value(restored.pending(tomorrow).unwrap()).unwrap();
         assert_eq!(report["activeSeconds"], 17);
         assert_eq!(report["os"], std::env::consts::OS);
         assert_eq!(report["buildVersion"], env!("CARGO_PKG_VERSION"));

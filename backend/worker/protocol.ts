@@ -7,6 +7,8 @@ export interface Env {
   TOKEN_LIMIT: RateLimit;
   TELEMETRY_LIMIT: RateLimit;
   VOICE_LIMIT: RateLimit;
+  DIAGNOSTICS_LIMIT: RateLimit;
+  DIAGNOSTICS_TOTAL_LIMIT: RateLimit;
   AUTH_SIGNING_KEY: string;
   PUBLIC_ORIGIN: string;
   VOICE_ENABLED: string;
@@ -19,6 +21,14 @@ export const MAX_SECONDS = 301;
 export const VOICE_DAILY_SECONDS = 200 * 60;
 export const VOICE_WEEKLY_SECONDS = 600 * 60;
 export const TOKEN_SECONDS = 300;
+/**
+ * Logs that anyone can store per UTC day. Keys are free, so only the total protects the
+ * allowance of the logging account. The released app sends up to 288 usage reports.
+ */
+export const DAILY_LOGS = {
+  telemetry: { installation: 300, address: 5_000, total: 100_000 },
+  diagnostics: { installation: 100, address: 500, total: 20_000 },
+} as const;
 export const now = () => Math.floor(Date.now() / 1000);
 export function fail(status: number, code: string): never { throw new HttpError(status, code); }
 export class HttpError extends Error {
@@ -38,12 +48,19 @@ export function b64(bytes: ArrayBuffer) {
   return btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
 }
 export const hash = async (value: Uint8Array | string) => b64(await crypto.subtle.digest("SHA-256", typeof value === "string" ? new TextEncoder().encode(value) : value as Uint8Array<ArrayBuffer>));
+/** One IPv6 customer has at least a /64 network, and could use a new address for every request. */
+export function network(ip: string) {
+  if (!ip.includes(":") || ip.includes(".")) return ip;
+  const [left, right] = ip.split("::").map(part => part ? part.split(":") : []);
+  const groups = right ? [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill("0"), ...right] : left;
+  return groups.slice(0, 4).map(group => parseInt(group, 16).toString(16)).join(":");
+}
 export async function ipKey(request: Request, env: Env) {
   // This header is supplied by Cloudflare, not an arbitrary forwarded-for header.
   const ip = request.headers.get("CF-Connecting-IP");
   if (!ip) fail(403, "missing_client_address");
   const hmac = await crypto.subtle.importKey("raw", key(env.AUTH_SIGNING_KEY), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  return b64(await crypto.subtle.sign("HMAC", hmac, new TextEncoder().encode(`${Math.floor(now() / 86400)}:${ip}`)));
+  return b64(await crypto.subtle.sign("HMAC", hmac, new TextEncoder().encode(`${Math.floor(now() / 86400)}:${network(ip)}`)));
 }
 export async function readBody(request: Request, limit: number) {
   if (request.headers.has("content-encoding")) fail(415, "unsupported_encoding");
@@ -78,7 +95,8 @@ export async function verify(env: Env, token: string, type: string) {
 export async function proof(request: Request, env: Env) {
   const token = request.headers.get("dpop") || "";
   if (token.length > 4096) fail(401, "invalid_proof");
-  const header = decodeProtectedHeader(token);
+  let header: ReturnType<typeof decodeProtectedHeader>;
+  try { header = decodeProtectedHeader(token); } catch { fail(401, "invalid_proof"); }
   const jwk = header.jwk;
   if (header.alg !== "EdDSA" || !jwk || jwk.kty !== "OKP" || jwk.crv !== "Ed25519" || "d" in jwk ||
       typeof jwk.x !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(jwk.x)) fail(401, "invalid_proof");

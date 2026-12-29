@@ -1,5 +1,6 @@
 import { useState, type ComponentProps } from "react";
 import { ArrowRight } from "lucide-react";
+import type { CrashReports } from "../hooks/useReportSetting";
 import AgentConnections from "../components/onboarding/AgentConnections";
 import workspace from "../assets/onboarding/workspace.svg";
 import workflow from "../assets/onboarding/workflow.svg";
@@ -32,9 +33,9 @@ const steps = [
   },
 ];
 
-type Props = ComponentProps<typeof AgentConnections> & { onFinish: () => void };
+type Props = ComponentProps<typeof AgentConnections> & { reports: CrashReports; onFinish: () => void };
 
-export default function OnboardingPage({ onFinish, ...providers }: Props) {
+export default function OnboardingPage({ onFinish, reports, ...providers }: Props) {
   const [index, setIndex] = useState(0);
   const step = steps[index];
   const last = index === steps.length - 1;
@@ -59,6 +60,11 @@ export default function OnboardingPage({ onFinish, ...providers }: Props) {
           ))}
           <small>0{index + 1} / 0{steps.length}</small>
         </div>
+        {index === 0 && reports.ready && <label className="tour-reports">
+          <span>Send crash reports <small>Without chats, code or file names. You can change this in Settings.</small></span>
+          <input type="checkbox" role="switch" checked={reports.value.enabled} disabled={reports.saving}
+            onChange={event => void reports.change(event.target.checked)} />
+        </label>}
         {last && <p>You can connect more accounts later in Profile.</p>}
         {index > 0 && <button className="tour-back" onClick={() => setIndex(index - 1)}>Back</button>}
         <button className={last ? "tour-start" : "tour-next"} onClick={event => {

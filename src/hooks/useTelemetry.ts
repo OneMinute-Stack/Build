@@ -1,41 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import { listen } from "@tauri-apps/api/event";
-
-export function useTelemetryPreference() {
-  const [enabled, setEnabled] = useState(false);
-  const [ready, setReady] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-  useEffect(() => {
-    if (!isTauri()) return;
-    let cancelled = false;
-    let revision = 0;
-    const unlisten = listen<boolean>("telemetry-changed", event => {
-      revision++;
-      if (!cancelled) setEnabled(event.payload);
-    });
-    void unlisten.then(async () => {
-      const version = revision;
-      const value = await invoke<boolean>("telemetry_settings");
-      if (!cancelled) {
-        if (version === revision) setEnabled(value);
-        setReady(true);
-      }
-    }).catch(() => { if (!cancelled) setError("Usage analytics unavailable"); });
-    return () => { cancelled = true; void unlisten.then(stop => stop()).catch(() => {}); };
-  }, []);
-  async function change(value: boolean) {
-    setSaving(true); setError("");
-    try { setEnabled(await invoke<boolean>("telemetry_settings", { enabled: value })); }
-    catch { setError("Couldn’t save usage analytics preference"); }
-    finally { setSaving(false); }
-  }
-  return { enabled, ready, saving, error, change };
-}
+import { useTelemetryPreference } from "./useReportSetting";
 
 export function useTelemetry() {
-  const { enabled } = useTelemetryPreference();
+  const { value: enabled } = useTelemetryPreference();
   useEffect(() => {
     if (!enabled || !isTauri()) return;
     let lastActivity = Date.now();

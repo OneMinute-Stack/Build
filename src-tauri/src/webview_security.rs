@@ -37,8 +37,7 @@ pub fn plugin() -> tauri::plugin::TauriPlugin<tauri::Wry> {
             if crate::desktop::is_ide(webview.label()) {
                 allow_microphone(&webview);
             }
-            #[cfg(not(target_os = "linux"))]
-            let _ = webview;
+            crate::diagnostics::interface(&webview);
         })
         .build()
 }

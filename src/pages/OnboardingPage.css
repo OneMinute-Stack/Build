@@ -105,6 +105,31 @@
 .tour-progress .current { background: var(--tour-accent); }
 .tour-progress small { margin-left: 10px; color: var(--tour-dim); font: .885em var(--tour-mono); }
 .onboarding footer p { color: var(--tour-dim); margin-right: 4px; }
+.tour-reports { display: flex; align-items: center; gap: 12px; margin-right: 8px; line-height: 1.35; cursor: pointer; }
+.tour-reports small { display: block; color: var(--tour-muted); font-size: var(--ui-text-12); }
+.tour-reports input {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 20px;
+  margin: 0;
+  border-radius: 10px;
+  background: #3a3a40;
+  cursor: inherit;
+}
+.tour-reports input::before {
+  content: "";
+  position: absolute;
+  inset: 3px auto 3px 3px;
+  width: 14px;
+  border-radius: 50%;
+  background: var(--tour-text);
+  transition: transform .14s;
+}
+.tour-reports input:checked { background: var(--tour-accent); }
+.tour-reports input:checked::before { transform: translateX(14px); background: #0b1a14; }
+.tour-reports input:focus-visible { outline: 2px solid var(--tour-accent); outline-offset: 3px; }
 .onboarding footer button {
   width: 116px;
   height: 36px;

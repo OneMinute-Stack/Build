@@ -48,6 +48,7 @@ async fn transcribe(id: &str, mime: &str, bytes: &[u8]) -> Result<Option<String>
         .build()
         .map_err(|_| "http-client")?;
     let mut response = crate::installation_auth::post(
+        crate::installation_auth::Identity::Voice,
         &client,
         "/v1/voice/transcriptions",
         bytes.to_vec(),

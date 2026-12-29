@@ -312,6 +312,7 @@ pub fn run_if_requested() -> bool {
     if mode != "--build-agent-worker" && mode != "--build-agent-proxy" {
         return false;
     }
+    crate::diagnostics::begin(crate::diagnostics::Role::AgentWorker);
     let result = args
         .next()
         .ok_or_else(|| "Missing agent transport directory".to_owned())

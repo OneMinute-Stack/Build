@@ -44,10 +44,30 @@
         "limit": 12,
         "period": 60
       }
+    },
+    {
+      "name": "DIAGNOSTICS_LIMIT",
+      "namespace_id": "1006",
+      "simple": {
+        "limit": 6,
+        "period": 60
+      }
+    },
+    {
+      "name": "DIAGNOSTICS_TOTAL_LIMIT",
+      "namespace_id": "1007",
+      "simple": {
+        "limit": 60,
+        "period": 60
+      }
     }
   ],
+  // Unexpected failures of the Worker itself. Requests are not logged.
   "observability": {
-    "enabled": false
+    "enabled": true,
+    "logs": {
+      "invocation_logs": false
+    }
   },
   "durable_objects": {
     "bindings": [
@@ -114,6 +134,22 @@
           "namespace_id": "243144523",
           "simple": {
             "limit": 12,
+            "period": 60
+          }
+        },
+        {
+          "name": "DIAGNOSTICS_LIMIT",
+          "namespace_id": "243144524",
+          "simple": {
+            "limit": 6,
+            "period": 60
+          }
+        },
+        {
+          "name": "DIAGNOSTICS_TOTAL_LIMIT",
+          "namespace_id": "243144525",
+          "simple": {
+            "limit": 60,
             "period": 60
           }
         }

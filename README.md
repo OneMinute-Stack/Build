@@ -124,14 +124,15 @@ Your provider sets the available models, limits, and charges. **Profile** shows 
 - Research and designs are saved in the project's `.oneminute/` folder. Check it before you publish a repository.
 - Dictation sends the recording through Build's server to OpenAI, which turns it into text. Build doesn't log audio or transcripts.
 - Usage analytics include a random installation ID, operating system, Build version, the date analytics was enabled, and daily active time. They never include code, chats, or file names. Turn them off in **Settings → Privacy & Data**.
+- Crash reports tell us when Build crashes, does not start, or cannot update. They include the type of error, its position in Build's own code, the Build version, your system, and a different random ID. They never include code, chats, or file names, and nothing is sent before Build has shown you the setting. See [what a report contains](./DEVELOPMENT.md#crash-reports).
 
 ## Documentation
 
 - [Contributing](./CONTRIBUTING.md): set up the project and open a pull request
-- [Developer guide](./DEVELOPMENT.md): signing, releases, voice, analytics, and agent connections
+- [Developer guide](./DEVELOPMENT.md): signing, releases, voice, analytics, crash reports, and agent connections
 - [Agent integration](./scripts/agents/README.md): how Build runs Claude Code and Codex
 - [End-to-end tests](./e2e/README.md): how the app is tested on all three systems
-- [Backend](./backend/README.md): the service behind dictation and analytics
+- [Backend](./backend/README.md): the service behind dictation, analytics, and crash reports
 
 ## Contributing
 

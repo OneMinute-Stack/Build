@@ -16,7 +16,7 @@ const categories = [
   ["Agent Behavior", Bot, "planning plan workflow custom instructions reasoning preferences"],
   ["Permissions", ShieldCheck, "file access sandbox dependency installation network requests approvals"],
   ["Project Intelligence", Database, "analyzer indexing exclusions storage management cache imports folders"],
-  ["Privacy & Data", LockKeyhole, "storage database backups local data conversation history chat telemetry analytics recent projects browser"],
+  ["Privacy & Data", LockKeyhole, "storage database backups local data conversation history chat telemetry analytics crash error reports recent projects browser"],
   ["Advanced", SlidersHorizontal, "diagnostics system information debugging cache management"],
   ["About Build", Info, "version release notes updates"],
 ] as const;

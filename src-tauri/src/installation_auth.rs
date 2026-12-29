@@ -1,10 +1,10 @@
-//! Anonymous installation proof. No account, shared client secret, or plaintext fallback.
+//! Anonymous installation proof. No account or shared client secret. The key for voice
+//! stays in the system's credential store, without a fallback. Reports have their own key.
 use aws_lc_rs::signature::{Ed25519KeyPair, KeyPair};
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD as B64};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::{
-    sync::OnceLock,
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 use tokio::sync::Mutex;
@@ -12,10 +12,28 @@ use tokio::sync::Mutex;
 type Error = &'static str;
 struct Session {
     origin: String,
+    identity: Identity,
     key: Ed25519KeyPair,
     access: Option<(String, Instant)>,
+    /// Seconds between this computer's clock and the server's.
+    clock: i64,
 }
-static SESSION: OnceLock<Mutex<Option<Session>>> = OnceLock::new();
+/// Two unrelated installations for the server. Losing the key for reports costs nothing.
+#[derive(Clone, Copy, PartialEq)]
+pub enum Identity {
+    Voice,
+    Reports,
+}
+impl Identity {
+    fn session(self) -> &'static Mutex<Option<Session>> {
+        static SESSIONS: [Mutex<Option<Session>>; 2] = [Mutex::const_new(None), Mutex::const_new(None)];
+        &SESSIONS[self as usize]
+    }
+}
+/// The user turned reports off, and their key is gone.
+pub async fn forget_reports() {
+    *Identity::Reports.session().lock().await = None;
+}
 fn hash(bytes: &[u8]) -> String {
     B64.encode(Sha256::digest(bytes))
 }
@@ -25,7 +43,7 @@ fn timestamp() -> Result<u64, Error> {
         .map(|d| d.as_secs())
         .map_err(|_| "clock")
 }
-fn random_id() -> Result<String, Error> {
+pub fn random_id() -> Result<String, Error> {
     let mut bytes = [0u8; 16];
     getrandom::fill(&mut bytes).map_err(|_| "random")?;
     bytes[6] = (bytes[6] & 15) | 64;
@@ -42,6 +60,7 @@ fn random_id() -> Result<String, Error> {
 }
 async fn ensure_session(
     state: &mut Option<Session>,
+    identity: Identity,
     origin: String,
     authorize: bool,
 ) -> Result<(), Error> {
@@ -50,15 +69,18 @@ async fn ensure_session(
         .is_none_or(|session| session.origin != origin)
     {
         let key_origin = origin.clone();
-        let key = tauri::async_runtime::spawn_blocking(move || {
-            crate::installation_credentials::load_key(&key_origin, authorize)
+        let key = tauri::async_runtime::spawn_blocking(move || match identity {
+            Identity::Voice => crate::installation_credentials::load_key(&key_origin, authorize),
+            Identity::Reports => crate::diagnostics::load_key(),
         })
         .await
         .map_err(|_| "credential-store")??;
         *state = Some(Session {
             origin,
+            identity,
             key,
             access: None,
+            clock: 0,
         });
     }
     Ok(())
@@ -69,8 +91,8 @@ pub async fn prepare(authorize: bool) -> Result<(), Error> {
     let origin = crate::build_backend::url("/v1/auth/token")?
         .origin()
         .ascii_serialization();
-    let mut state = SESSION.get_or_init(|| Mutex::new(None)).lock().await;
-    ensure_session(&mut state, origin, authorize).await
+    let mut state = Identity::Voice.session().lock().await;
+    ensure_session(&mut state, Identity::Voice, origin, authorize).await
 }
 
 impl Session {
@@ -97,7 +119,7 @@ impl Session {
         access: Option<&str>,
     ) -> Result<String, Error> {
         let header = json!({"alg":"EdDSA", "typ":"dpop+jwt", "jwk":self.jwk()});
-        let mut claims = json!({"htm":"POST", "htu":url.as_str(), "iat":timestamp()?, "jti":random_id()?, "bht":hash(body), "ct":content_type});
+        let mut claims = json!({"htm":"POST", "htu":url.as_str(), "iat":timestamp()?.saturating_add_signed(self.clock), "jti":random_id()?, "bht":hash(body), "ct":content_type});
         if let Some(id) = id {
             claims["rid"] = json!(id);
         }
@@ -134,8 +156,16 @@ impl Session {
             .and_then(Value::as_str)
             .filter(|s| s.len() <= 2048)
             .ok_or("auth-response")?;
+        // A wrong clock would make the server refuse every signature.
+        if let Some(server) = challenge.get("time").and_then(Value::as_i64) {
+            let difference = server - timestamp()? as i64;
+            self.clock = if difference.abs() > 2 { difference } else { 0 };
+        }
         let url = crate::build_backend::url("/v1/auth/token")?;
-        let body = b"{}";
+        let body: &[u8] = match self.identity {
+            Identity::Voice => b"{}",
+            Identity::Reports => br#"{"scope":"reports"}"#,
+        };
         let proof = self.proof(&url, body, "application/json", None, Some(nonce), None)?;
         let started = Instant::now();
         let result = small_json(
@@ -185,6 +215,7 @@ async fn small_json(mut response: reqwest::Response) -> Result<Value, Error> {
     serde_json::from_slice(&body).map_err(|_| "auth-response")
 }
 async fn headers(
+    identity: Identity,
     client: &reqwest::Client,
     endpoint: &str,
     body: &[u8],
@@ -194,8 +225,8 @@ async fn headers(
 ) -> Result<(tauri::Url, String, String), Error> {
     let url = crate::build_backend::url(endpoint)?;
     let origin = url.origin().ascii_serialization();
-    let mut state = SESSION.get_or_init(|| Mutex::new(None)).lock().await;
-    ensure_session(&mut state, origin, false).await?;
+    let mut state = identity.session().lock().await;
+    ensure_session(&mut state, identity, origin, false).await?;
     let session = state.as_mut().ok_or("auth-session")?;
     if rejected.is_some_and(|old| {
         session
@@ -218,6 +249,7 @@ async fn headers(
 }
 /// Only an explicit 401 permits one renewal/retry. Never retry timeouts or ambiguous paid requests.
 pub async fn post(
+    identity: Identity,
     client: &reqwest::Client,
     endpoint: &str,
     body: Vec<u8>,
@@ -227,6 +259,7 @@ pub async fn post(
     let mut rejected = None;
     for attempt in 0..2 {
         let (url, access, proof) = headers(
+            identity,
             client,
             endpoint,
             &body,

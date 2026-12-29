@@ -94,7 +94,7 @@ pub fn start(app: &tauri::AppHandle) {
             if attempted.is_some_and(|time| time.elapsed() < Duration::from_secs(300)) {
                 continue;
             }
-            let pending = telemetry.state.lock().unwrap().pending();
+            let pending = telemetry.state.lock().unwrap().pending(Utc::now().date_naive());
             let Some(payload) = pending else {
                 continue;
             };
@@ -108,7 +108,7 @@ pub fn start(app: &tauri::AppHandle) {
             let result = tokio::select! {
                 biased;
                 _ = preference.changed() => continue,
-                result = crate::installation_auth::post(&client, "/v1/telemetry", body, "application/json", None) => result,
+                result = crate::installation_auth::post(crate::installation_auth::Identity::Reports, &client, "/v1/telemetry", body, "application/json", None) => result,
             };
             if result.is_ok_and(|response| response.status() == reqwest::StatusCode::ACCEPTED) {
                 telemetry.state.lock().unwrap().acknowledge(&payload);
