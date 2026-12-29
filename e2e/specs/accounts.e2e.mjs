@@ -1,6 +1,8 @@
 // All windows and views share what Build knows about an account. A provider's program
 // only starts when nobody knows the answer, never because somebody looked at Build.
 import assert from 'node:assert/strict';
+import { appendFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { answerProjectTrust, entry, go, journey } from '../lib/journey.mjs';
 import { button, openChat, said, send, showChat } from '../lib/chat.mjs';
 import { createProject } from '../lib/project.mjs';
@@ -76,6 +78,15 @@ journey('Shared accounts', { git: true }, step => {
     await agents.setAccount('claude', { broken: false });
     assert.equal((await status(true)).connected, true);
     await second.see(card('claude@example.com'), 20_000);
+  });
+  step('ignores a finished check whose process ID has been reused', async ({ agents, main }) => {
+    await main.until(() => !agents.running('claude').includes(check), 'the last account check to finish');
+    const before = checks(agents);
+    // Simulate the OS assigning an old check's PID to this unrelated test runner.
+    const old = { agent: 'claude', id: 'finished', pid: process.pid, args: check.split(' ') };
+    appendFileSync(join(agents.state, 'processes.jsonl'), JSON.stringify(old) + '\n');
+    assert.equal(checks(agents), before + 1);
+    assert.equal(agents.running('claude').includes(check), false);
   });
   step('leaves no check behind when Build quits', async ({ app, main, agents }) => {
     await agents.setAccount('claude', { hangs: true });

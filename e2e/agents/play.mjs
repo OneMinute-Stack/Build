@@ -8,12 +8,24 @@
 //   { hold }                                waits until the test calls release(name)
 //   { fail }                                ends the turn with an error
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { get } from 'node:http';
 import { basename, dirname, join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { replaceFile } from './replace.mjs';
 
 export const state = process.env.BUILD_E2E_AGENT;
-appendFileSync(join(state, 'processes.jsonl'), JSON.stringify({ agent: basename(process.argv[1], '.mjs'), pid: process.pid, args: process.argv.slice(2) }) + '\n');
+// A PID can be reused before the test checks it. Register this launch before
+// doing any work, without keeping the agent alive after its work is done.
+const id = await new Promise((resolve, reject) => {
+  get(process.env.BUILD_BACKEND_URL + '/e2e/agent', { agent: false }, response => {
+    response.socket.unref();
+    response.resume();
+    const id = response.headers['x-agent-id'];
+    if (!id) reject(new Error('The test agent could not register.'));
+    else resolve(id);
+  }).on('error', reject);
+});
+appendFileSync(join(state, 'processes.jsonl'), JSON.stringify({ agent: basename(process.argv[1], '.mjs'), pid: process.pid, id, args: process.argv.slice(2) }) + '\n');
 const json = (name, fallback) => existsSync(join(state, name)) ? JSON.parse(readFileSync(join(state, name), 'utf8')) : fallback;
 export const account = name => json('accounts.json', {})[name] ?? {};
 export const setAccount = (name, value) => replaceFile(join(state, 'accounts.json'), JSON.stringify({ ...json('accounts.json', {}), [name]: { ...account(name), ...value } }));
