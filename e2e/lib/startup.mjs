@@ -1,7 +1,7 @@
 // A failed launch has no journey yet. Save what we can without asking the
 // unresponsive page for a screenshot or waiting for the bridge to open.
 import { execFile } from 'node:child_process';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { freemem, totalmem } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
@@ -26,7 +26,9 @@ export async function saveStartup(app, started, stages) {
   const { pid, exitCode, signalCode } = app.child;
   const folder = join(reports, `startup-${app.run}-${started}`);
   await mkdir(folder, { recursive: true });
-  const header = { started: new Date(started).toISOString(), pid, exitCode, signalCode, freeMemory: freemem(), totalMemory: totalmem(), stages };
+  const commands = await readFile(join(app.directory, 'commands.txt'), 'utf8').catch(() => '');
+  const reached = ['storage_load', 'desktop_launch', 'provider_updates'].filter(command => commands.split(/\r?\n/).includes(command));
+  const header = { reached, started: new Date(started).toISOString(), pid, exitCode, signalCode, freeMemory: freemem(), totalMemory: totalmem(), stages };
   await writeFile(join(folder, 'startup.json'), JSON.stringify(header, null, 2));
   await writeFile(join(folder, 'app.log'), app.log);
   if (process.platform === 'win32' && pid && exitCode === null && signalCode === null) {

@@ -1,0 +1,37 @@
+name: Windows startup diagnostics
+on:
+  push:
+    branches: [diagnose/windows-startup]
+permissions:
+  contents: read
+jobs:
+  launch:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Install test dependencies
+        run: |
+          npm install --global pnpm@10
+          rustup update stable --no-self-update
+          rustup default stable
+          pnpm install --frozen-lockfile
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target/e2e
+          key: e2e-windows-v2
+      - name: Build the isolated app
+        run: node e2e/build.mjs
+      - name: Compare individual and simultaneous first launches
+        run: node e2e/windows-startup.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-startup
+          path: e2e/report/
+          if-no-files-found: ignore
