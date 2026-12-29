@@ -1,7 +1,7 @@
 // A journey is one running copy of Build that a user works in, step by step.
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { copyFile, mkdir } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { launch } from './app.mjs';
@@ -79,7 +79,10 @@ export function journey(title, options, define) {
 async function keepCommands(app) {
   const folder = join(reports, 'commands');
   await mkdir(folder, { recursive: true });
-  await copyFile(join(app.directory, 'commands.txt'), join(folder, randomUUID()));
+  // A restarted app may still append commands. On Windows, copyFile can
+  // lock the source against those writes while collecting coverage.
+  const commands = await readFile(join(app.directory, 'commands.txt'));
+  await writeFile(join(folder, randomUUID()), commands);
 }
 
 /** Skip the introduction and collect interface errors from here on. */

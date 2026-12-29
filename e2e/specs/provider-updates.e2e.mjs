@@ -11,9 +11,11 @@ const providers = app => join(app.data, 'providers');
 const installed = (app, name) => readdirSync(providers(app)).some(file => file.startsWith(`${name}-${pins[name].version}-`));
 const bar = name => ({ css: `progress[aria-label="${name} download"]` });
 const old = agents => Promise.all(['claude', 'codex'].map(name => agents.managed(name, '0.0.1')));
-async function upgrade(app) {
+async function upgrade(app, setup) {
   await app.invoke('storage_write', { key: 'oms.ide.last-installed-version', value: JSON.stringify('0.0.1') });
-  await app.restart();
+  // Finish staging the previous installation while Build is closed. The first
+  // launch can still be scanning for updates when the home screen appears.
+  await app.restart(setup);
   await watch(app);
 }
 
@@ -22,9 +24,8 @@ journey('Managed agent updates', empty, step => {
     await prepare(app);
     const { download, packages } = app.services.state;
     assert.deepEqual(download.requests, []);
-    await old(agents);
     download.holdAt = 1 << 20;
-    await upgrade(app);
+    await upgrade(app, () => old(agents));
     await main.see('Update installed');
     for (const [name, title] of [['codex', 'Codex'], ['claude', 'Claude Code']]) {
       const percent = Math.floor(download.holdAt * 100 / packages[name + '.tgz'].length);
@@ -61,14 +62,14 @@ journey('Managed agent updates', empty, step => {
 journey('Local agent versions', empty, step => {
   step('reuses local Claude at the target version and newer Codex without downloading', async ({ app, main, agents }) => {
     await prepare(app);
-    await old(agents);
-    for (const name of ['claude', 'codex']) {
-      await agents.setAccount(name, { version: name === 'claude' ? pins.claude.version : '9.0.0' });
-    }
-    // Each scripted CLI has its own launcher settings.
-    await agents.place('claude', join(app.home, '.local', 'bin'));
-    await agents.place('codex', join(app.home, '.npm-global', 'bin'));
-    await upgrade(app);
+    await upgrade(app, async () => {
+      await old(agents);
+      await agents.setAccount('claude', { version: pins.claude.version });
+      await agents.setAccount('codex', { version: '9.0.0' });
+      // Each scripted CLI has its own launcher settings.
+      await agents.place('claude', join(app.home, '.local', 'bin'));
+      await agents.place('codex', join(app.home, '.npm-global', 'bin'));
+    });
     for (const [name, folder] of [['claude', '.local'], ['codex', '.npm-global']]) {
       const choice = join(providers(app), '.' + name + '.path');
       await main.until(() => readFileSync(choice, 'utf8') === join(app.home, folder, 'bin', name + exe), 'use local ' + name);
@@ -81,11 +82,12 @@ journey('Local agent versions', empty, step => {
 journey('Failed agent update', empty, step => {
   step('keeps the old agent usable after a bad download, then retries only that agent', async ({ app, main, agents }) => {
     await prepare(app);
-    await agents.managed('claude', '0.0.1');
-    await agents.managed('codex', '9.0.0');
     const { download, packages } = app.services.state, original = packages['claude.tgz'];
     packages['claude.tgz'] = Buffer.from(original).fill(0, 100, 200);
-    await upgrade(app);
+    await upgrade(app, async () => {
+      await agents.managed('claude', '0.0.1');
+      await agents.managed('codex', '9.0.0');
+    });
     await main.see('Couldn’t update Claude Code');
     assert.equal(installed(app, 'claude'), false);
     assert.equal((await app.invoke('claude_auth_status', { again: true })).connected, true);
@@ -101,11 +103,12 @@ journey('Failed agent update', empty, step => {
 journey('Interrupted Codex update', empty, step => {
   step('resumes just the remaining bytes and leaves the current Claude installation alone', async ({ app, main, agents }) => {
     await prepare(app);
-    await agents.managed('codex', '0.0.1');
-    await agents.managed('claude');
     const { download } = app.services.state;
     download.holdAt = 1 << 20;
-    await upgrade(app);
+    await upgrade(app, async () => {
+      await agents.managed('codex', '0.0.1');
+      await agents.managed('claude');
+    });
     await main.until(async () => Number(await main.attribute(bar('Codex'), 'value')) > 25, 'a partial Codex download');
     assert.equal(await main.count(bar('Claude Code')), 0);
     await app.crash();
