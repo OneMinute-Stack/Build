@@ -57,7 +57,7 @@ export async function installAgents(directory, data, { connected = ['codex', 'cl
     /** Every scripted agent that was ever started, as its arguments. */
     started: name => started(name).map(({ args }) => args.join(' ')),
     /** The ones that are still running. */
-    running: name => started(name).filter(({ pid }) => { try { return process.kill(pid, 0); } catch { return false; } }).map(({ args }) => args.join(' ')),
+    running: name => started(name).filter(({ id }) => services.liveAgents.has(id)).map(({ args }) => args.join(' ')),
     /** Agents that opened a console window on the user's screen. Only Windows does this. */
     windows: () => existsSync(join(state, 'windows.txt')) ? readFileSync(join(state, 'windows.txt'), 'utf8').trim().split('\n') : [],
     log: () => requests().map(entry => JSON.stringify(entry).slice(0, 2000)).join('\n'),

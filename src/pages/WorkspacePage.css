@@ -10,8 +10,8 @@
 .workspace .activity-bar button { color: var(--ws-muted); position: relative; width: 100%; height: 48px; flex-shrink: 0; padding: 0; border-radius: 0; display: grid; place-items: center; }
 .workspace .activity-bar button[aria-pressed=true] { color: var(--ws-accent); background: var(--ws-raised); box-shadow: inset 2px 0 var(--ws-accent); }
 .activity-bar svg { width: 24px; height: 24px; }
-.activity-browser-icon { position: relative; display: grid; place-items: center; }
-.browser-activity-pulse {
+.activity-preview-icon { position: relative; display: grid; place-items: center; }
+.preview-activity-pulse {
   position: absolute;
   top: -6px;
   right: -6px;
@@ -22,9 +22,9 @@
   background: var(--ws-default-accent);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .browser-activity-pulse { animation: browser-activity-pulse 1.6s ease-in-out infinite; }
+  .preview-activity-pulse { animation: preview-activity-pulse 1.6s ease-in-out infinite; }
 }
-@keyframes browser-activity-pulse {
+@keyframes preview-activity-pulse {
   50% { opacity: .3; }
 }
 .activity-tooltip { position: absolute; left: calc(100% + 10px); top: calc(50% + 6px); transform: translateY(-50%); z-index: 100; padding: 7px 10px; border: 1px solid var(--ws-border); border-radius: 4px; background: var(--ws-raised); color: var(--ws-text); font: inherit; white-space: nowrap; pointer-events: none; visibility: hidden; }

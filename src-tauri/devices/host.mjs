@@ -114,7 +114,7 @@ async function boot() {
     },
   });
   stream = await streamServer({ hub, WebSocketServer: require('ws').WebSocketServer, origin, token, device, model });
-  report({ state: 'running', device, baseUrl: stream.baseUrl, token, graphics: await renderer() });
+  report({ state: 'running', device, adbPort, baseUrl: stream.baseUrl, token, graphics: await renderer() });
   const viewed = () => stream.viewers() > 0 || Date.now() - expected < limits.check;
   const unused = await Promise.race([lifetime.then(() => false), untilUnused({ device, viewed, signal: closing.signal })]);
   // Stopping saves the open apps, so the next start continues from here.

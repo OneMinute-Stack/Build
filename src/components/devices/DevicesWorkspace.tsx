@@ -1,6 +1,9 @@
+import type { useDeviceAgent } from "../../hooks/useDeviceAgent";
+import { previewAgent } from "../../services/browserPreview";
+import { accentPresets, readableAccent } from "../../services/settings/accent";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Camera, House, Image, Maximize, Minus, Plus, Rotate3D, RotateCcw, Square } from "lucide-react";
+import { Camera, Hand, House, Image, Maximize, Minus, Plus, Rotate3D, RotateCcw, Square } from "lucide-react";
 import { DeviceClientProvider, DeviceScreen } from "@expo/hub-client";
 import { useVirtualDevice, useWatching, type VirtualDevice } from "../../hooks/useVirtualDevice";
 import { usePhone, type PhoneConnections } from "../../hooks/usePhone";
@@ -21,25 +24,37 @@ function RotateIcon({ right = false }: { right?: boolean }) {
   </svg>;
 }
 
-export default function DevicesWorkspace({ sidebar }: { sidebar: HTMLElement | null }) {
-  const [selected, select] = useState(virtualDevices[0]);
-  const watching = useWatching();
-  const android = useVirtualDevice("android", selected === pixel, watching);
-  const ios = useVirtualDevice("ios", selected === simulator, watching);
+type Agent = ReturnType<typeof useDeviceAgent>;
+
+export default function DevicesWorkspace({ sidebar, agent, light }: { sidebar: HTMLElement | null; agent: Agent; light: boolean }) {
+  const target = agent.control?.target;
+  const [chosen, choose] = useState(virtualDevices[0]);
+  const selected = !target ? chosen : target.kind === "phone" ? (target.platform === "ios" ? iphone : androidPhone)
+    : target.platform === "ios" ? simulator : pixel;
+  useEffect(() => { if (target) choose(selected); }, [selected, target]);
+  function select(index: number) {
+    agent.takeOver();
+    choose(index);
+  }
+  const watching = useWatching() || !!target;
+  const android = useVirtualDevice("android", selected === pixel, watching, selected === pixel ? target?.model : undefined);
+  const ios = useVirtualDevice("ios", selected === simulator, watching, selected === simulator ? target?.model : undefined);
   const engine = selected === simulator ? ios : android;
   const phones = { ios: usePhone("ios", selected === iphone, watching), android: usePhone("android", selected === androidPhone, watching) };
   const session = !watching ? null : virtualDevices.includes(selected) ? engine.session : selected === androidPhone ? phones.android.session : null;
   return <DeviceClientProvider platform={session ? engine.platform : null} options={{ ...session, streamMode: "h264" }}>
-    <DeviceWorkspaceBody sidebar={sidebar} selected={selected} select={select} engines={{ ios, android }} phones={phones} watching={watching} />
+    <DeviceWorkspaceBody agent={agent} light={light} sidebar={sidebar} selected={selected} select={select} engines={{ ios, android }} phones={phones} watching={watching} />
   </DeviceClientProvider>;
 }
 
-function DeviceWorkspaceBody({ sidebar, selected, select, engines, phones, watching }: {
+function DeviceWorkspaceBody({ sidebar, selected, select, engines, phones, watching, agent, light }: {
+  agent: Agent; light: boolean;
   sidebar: HTMLElement | null; selected: number; select: (index: number) => void;
   engines: Record<Platform, VirtualDevice>; phones: PhoneConnections; watching: boolean;
 }) {
   const engine = selected === simulator ? engines.ios : engines.android;
-  const preview = useDevicePreview(selected, engine, phones);
+  const { control, takeOver } = agent;
+  const preview = useDevicePreview(selected, engine, phones, control);
   const { model, device, running, settingsOpen, setShowSettings, angle, display, landscape, phone, press } = preview;
   const own = !!phone;
   const ios = selected === iphone;
@@ -69,11 +84,17 @@ function DeviceWorkspaceBody({ sidebar, selected, select, engines, phones, watch
   const backgroundButton = useRef<HTMLButtonElement>(null);
   const toggleSettings = () => setShowSettings(!settingsOpen);
 
-  return <section className="devices-workspace" aria-label="Devices">
+  return <section className="devices-workspace" aria-label="Devices" data-controlled={!!control}
+    style={control ? { "--device-agent": readableAccent(accentPresets.Blue, light) } as React.CSSProperties : undefined}>
     {sidebar && createPortal(<DeviceSidebar selected={selected} running={running} onSelect={select} phones={phones} engines={engines}
-      onRemove={(platform, phone) => setRemoving({ platform, phone })} />, sidebar)}
+      onRemove={(platform, phone) => { takeOver(); setRemoving({ platform, phone }); }} />, sidebar)}
     <header className="device-controls" data-adding={adding}>
-      <h2 key={device.model}>{device.model}</h2>
+      <h2 key={device.model}>{control?.target.name ?? device.model}</h2>
+      {control && <>
+        <span className="device-agent-status" role="status">{previewAgent(control.owner)} is controlling this device</span>
+        <button type="button" className="device-take-over" onClick={takeOver} title="End agent access and keep the device open"><Hand size={15} />Take over</button>
+      </>}
+      {!control && <>
       {!adding && <span role="status"><span className="device-dot" data-stopped={!running} />{status}</span>}
       {running && !own && <button title="Restart" aria-label="Restart" onClick={preview.restart}>
         <RotateCcw size={17} /><span>Restart</span>
@@ -111,6 +132,7 @@ function DeviceWorkspaceBody({ sidebar, selected, select, engines, phones, watch
           <button className="device-delete" onClick={() => setRemoving({ platform: phone.platform, phone: phone.phone! })}>Remove phone…</button>
         </>}
       </DeviceOptions>
+      </>}
     </header>
     {confirmDelete && <DeleteVirtualDeviceDialog ios={simulated} name={device.model} onClose={() => setConfirmDelete(false)} onConfirm={() => {
       setConfirmDelete(false);
@@ -136,7 +158,7 @@ function DeviceWorkspaceBody({ sidebar, selected, select, engines, phones, watch
         select(platform === "ios" ? iphone : androidPhone);
         void phones[platform].add();
       }} />}
-      {running && <div className="device-view" tabIndex={0} role="group" aria-label={device.model + " 3D preview"}
+      {running && <div className="device-view" inert={!!control} tabIndex={0} role="group" aria-label={device.model + " 3D preview"}
         title="Drag to rotate · Shift-drag to move · Double-click to reset"
         {...model.events} onDoubleClick={preview.fit} onContextMenu={event => event.preventDefault()}>
         <div className="device-phone" style={{ ...model.offset, aspectRatio: 334 * preview.widthScale / 650,
@@ -156,7 +178,7 @@ function DeviceWorkspaceBody({ sidebar, selected, select, engines, phones, watch
         </div>
         {streamMessage && <div className="device-notice" role="status">{plainMessage(streamMessage)}</div>}
       </div>}
-      {running && <div className="device-bar" role="group" aria-label="Device toolbar">
+      {running && <div className="device-bar" inert={!!control} role="group" aria-label="Device toolbar">
         <button title="Zoom out" aria-label="Zoom out" disabled={!preview.zoomOut} onClick={preview.zoomOut}><Minus /></button>
         <span>{preview.zoom}%</span>
         <button title="Zoom in" aria-label="Zoom in" disabled={!preview.zoomIn} onClick={preview.zoomIn}><Plus /></button>

@@ -46,6 +46,7 @@ pub struct Engine {
 }
 
 struct Session {
+    udid: String,
     state: Value,
     stop: oneshot::Sender<()>,
     ended: watch::Receiver<Option<Value>>,
@@ -69,6 +70,15 @@ fn public(phones: &[Phone]) -> Vec<Value> {
 }
 
 impl Engine {
+    pub(super) async fn current(&self) -> Option<Value> {
+        let running = self.running.lock().await;
+        let session = running.as_ref()?;
+        if session.task.is_finished() || session.ended.borrow().is_some() { return None; }
+        let mut current = session.state.clone();
+        current["device"] = json!(session.udid);
+        Some(current)
+    }
+
     pub fn cancel(&self) {
         self.cancel.notify_waiters();
     }
@@ -177,6 +187,7 @@ async fn connect(
     let (commands, inputs) = mpsc::channel(32);
     let feed = Feed::new(&listener, origin, commands)?;
     let mut state = feed.address();
+    state["previewId"] = super::preview_id()?;
     state["id"] = json!(phone.id);
     state["name"] = json!(phone.name);
     state["wireless"] = json!(tunnel.wireless);
@@ -219,6 +230,7 @@ async fn connect(
             .into());
     }
     Ok(Session {
+        udid: phone.udid.clone(),
         state,
         stop,
         ended,

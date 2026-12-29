@@ -17,6 +17,7 @@ fn main() {
             "build_update",
             "provider_updates",
             "device_engine",
+            "device_preview",
             "phone_engine",
             "phone_cancel",
             "desktop_recent_projects",

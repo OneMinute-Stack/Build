@@ -1,10 +1,11 @@
+import DevicesIcon from "../devices/DevicesIcon";
 import { mentionRanges, type Category } from "../../services/chat/workspaceContext";
 import type { Attachment } from "../../services/chat/native";
 import { useLayoutEffect, useRef, type RefObject, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, BookOpen, Globe, LayoutDashboard, MessagesSquare, Palette } from "lucide-react";
 import type { useContextMentions } from "../../hooks/useContextMentions";
 
-const icons = { Research: LayoutDashboard, Designs: Palette, Browser: Globe, Skills: BookOpen, Context: MessagesSquare };
+const icons = { Research: LayoutDashboard, Designs: Palette, Browser: Globe, Devices: DevicesIcon, Skills: BookOpen, Context: MessagesSquare };
 const hints: Partial<Record<Category, string>> = { Browser: "Title and URL", Context: "Summary of an earlier chat" };
 
 export default function ContextMentions({ menu }: { menu: ReturnType<typeof useContextMentions> }) {

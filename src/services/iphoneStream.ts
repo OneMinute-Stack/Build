@@ -76,6 +76,7 @@ export class IphoneStream {
   private decoder?: VideoDecoder;
   private config?: Config;
   private frame?: VideoFrame;
+  private presented = false;
   private drawing = 0;
   private waiting = true;
   private time = 0;
@@ -206,7 +207,8 @@ export class IphoneStream {
     const turn = upright ? display?.rotation ?? 0 : 0;
     const sideways = turn % 180 !== 0;
     const view = sideways ? { width: height, height: width } : { width, height };
-    if (canvas.width !== view.width || canvas.height !== view.height) {
+    if (!this.presented || canvas.width !== view.width || canvas.height !== view.height) {
+      this.presented = true;
       Object.assign(canvas, view);
       this.events.onView(view);
     }
@@ -266,6 +268,16 @@ export class IphoneStream {
     if (!this.held.size) return;
     this.held.clear();
     this.send("/key", { usages: [] });
+  }
+
+  // A slow connection can still have agent keystrokes queued at takeover.
+  cancelInput() {
+    const keys = this.queue.some(item => item.path === "/key");
+    this.queue = this.queue.filter(item => item.path === "/touch" && "type" in item.body && item.body.type === "release");
+    if (keys || this.held.size) {
+      this.held.clear();
+      this.send("/key", { usages: [] });
+    }
   }
 
   press(name: IphoneButton) { this.send("/button", { name, state: "press" }); }

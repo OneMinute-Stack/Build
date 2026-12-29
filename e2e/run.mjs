@@ -23,31 +23,21 @@ const exitFlags = process.platform === 'win32' && process.env.GITHUB_ACTIONS ? [
 const flags = ['--test', ...exitFlags, '--test-reporter=spec'];
 let failed = false;
 if (process.env.GITHUB_ACTIONS) {
-  // A journey shares a running app across its steps. Retry the whole spec
-  // once in isolation only for an unresponsive WebView, never an assertion.
   const run = async file => {
     const child = spawn(process.execPath, [...flags, join(folder, file)], { stdio: ['ignore', 'pipe', 'inherit'] });
     let output = '';
     child.stdout.setEncoding('utf8').on('data', chunk => { output += chunk; });
     const code = await new Promise((resolve, reject) => child.once('close', resolve).once('error', reject));
     console.log(file, output);
-    if (code === 0) return 'passed';
-    annotate(file, output);
-    return code === 1 && /Timed out after .*The page did not respond/.test(output) && !output.includes('AssertionError') ? 'timeout' : 'failed';
-  };
-  const queue = [...specs], retry = [];
-  await Promise.all(Array.from({ length: workers }, async () => {
-    while (queue.length) {
-      const file = queue.shift();
-      const result = await run(file);
-      if (result === 'timeout') retry.push(file);
-      if (result === 'failed') failed = true;
+    if (code !== 0) {
+      failed = true;
+      annotate(file, output);
     }
+  };
+  const queue = [...specs];
+  await Promise.all(Array.from({ length: workers }, async () => {
+    while (queue.length) await run(queue.shift());
   }));
-  for (const file of retry) {
-    console.warn(`::warning::WebView timeout. Retrying ${file} once on this runner.`);
-    if (await run(file) !== 'passed') failed = true;
-  }
 } else {
   const { status } = spawnSync(process.execPath, [...flags, `--test-concurrency=${workers}`, ...specs.map(file => join(folder, file))], { stdio: 'inherit' });
   failed = status !== 0;

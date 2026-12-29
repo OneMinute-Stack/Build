@@ -1,7 +1,7 @@
 // Local stand-ins for everything Build reaches over the network: its own
 // backend, and a proxy that refuses and records any other address.
 import { createServer } from 'node:http';
-import { createHash, createPublicKey, verify } from 'node:crypto';
+import { createHash, createPublicKey, randomUUID, verify } from 'node:crypto';
 
 const listen = server => new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve(`http://127.0.0.1:${server.address().port}`)));
 const read = async request => { const parts = []; for await (const part of request) parts.push(part); return Buffer.concat(parts); };
@@ -37,11 +37,22 @@ async function sendPackage(request, response, bytes, download) {
 
 export async function startServices() {
   const received = [], refused = [];
+  const liveAgents = new Set();
   const state = { transcript: 'hello from the microphone', voiceStatus: 200, telemetryStatus: 202, skills: {},
     // Official packages by file name. `holdAt` stops sending at that byte, `cutAt` drops the connection there once.
     packages: {}, download: { requests: [], holdAt: undefined, cutAt: undefined, status: undefined } };
   let origin;
   const backend = createServer(async (request, response) => {
+    // The OS closes this connection even when a scripted agent is killed.
+    // Keep it open across app restarts so surviving agents stay visible.
+    if (request.url === '/e2e/agent') {
+      const id = randomUUID();
+      liveAgents.add(id);
+      response.on('close', () => liveAgents.delete(id));
+      response.writeHead(200, { 'x-agent-id': id });
+      response.flushHeaders();
+      return;
+    }
     const body = await read(request);
     const reply = (status, value) => { response.writeHead(status, { 'content-type': 'application/json' }); response.end(JSON.stringify(value)); };
     // The skills in Build's public repository.
@@ -65,7 +76,7 @@ export async function startServices() {
   proxy.on('connect', (request, socket) => { refused.push(request.url); socket.on('error', () => {}).end('HTTP/1.1 403 Blocked by the tests\r\n\r\n'); });
   origin = await listen(backend);
   return {
-    backend: origin, proxy: await listen(proxy), received, refused, state,
+    backend: origin, proxy: await listen(proxy), received, refused, state, liveAgents,
     close: () => Promise.all([backend, proxy].map(server => new Promise(resolve => { server.close(resolve); server.closeAllConnections(); }))),
   };
 }

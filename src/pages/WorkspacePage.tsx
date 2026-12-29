@@ -1,3 +1,4 @@
+import { useDeviceAgent } from "../hooks/useDeviceAgent";
 import { useBrowserPreview } from "../hooks/useBrowserPreview";
 import { useDesignCanvasTools } from "../hooks/useDesignCanvasTools";
 import { useDesignTools } from "../hooks/useDesignTools";
@@ -86,8 +87,8 @@ export default function WorkspacePage({ project, account, auth, onProject }: { a
   const diffs = useGitDiffTabs();
   const [selectedTool, setActiveTool] = useState<WorkspaceTool>(savedLayout.tool && savedLayout.tool !== "settings" && savedLayout.tool !== "profile" && savedLayout.tool in workspaceTools ? savedLayout.tool : "explorer");
   // Automatic previews are temporary. Keep the editor and saved layout intact.
-  const [previewing, setPreviewing] = useState(false);
-  const activeTool = previewing ? "browser" : selectedTool;
+  const [previewing, setPreviewing] = useState<"browser" | "devices" | null>(null);
+  const activeTool = previewing ?? selectedTool;
   const devicesVisible = activeTool === "devices";
   const [devicesOpened, setDevicesOpened] = useState(devicesVisible);
   const [devicesSidebar, setDevicesSidebar] = useState<HTMLDivElement | null>(null);
@@ -120,7 +121,7 @@ export default function WorkspacePage({ project, account, auth, onProject }: { a
     setSidebar(true);
   }
   function activateTool(tool: WorkspaceTool) {
-    setPreviewing(false);
+    setPreviewing(null);
     showWorkspaceContent();
     if (tool === "research") setResearchOpened(true);
     else research.select(null);
@@ -179,7 +180,7 @@ export default function WorkspacePage({ project, account, auth, onProject }: { a
   }
   const { rightSidebarWidth, rightSidebarRestoreWidth } = savedLayout;
   const rightResize = useRightSidebarResize({
-    temporarySplit: previewing,
+    temporarySplit: !!previewing,
     initialRestoreWidth: typeof rightSidebarRestoreWidth === "number" && rightSidebarRestoreWidth > 0 ? rightSidebarRestoreWidth : undefined,
     initialWidth: rightSidebarWidth === null || (typeof rightSidebarWidth === "number" && rightSidebarWidth > 0) ? rightSidebarWidth : 440,
   });
@@ -196,20 +197,24 @@ export default function WorkspacePage({ project, account, auth, onProject }: { a
     loadDesigns: designs.ready ? undefined : designs.loadForContext,
   };
   const [browserOpened, setBrowserOpened] = useState(activeTool === "browser");
-  const preview = useBrowserPreview(foreground => {
-    setBrowserOpened(true);
+  function showPreview(tool: "browser" | "devices", foreground: boolean) {
+    if (tool === "browser") setBrowserOpened(true);
+    else setDevicesOpened(true);
     if (!foreground || panel || agentReview || previewing || (!chatVisible && selectedTool !== "explorer")) return false;
-    setPreviewing(true);
+    setPreviewing(tool);
     return true;
-  }, watching => {
-    if (!previewing) return;
+  }
+  function finishPreview(tool: "browser" | "devices", taken: boolean) {
+    if (previewing !== tool) return;
     // A manual tab selection takes precedence over the automatic return.
-    if (!watching) {
-      setActiveTool("browser");
-      if (chatVisible && rightResize.preferredWidth !== null && rightResize.preferredWidth < rightResize.available) setChatPage("browser");
+    if (taken) {
+      setActiveTool(tool);
+      if (chatVisible && rightResize.preferredWidth !== null && rightResize.preferredWidth < rightResize.available) setChatPage(tool);
     }
-    setPreviewing(false);
-  });
+    setPreviewing(null);
+  }
+  const preview = useBrowserPreview(foreground => showPreview("browser", foreground), watching => finishPreview("browser", !watching));
+  const deviceAgent = useDeviceAgent(project.path, foreground => showPreview("devices", foreground), taken => finishPreview("devices", taken));
   const [browserCitation, setBrowserCitation] = useState<BrowserCitationRequest>();
   const citationOrigins = useRef(new Map<string, { boardId: string; sidebar: boolean }>());
   function openResearchSource(source: { url: string; passage?: string }) {
@@ -270,6 +275,7 @@ export default function WorkspacePage({ project, account, auth, onProject }: { a
   useAutoDismiss(changes.error, changes.setError);
   async function close(path: string) {
     if (path === devicesTab.id) {
+      deviceAgent.takeOver();
       setDevicesOpened(false);
       if (devicesVisible) {
         const index = visibleTabs.findIndex(tab => tab.id === path);
@@ -420,7 +426,7 @@ export default function WorkspacePage({ project, account, auth, onProject }: { a
     <header className="workspace-titlebar" data-tauri-drag-region><CommandSearch project={project.name} disabled={shortcutsDisabled} onOpen={commandPalette} /><div className="workspace-header-actions"><UpdateButton updates={updates} /><ReportBugButton context={{ screen: reportScreen, section: workspaceTools[panel ?? activeTool].title, theme: light ? "light" : "dark" }} />{!agentReview && <WorkspacePanelControls left={profileOpen ? profileSidebar : settingsOpen ? settingsView === "expanded" : sidebarVisible || (!!designs.current && designLayers)} leftPanelId={profileOpen ? "profile-sidebar" : settingsOpen ? "settings-categories" : "workspace-sidebar"} terminal={terminalVisible} right={chatVisible} onLeft={toggleLeftSidebar} onTerminal={toggleTerminal} onRight={toggleChat} />}</div></header>
     {commandsOpen && <CommandPalette controls={controls} order={activityOrder} canClose={!!panel || (editorVisible && visibleTabs.some(tab => tab.id === activeTab && !tab.saving))} canSave={!panel && !browserVisible && !utilityTabVisible && !!(designs.active || research.active || (editor.model && !diffs.active))} onClose={() => setCommandsOpen(false)} />}
     <div className="workspace-body" style={agentReview ? { display: "none" } : undefined}>
-      <ActivityBar browserRunning={browserTabs.some(tab => !!tab.preview)} avatarUrl={account.avatarUrl} active={panel ?? activeTool} showTooltips={!sidebarVisible} onSelect={selectTool} />
+      <ActivityBar deviceRunning={!!deviceAgent.control} browserRunning={browserTabs.some(tab => !!tab.preview)} avatarUrl={account.avatarUrl} active={panel ?? activeTool} showTooltips={!sidebarVisible} onSelect={selectTool} />
       <aside id="workspace-sidebar" onPointerDown={fileDrag.onPointerDown} onPointerMove={fileDrag.onPointerMove} onPointerUp={fileDrag.onPointerUp} onPointerCancel={fileDrag.onPointerCancel} onLostPointerCapture={fileDrag.onPointerCancel} onClickCapture={fileDrag.onClickCapture} hidden={!sidebarVisible} className="workspace-sidebar" style={{ width: resize.width }}><div hidden={activeTool !== "explorer"}><Explorer refreshToken={treeRevision} workspace={project.path} name={project.name} active={editor.active} onOpen={displayEditor.open} disabled={fileOperations.busy || !!changes.pending || actions.busy || !!sourceControl.working} onMutation={fileOperations.run} onTerminal={terminals.open} /></div>{searchOpened && <SearchPanel workspace={project.path} editor={displayEditor} disabled={fileOperations.busy || !!changes.pending || actions.busy || !!sourceControl.working} visible={activeTool === "search" && sidebarVisible} focusRequest={searchFocus} />}{activeTool === "sourceControl" && <SourceControlPanel workspace={project.path} control={sourceControl} disabled={fileOperations.busy || !!changes.pending || actions.busy || saving} onDiff={(...args) => { revealFile(); diffs.open(...args); }} onOpen={displayEditor.open} />}{activeTool === "designs" && <DesignPanel designs={{ ...designs, open: id => { setBrandKitActive(false); designs.open(id); }, create: (name, target) => { const created = designs.create(name, target); if (created) setBrandKitActive(false); return created; } }} />}{activeTool === "research" && <ResearchPanel research={{ ...research, open: id => { research.open(id); setSidebar(keepResearchSidebar(id)); } }} />}{devicesOpened && <div ref={setDevicesSidebar} hidden={!devicesVisible} />}{!devicesVisible && activeTool !== "designs" && activeTool !== "research" && activeTool !== "explorer" && activeTool !== "search" && activeTool !== "sourceControl" && <div className="workspace-tool-placeholder"><h2>{workspaceTools[activeTool].title}</h2><p>{workspaceTools[activeTool].description}</p><p>Coming soon.</p></div>}</aside>{sidebarVisible && <div className="sidebar-resizer" role="separator" aria-label={devicesVisible ? "Devices sidebar width" : activeTool === "designs" ? "Design & Prototype sidebar width" : "Explorer width"} aria-orientation="vertical" aria-valuenow={resize.width} aria-valuemin={160} aria-valuemax={480} tabIndex={0} onPointerDown={resize.onPointerDown} onPointerMove={resize.onPointerMove} onPointerUp={resize.onPointerUp} onKeyDown={resize.onKeyDown} />}
       <div className="workspace-stack">
       <div className="workspace-main" ref={rightResize.container}>
@@ -437,8 +443,8 @@ export default function WorkspacePage({ project, account, auth, onProject }: { a
         {research.current && <div className="research-view-toolbar"><button type="button" className="research-sidebar-toggle" aria-label={sidebarVisible && activeTool === "research" ? "Hide Research sidebar" : "Show Research sidebar"} title={sidebarVisible && activeTool === "research" ? "Hide Research sidebar" : "Show Research sidebar"} aria-expanded={sidebarVisible && activeTool === "research"} aria-controls="workspace-sidebar" onClick={() => { activateTool("research"); setSidebar(activeTool !== "research" || !sidebar); }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M9 4v16" /></svg></button>{research.current.kind !== "references" && <div className="research-view-modes" role="group" aria-label="Research view">{(["document", "both", "canvas"] as const).map(mode => <button key={mode} type="button" aria-pressed={(research.current?.view?.mode ?? "both") === mode} onClick={() => research.patch(research.current!.id, { view: { mode, split: research.current?.view?.split ?? 50 } })}>{mode[0].toUpperCase() + mode.slice(1)}</button>)}</div>}{research.current.kind !== "references" && <div className="research-toolbar-actions" ref={setResearchAIButtonContainer} />}</div>}
         {editor.active && !editor.media && <EditorChatButton editor={editor.editorRef} onAdd={codingContext.addSelection} />}
         <div className="editor-surface">
-          {devicesOpened && <Activity mode={devicesVisible ? "visible" : "hidden"}>
-            <Suspense fallback={null}><DevicesWorkspace sidebar={devicesSidebar} /></Suspense>
+          {devicesOpened && <Activity mode={devicesVisible || deviceAgent.control ? "visible" : "hidden"}>
+            <Suspense fallback={null}><div hidden={!devicesVisible}><DevicesWorkspace sidebar={devicesSidebar} agent={deviceAgent} light={light} /></div></Suspense>
           </Activity>}
           {componentsOpened && <ComponentsWorkspace visible={componentsVisible} designs={designs.documents} preferredDesignId={componentDestination} onInsert={(node, designId) => { if (!designs.documents.some(design => design.id === designId)) return; setComponentDestination(designId); setComponentInsertion({ designId, node }); setDesignLibrary(null); designs.open(designId); }} />}{brandKitOpened && <BrandKitWorkspace workspace={project.path} projectName={project.name} visible={brandKitVisible} />}<div ref={editor.host} className="monaco-host monaco-component" style={{ visibility: editor.active && !editor.media && !markdownPreview && !diffs.active && !research.active && !designs.active && !utilityTabVisible ? "visible" : "hidden" }} />{markdownPreview && editor.active && editor.model && <Suspense fallback={<div role="status">Opening Markdown preview…</div>}><MarkdownPreview key={editor.active} workspace={project.path} path={editor.active} model={editor.model} onOpen={displayEditor.open} /></Suspense>}{editorVisible && editor.media && activeTab === editor.media && <MediaPreview key={editor.media} workspace={project.path} path={editor.media} />}{!activeTab && <EmptyEditor />}{designs.current && <Suspense fallback={<div>Opening design…</div>}><DesignWorkspace previews={canvasTools.previews} focusNodeId={designs.focusRequest?.designId === designs.current.id ? designs.focusRequest.nodeId : undefined} insertion={componentInsertion?.designId === designs.current.id ? componentInsertion.node : undefined} onInsertionStarted={() => setComponentInsertion(null)} layers={designLayers} setLayers={setDesignLayers} workspace={project.path} key={designs.current.id} document={designs.current} views={designs.views} canUndo={designs.canUndo} canRedo={designs.canRedo} onUndo={() => designs.undo(designs.current!.id)} onRedo={() => designs.redo(designs.current!.id)} busy={designs.busy} dirty={designs.dirtyPaths().includes(`design:${designs.current.id}`)} onApply={operation => designs.apply(designs.current!.id, operation)} onSave={() => { void designs.save(designs.current!.id); }} /></Suspense>}{research.current?.kind === "references" && <ResearchTemplates workspace={project.path} onUse={research.createFromTemplate} />}{research.current && research.current.kind !== "references" && <Suspense fallback={<div>Opening board…</div>}><ResearchWorkspace key={research.current.id} board={research.current} onChange={fields => research.patch(research.current!.id, fields)} onOpenSource={openResearchSource} /></Suspense>}<DesignAssistant key={`design:${project.path}`} visible={!!designs.current} buttonContainer={designAIButtonContainer} chat={{ sources: contextSources, designId: designs.current?.id, designDirections: { boards: research.boards, modelQuestions: designTools.modelQuestions, waiting: designTools.waiting, approve: designTools.approve, openBoard: id => { activateTool("research"); research.open(id); } }, onResearchTool: designTools.tool, workspace: project.path, projectName: project.name, activeFile: null, hasUnsavedFiles: () => false, onFilesChanged: () => {}, onOpenFile: () => {}, onReviewChanges: () => {}, onOpenResearchSource: openResearchSource }} /><ResearchAssistant key={project.path} visible={!!research.current && research.current.kind !== "references"} buttonContainer={researchAIButtonContainer} chat={{ sources: contextSources, researchBoardId: research.current?.id, onOpenResearchSource: openResearchSource, onResearchTool: researchTools, workspace: project.path, projectName: project.name, activeFile: editor.active, hasUnsavedFiles: () => editor.dirtyPaths().length > 0, onFilesChanged: () => { void editor.reloadCleanDocuments(); setTreeRevision(value => value + 1); sourceControl.refresh(); }, onOpenFile: ({ path, position }) => { activateTool("explorer"); void displayEditor.open(path, position); }, onReviewChanges: (review, provider) => setAgentReview({ review, provider, returnFocus: document.activeElement instanceof HTMLElement ? document.activeElement : null }) }} />{diffs.current && !research.active && !designs.active && !utilityTabVisible && <GitDiffEditor workspace={project.path} tab={diffs.current} revision={sourceControl.revision} />}</div>
         {(designs.error || research.error || changes.error || editor.message || actions.notice) && <div className="workspace-message" role="status">{designs.error || research.error || changes.error || editor.message || actions.notice}<button aria-label="Dismiss message" onClick={() => { designs.setError(""); research.setError(""); editor.setMessage(""); actions.setNotice(""); changes.setError(""); }}>×</button></div>}
@@ -446,7 +452,7 @@ export default function WorkspacePage({ project, account, auth, onProject }: { a
       {browserOpened && <Suspense fallback={<div className="workspace-tool-placeholder">Opening browser…</div>}><BrowserWorkspace preview={preview} onTabsChange={setBrowserTabs} light={light} citation={browserCitation} onCitationClosed={closeResearchSource} visible={!panel && !agentReview && browserVisible && !(chatVisible && rightResize.full) && !changes.pending && !actions.busy} /></Suspense>}
       <aside id="workspace-right-sidebar" className="workspace-right-sidebar" aria-label="Right sidebar" hidden={!chatVisible} style={{ width: rightResize.full ? "100%" : rightResize.width }}>
         <div className="right-sidebar-resizer" role="separator" aria-label="Right sidebar width" aria-orientation="vertical" aria-valuemin={rightResize.min} aria-valuemax={rightResize.available} aria-valuenow={rightResize.width} tabIndex={0} onPointerDown={rightResize.onPointerDown} onPointerMove={rightResize.onPointerMove} onPointerUp={rightResize.onPointerUp} onPointerCancel={rightResize.onPointerUp} onLostPointerCapture={rightResize.onPointerUp} onKeyDown={rightResize.onKeyDown} onDoubleClick={rightResize.reset} />
-        <WorkspaceChat onBrowserTool={preview.tool} onOpenResearchSource={openResearchSource} contextRef={codingContext.attach} contextDrop={codingContext.dropping || fileDrag.chatDrop} onAttachContext={attachEditorContext}
+        <WorkspaceChat onPreviewTool={(name, args, context) => (name === "build_device" ? deviceAgent.tool : preview.tool)(name, args, context)} onOpenResearchSource={openResearchSource} contextRef={codingContext.attach} contextDrop={codingContext.dropping || fileDrag.chatDrop} onAttachContext={attachEditorContext}
           sources={contextSources}
           fullscreen={rightResize.full} onToggleFullscreen={rightResize.toggleFullscreen} fullscreenDisabled={rightResize.available <= rightResize.min}
           collapseSessionsByDefault={rightResize.width <= 600 || rightResize.width < rightResize.available * 0.7}

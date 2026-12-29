@@ -1,12 +1,13 @@
 // Connecting Codex and Claude Code on a computer that has neither.
 import assert from 'node:assert/strict';
-import { chmodSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { copied, go, journey, watch } from '../lib/journey.mjs';
 import { ask, asked, pickModel, showChat } from '../lib/chat.mjs';
 import { exe } from '../lib/paths.mjs';
 
 const button = name => ({ role: 'button', name });
+const signIn = name => ({ role: 'region', name: name + ' sign-in' });
 const MB = 1 << 20;
 const nothing = { connected: [], installed: [] };
 const providers = app => { const folder = join(app.data, 'providers'); return existsSync(folder) ? readdirSync(folder) : []; };
@@ -180,7 +181,6 @@ journey('Older Claude Code', { installed: ['codex'] }, step => {
 });
 
 journey('Provider problems', nothing, step => {
-  const signIn = name => ({ role: 'region', name: name + ' sign-in' });
   const alert = (name, text) => ({ role: 'alert', within: signIn(name), text });
   step('explains a damaged download and gets a new one', async ({ app, main }) => {
     const { packages, download } = app.services.state, good = packages['codex.tgz'];
@@ -224,11 +224,10 @@ journey('Provider problems', nothing, step => {
     } finally { unblock(); }
     await main.see({ ...signIn('Claude'), text: 'Finish signing in to Claude Code' }, 20_000);
     assert.equal(download.requests.length, 1);
+    await claudeWaits(main, agents);
     await main.click({ ...button('Cancel sign-in'), within: signIn('Claude') });
     await main.gone(signIn('Claude'));
     await main.until(() => !agents.running('claude').length, 'Claude Code to stop');
-    // Windows holds the file of a program for a moment after it ended.
-    rmSync(join(folder, providers(app).find(name => name.startsWith('claude-'))), { recursive: true, maxRetries: 10, retryDelay: 100 });
   });
   step('stops Codex when its sign-in fails', async ({ app, main, agents }) => {
     assert.equal(agents.running('codex').length, 1);
@@ -242,7 +241,14 @@ journey('Provider problems', nothing, step => {
     await main.see({ css: '.profile-card', text: 'ChatGPT Pro' }, 20_000);
     assert.equal(agents.running('codex').filter(args => args.includes('app-server')).length, 1);
   });
+});
+
+// Start with Claude absent. Deleting a just-used executable from a running
+// session races with the account refresh and Windows can keep it locked.
+journey('Provider crash recovery', { installed: ['codex'], connected: ['codex'] }, step => {
   step('stops a download when Build crashes, and continues it later', async ({ app, main }) => {
+    await go(app, 'Profile');
+    await main.click(button('Connected accounts'));
     const { download } = app.services.state;
     Object.assign(download, { holdAt: 2 * MB, requests: [] });
     await main.click(button('Sign in through Claude Code'));

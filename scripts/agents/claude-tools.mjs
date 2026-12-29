@@ -15,7 +15,7 @@ export function buildTools(definitions, invoke, signal) {
         if (signal.aborted) return { isError: true, content: [{ type: 'text', text: 'Tool cancelled.' }] };
         const content = result?.contentItems?.flatMap(item => {
           if (item.type === 'inputText') return [{ type: 'text', text: item.text }];
-          if (definition.name === 'build_browser' && item.type === 'inputImage' && item.imageUrl?.startsWith('data:image/png;base64,')) {
+          if (['build_browser', 'build_device'].includes(definition.name) && item.type === 'inputImage' && item.imageUrl?.startsWith('data:image/png;base64,')) {
             return [{ type: 'image', mimeType: 'image/png', data: item.imageUrl.slice('data:image/png;base64,'.length) }];
           }
           return [];

@@ -25,7 +25,7 @@ export function useWatching() {
   return watching;
 }
 
-export function useVirtualDevice(platform: Platform, active: boolean, watching: boolean) {
+export function useVirtualDevice(platform: Platform, active: boolean, watching: boolean, requested?: string) {
   const [saved, setSaved] = useState<VirtualModel[]>([]);
   const [id, setId] = useState<string>();
   const model = saved.find(item => item.id === id);
@@ -41,12 +41,12 @@ export function useVirtualDevice(platform: Platform, active: boolean, watching: 
     listVirtualDevices(platform).then(items => {
       if (cancelled) return;
       setSaved(items);
-      setId(items[0]?.id ?? "");
+      setId(requested ?? items[0]?.id ?? "");
     }, cause => {
       if (!cancelled) setError(String(cause));
     });
     return () => { cancelled = true; };
-  }, [platform, id]);
+  }, [platform, id, requested]);
 
   const run = useCallback(async (action: VirtualAction, create?: VirtualModel) => {
     if (pending.current || id === undefined) return;
@@ -54,14 +54,14 @@ export function useVirtualDevice(platform: Platform, active: boolean, watching: 
     const os = platform === "ios" ? "iOS" : "Android";
     const name = create?.name ?? model?.name ?? os;
     const labels = {
-      check: "Checking " + os + " setup", accept: "Preparing Android", install: "Preparing " + os,
+      check: "Checking " + os + " setup", preview: "Opening " + name, accept: "Preparing Android", install: "Preparing " + os,
       start: "Starting " + name, stop: "Stopping " + name, restart: "Restarting " + name, delete: "Deleting " + name,
     };
     pending.current = true;
     setProgress({ label: labels[action] });
     setError("");
     setLastAction(action);
-    if (action !== "check") setResult(undefined);
+    if (action !== "check" && action !== "preview") setResult(undefined);
     try {
       let state = await virtualDevice(platform, action, target, setProgress);
       if (state.state === "asleep") {
@@ -93,9 +93,19 @@ export function useVirtualDevice(platform: Platform, active: boolean, watching: 
     }
   }, [id, model, platform]);
 
+  // A preview can arrive during an existing setup check. Finish that check
+  // before changing models, then open the requested one exactly once.
+  const waiting = !!requested && !!progress && (id !== requested || lastAction !== "preview");
   useEffect(() => {
-    if (active && watching && id !== undefined) void run("check");
-  }, [active, watching, id, run]);
+    if (!active || !watching || id === undefined || waiting) return;
+    if (requested && requested !== id) {
+      setError("");
+      setResult(undefined);
+      setId(requested);
+      return;
+    }
+    void run(requested ? "preview" : "check");
+  }, [active, watching, id, run, requested, waiting]);
 
   function select(target: string) {
     if (pending.current || target === id) return;

@@ -26,12 +26,12 @@ export function downloadDetails({ bytes, total, bytesPerSecond }: DeviceDownload
 }
 
 export type VirtualModel = { id: string; name: string; version: string };
-export type VirtualAction = "check" | "accept" | "install" | "start" | "stop" | "restart" | "delete";
+export type VirtualAction = "check" | "preview" | "accept" | "install" | "start" | "stop" | "restart" | "delete";
 export type VirtualState = { version?: string } & (
   | { state: "desktop" | "ready" | "asleep" | "deleted" }
   | { state: "models"; models: VirtualModel[]; needsSdk?: boolean; needsEngine: boolean }
   | { state: "setup"; needsSdk?: boolean; needsRuntime?: boolean; needsEngine: boolean; hasFiles: boolean }
-  | { state: "running"; device: string; token: string; baseUrl: string; graphics?: { name: string; software: boolean } | null }
+  | { state: "running"; model: string; device: string; token: string; baseUrl: string; graphics?: { name: string; software: boolean } | null }
 );
 
 export async function virtualDevice(platform: Platform, action: VirtualAction, model: string, onProgress: (message: DeviceProgress) => void): Promise<VirtualState> {

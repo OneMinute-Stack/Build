@@ -8,7 +8,7 @@ export type Phone = { id: string; name: string };
 export type Pairing = { name?: string; code?: string; qr?: string[]; allow?: boolean; cable?: boolean };
 export type PhoneProgress = DeviceProgress & { pairing?: Pairing };
 export type PhoneSession = {
-  state: "running"; id: string; name: string; wireless: boolean; device?: string; baseUrl: string; token: string; phones: Phone[];
+  state: "running"; previewId: string; id: string; name: string; wireless: boolean; device?: string; baseUrl: string; token: string; phones: Phone[];
 };
 export type PhoneAction = "check" | "install" | "pair" | "connect" | "disconnect" | "forget";
 export type PhoneState =

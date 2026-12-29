@@ -32,6 +32,26 @@ pub struct Devices {
     ios: Slot,
 }
 
+impl Devices {
+    pub(crate) async fn current(&self, platform: Platform) -> Option<Value> {
+        #[cfg(feature = "e2e")]
+        if matches!(platform, Platform::Android) && let Some(session) = crate::e2e::emulator() {
+            return Some(session);
+        }
+        let slot = match platform {
+            Platform::Android => &self.android,
+            #[cfg(target_os = "macos")]
+            Platform::Ios => &self.ios,
+        };
+        let mut running = slot.0.lock().await;
+        let engine = running.as_mut()?;
+        if engine.asleep.load(Ordering::SeqCst) || engine.child.try_wait().ok()?.is_some() {
+            return None;
+        }
+        Some(engine.session.clone())
+    }
+}
+
 #[derive(Default)]
 struct Slot(Mutex<Option<Running>>);
 
@@ -40,6 +60,7 @@ struct Slot(Mutex<Option<Running>>);
 pub enum Action {
     List,
     Check,
+    Preview,
     Install,
     Accept,
     Start,
@@ -118,6 +139,11 @@ pub async fn device_engine(
         simulator,
         model: model.unwrap_or_default(),
     };
+    #[cfg(feature = "e2e")]
+    if !simulator && matches!(action, Action::Preview | Action::Check)
+        && let Some(session) = crate::e2e::emulator().filter(|s| s["model"] == target.model) {
+        return Ok(session);
+    }
     execute(slot, action, progress, root, scripts, origin, target).await
 }
 
@@ -141,6 +167,15 @@ async fn execute(
     let mut asleep = false;
     // Browsing the catalog or inspecting another saved model must leave the current device alone.
     // A new boot is explicit and replaces only the running device of the same platform.
+    if action == Action::Preview {
+        if model.is_empty() { return Err("Select a saved virtual device.".into()); }
+        if let Some(engine) = running.as_mut() {
+            if engine.child.try_wait().map_err(|e| e.to_string())?.is_none()
+                && engine.session["model"] != model {
+                return Err("Another virtual device is running. Ask the user to switch devices.".into());
+            }
+        }
+    }
     let switch = !model.is_empty()
         && matches!(
             action,
@@ -157,7 +192,7 @@ async fn execute(
             .map_err(|e| e.to_string())?
             .is_none()
         {
-            if !asleep && action == Action::Check {
+            if !asleep && matches!(action, Action::Check | Action::Preview) {
                 // Someone is about to look at the device, so it must not go to sleep now.
                 if let Some(stdin) = engine.child.stdin.as_mut() {
                     let _ = stdin.write_all(b"\n").await;
@@ -198,6 +233,7 @@ async fn execute(
         }))
         .arg(match action {
             Action::List => "list",
+            Action::Preview => "preview",
             Action::Stop => "stop",
             Action::Delete => "delete",
             Action::Check => "check",

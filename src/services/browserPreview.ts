@@ -2,8 +2,8 @@ import { invoke } from "@tauri-apps/api/core";
 import { providerName } from "./chat/codingThreads";
 import { newBrowserTab, type BrowserTab } from "./browser";
 
-export type PreviewContext = { signal: AbortSignal; threadId?: string; previewFullAccess?: boolean; isForeground?: () => boolean };
-export type BrowserToolHandler = (name: string, args: unknown, context: PreviewContext) => Promise<unknown>;
+export type PreviewContext = { signal: AbortSignal; deviceIds?: string[]; threadId?: string; previewFullAccess?: boolean; isForeground?: () => boolean };
+export type PreviewToolHandler = (name: string, args: unknown, context: PreviewContext) => Promise<unknown>;
 
 export type PreviewController = {
   tabs: BrowserTab[];
@@ -59,7 +59,7 @@ export function createPreviewTool(
 ) {
   // Each session serializes its own calls. Different sessions can run in parallel.
   const turns = new Map<AbortSignal, PreviewTurn>();
-  const tool: BrowserToolHandler = async (name, args, context) => {
+  const tool: PreviewToolHandler = async (name, args, context) => {
     if (name !== "build_browser") throw Error("Unknown browser tool.");
     const { signal } = context;
     signal.throwIfAborted();
