@@ -43,7 +43,7 @@ fn store_session(
         let mut file = tempfile::NamedTempFile::new_in(&directory).map_err(|e| e.to_string())?;
         file.write_all(&data).map_err(|e| e.to_string())?;
         file.as_file().sync_all().map_err(|e| e.to_string())?;
-        file.persist(path).map_err(|e| e.to_string())?;
+        crate::saved_file::replace(file, path).map_err(|e| e.to_string())?;
         Ok(Value::Null)
     } else if path.exists() {
         let meta = fs::symlink_metadata(&path).map_err(|e| e.to_string())?;

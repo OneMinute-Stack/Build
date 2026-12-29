@@ -17,6 +17,8 @@ mod installation_auth;
 mod installation_credentials;
 mod telemetry;
 mod diagnostics;
+mod first_load;
+mod saved_file;
 mod desktop;
 mod updates;
 mod devices;
@@ -144,6 +146,7 @@ pub fn run() {
             if desktop::is_ide(window.label())
                 && matches!(payload.event(), tauri::webview::PageLoadEvent::Started)
             {
+                first_load::started(window.label());
                 #[cfg(target_os = "macos")]
                 native_drop::install(window);
                 window.state::<device_preview::Control>().close(window.label());

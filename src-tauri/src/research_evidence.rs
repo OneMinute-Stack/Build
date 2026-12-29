@@ -147,7 +147,7 @@ fn save(root: &str, evidence: Evidence) -> Result<Value, String> {
     let mut file = tempfile::NamedTempFile::new_in(&dir).map_err(|e| e.to_string())?;
     std::io::Write::write_all(&mut file, &data).map_err(|e| e.to_string())?;
     file.as_file().sync_all().map_err(|e| e.to_string())?;
-    file.persist(&path).map_err(|e| e.to_string())?;
+    crate::saved_file::replace(file, &path).map_err(|e| e.to_string())?;
     #[cfg(unix)]
     fs::File::open(&dir)
         .and_then(|f| f.sync_all())

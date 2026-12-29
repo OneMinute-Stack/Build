@@ -90,7 +90,7 @@ fn write(dir: &Path, document: Value, revision: Option<&str>) -> Result<String, 
     let mut file = tempfile::NamedTempFile::new_in(dir).map_err(|e| e.to_string())?;
     file.write_all(&bytes).map_err(|e| e.to_string())?;
     file.as_file().sync_all().map_err(|e| e.to_string())?;
-    file.persist(path).map_err(|e| e.to_string())?;
+    crate::saved_file::replace(file, path).map_err(|e| e.to_string())?;
     Ok(hash(&bytes))
 }
 #[tauri::command]

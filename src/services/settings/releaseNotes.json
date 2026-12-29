@@ -25,6 +25,10 @@
     {
       "title": "Reports that cannot be sent",
       "description": "They wait on your computer for up to seven days and are then deleted. Turning crash reports off deletes them immediately."
+    },
+    {
+      "title": "More reliable on Windows",
+      "description": "Build loads a window again if it stays empty, and keeps trying to save for a moment when another program is using the file."
     }
   ]
 }

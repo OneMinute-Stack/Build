@@ -69,7 +69,7 @@ fn prefix(provider: Provider) -> String {
     format!(".install-{}-", provider.name())
 }
 
-fn busy(error: &io::Error) -> bool {
+pub(crate) fn busy(error: &io::Error) -> bool {
     // 32 and 33: Windows says that another program is using the file.
     error.kind() == io::ErrorKind::PermissionDenied || cfg!(windows) && matches!(error.raw_os_error(), Some(32 | 33))
 }

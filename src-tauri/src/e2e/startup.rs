@@ -7,6 +7,14 @@ pub fn trace(message: &str) {
     eprintln!("[startup +{elapsed}ms] {message}");
 }
 
+/// Record what a window loads. With `BUILD_E2E_BLANK`, the first load is lost, as it can be on Windows.
+pub fn navigation(label: &str, url: &tauri::Url) -> bool {
+    static LOST: OnceLock<()> = OnceLock::new();
+    let lost = std::env::var_os("BUILD_E2E_BLANK").is_some() && LOST.set(()).is_ok();
+    trace(&format!("{label} {} {}", if lost { "does not load" } else { "loads" }, url.origin().ascii_serialization()));
+    !lost
+}
+
 #[cfg(windows)]
 pub fn watch_webview(app: &tauri::AppHandle) {
     use tauri::Manager;
