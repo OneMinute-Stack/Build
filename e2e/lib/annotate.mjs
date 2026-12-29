@@ -9,8 +9,9 @@ export function annotate(file, output) {
   const failures = output.split('failing tests:').at(-1).split(/\n(?=test at )/).slice(1);
   for (const failure of failures.slice(0, 10)) {
     const [, ...lines] = failure.split('\n').filter(line => !/^\s+at .*(node:|\/lib\/)/.test(line));
-    const folder = /Screenshot and logs: (.+)/.exec(failure)?.[1].trim();
-    const more = folder ? ['main.txt', 'app.log'].map(name => `--- ${name}\n${end(join(folder, name), 1200)}`) : [];
+    const evidence = /(Screenshot and logs|Startup logs): (.+)/.exec(failure);
+    const files = evidence?.[1] === 'Startup logs' ? ['startup.json', 'app.log'] : ['main.txt', 'app.log'];
+    const more = evidence ? files.map(name => `--- ${name}\n${end(join(evidence[2].trim(), name), 1200)}`) : [];
     console.log(`::error title=${escaped(file)}::${escaped([lines.join('\n').trim().slice(0, 1500), ...more].join('\n'))}`);
   }
 }

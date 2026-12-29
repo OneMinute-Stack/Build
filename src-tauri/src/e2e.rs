@@ -16,6 +16,8 @@ use tokio::{
     sync::oneshot,
 };
 
+pub mod startup;
+
 struct Dialog {
     id: u64,
     shown: Value,
@@ -56,6 +58,7 @@ pub fn package(provider: &str) -> Option<crate::provider_runtime::Package> {
 
 /// Give every run its own identity, so it can never open a real profile.
 pub fn isolate(context: &mut tauri::Context<tauri::Wry>) {
+    startup::trace("creating the test application");
     let run = required("BUILD_E2E_RUN");
     assert!(!run.is_empty() && run.bytes().all(|c| c.is_ascii_alphanumeric()), "Invalid test run.");
     let config = context.config_mut();
@@ -75,6 +78,9 @@ pub fn isolate(context: &mut tauri::Context<tauri::Wry>) {
 }
 
 pub fn start(app: &AppHandle) {
+    startup::trace("native setup reached");
+    #[cfg(windows)]
+    startup::watch_webview(app);
     let token = required("BUILD_E2E_TOKEN");
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
@@ -83,6 +89,7 @@ pub fn start(app: &AppHandle) {
         let ready = directory().join("bridge.json");
         std::fs::write(ready.with_extension("tmp"), json!({ "port": port }).to_string()).expect("test bridge");
         std::fs::rename(ready.with_extension("tmp"), ready).expect("test bridge");
+        startup::trace("bridge listening");
         while let Ok((stream, _)) = listener.accept().await {
             tauri::async_runtime::spawn(serve(app.clone(), stream, token.clone()));
         }
@@ -129,6 +136,9 @@ pub fn used(command: &str) {
     use std::io::Write;
     let mut system = system().lock().unwrap();
     if system.used.insert(command.to_owned()) {
+        if command == "storage_load" {
+            startup::trace("frontend requested storage");
+        }
         let file = std::fs::OpenOptions::new().create(true).append(true).open(directory().join("commands.txt"));
         writeln!(file.expect("test commands"), "{command}").expect("test commands");
     }
@@ -204,7 +214,8 @@ async fn run(app: &AppHandle, method: &str, params: &Value) -> Result<Value, Str
         "eval" => {
             let (send, receive) = oneshot::channel();
             let send = Mutex::new(Some(send));
-            view()?
+            let view = view()?;
+            view
                 .eval_with_callback(params["script"].as_str().unwrap_or_default(), move |value| {
                     if let Some(send) = send.lock().unwrap().take() {
                         let _ = send.send(value);
@@ -213,7 +224,10 @@ async fn run(app: &AppHandle, method: &str, params: &Value) -> Result<Value, Str
                 .map_err(text)?;
             let value = tokio::time::timeout(Duration::from_secs(10), receive)
                 .await
-                .map_err(|_| "The page did not respond.")?
+                .map_err(|_| {
+                    startup::diagnose_timeout(&view);
+                    "The page did not respond."
+                })?
                 .map_err(|_| "The page closed.")?;
             Ok(serde_json::from_str(&value).unwrap_or(Value::Null))
         }

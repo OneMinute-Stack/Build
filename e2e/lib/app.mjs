@@ -9,6 +9,7 @@ import { openBridge } from './bridge.mjs';
 import { executable, reports } from './paths.mjs';
 import { Page, until, patience } from './page.mjs';
 import { startServices } from './services.mjs';
+import { saveStartup } from './startup.mjs';
 import { installAgents } from '../agents/install.mjs';
 
 export async function launch(options = {}) {
@@ -68,17 +69,31 @@ class App {
   async start() {
     const ready = join(this.directory, 'bridge.json');
     await rm(ready, { force: true });
+    const started = Date.now(), stages = [];
+    const stage = name => stages.push(`${name} +${Date.now() - started}ms`);
     const child = this.child = spawn(executable, [], { cwd: this.home, env: this.environment(), stdio: ['ignore', 'pipe', 'pipe'] });
+    stage('spawn');
     this.exited = new Promise(resolve => child.once('exit', (code, signal) => resolve({ code, signal })));
     for (const stream of [child.stdout, child.stderr]) stream.setEncoding('utf8').on('data', chunk => { this.log = (this.log + chunk).slice(-20_000); });
-    await until(() => {
-      if (child.exitCode !== null) throw new Error('Build exited while starting:\n' + this.log);
-      return existsSync(ready);
-    }, 'Build to start', Math.max(patience, 30_000));
-    this.bridge = await openBridge(JSON.parse(readFileSync(ready, 'utf8')).port, this.token);
-    await until(() => this.main.once('count', { css: '#root > *' }), 'the first screen', Math.max(patience, 30_000));
-    if (process.platform === 'win32') await this.bridge.call('focusEmulation', { label: 'main' });
-    await this.main.eval(attentive);
+    try {
+      await until(() => {
+        if (child.exitCode !== null) throw new Error('Build exited while starting:\n' + this.log);
+        return existsSync(ready);
+      }, 'Build to start', Math.max(patience, 30_000));
+      stage('listening');
+      this.bridge = await openBridge(JSON.parse(readFileSync(ready, 'utf8')).port, this.token);
+      stage('connected');
+      await until(() => this.main.once('count', { css: '#root > *' }), 'the first screen', Math.max(patience, 30_000));
+      stage('first screen');
+      if (process.platform === 'win32') await this.bridge.call('focusEmulation', { label: 'main' });
+      await this.main.eval(attentive);
+      if (process.platform === 'win32' && process.env.GITHUB_ACTIONS) console.log(`[startup pid=${child.pid}] ${stages.join(', ')}`);
+    } catch (error) {
+      stage('failed');
+      const folder = await saveStartup(this, started, stages).catch(() => null);
+      if (folder) error.message += `\nStartup logs: ${folder}`;
+      throw error;
+    }
   }
 
   page(label) { return new Page(this, label); }

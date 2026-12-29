@@ -124,6 +124,10 @@ pub fn run() {
         .manage(window_state::WindowStates::<profile::TokenIndex>::default())
         .manage(terminal::Terminals::default())
         .on_page_load(|window, payload| {
+            #[cfg(feature = "e2e")]
+            if window.label() == "main" {
+                e2e::startup::trace(&format!("main page {:?}", payload.event()));
+            }
             if desktop::is_ide(window.label())
                 && matches!(payload.event(), tauri::webview::PageLoadEvent::Started)
             {
