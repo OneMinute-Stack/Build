@@ -84,7 +84,7 @@ build with the updater public key.
 
    | Prefix | What runs |
    | --- | --- |
-   | `[ci]` | Tests on all three operating systems |
+   | `[ci]` | Tests on Windows and Linux |
    | `[ci windows]`, `[ci linux]`, `[ci macos]` | Tests on the specified system |
    | `[release windows]`, `[release linux]` | Tests, signing and publishing for that system on `master` |
    | `[release windows-linux]` | Windows and Linux in parallel on `master` |

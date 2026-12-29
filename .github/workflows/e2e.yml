@@ -21,7 +21,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        system: ${{ fromJSON(inputs.platform && format('["{0}"]', inputs.platform) || '["macos","windows","linux"]') }}
+        # macOS only on request, because Build for macOS is not released yet.
+        system: ${{ fromJSON(inputs.platform && format('["{0}"]', inputs.platform) || '["windows","linux"]') }}
     runs-on: ${{ matrix.system == 'macos' && 'macos-15' || matrix.system == 'windows' && 'windows-2025' || 'ubuntu-22.04' }}
     timeout-minutes: 60
     env:
