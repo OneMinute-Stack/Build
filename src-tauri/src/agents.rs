@@ -183,7 +183,7 @@ impl Client {
     }
     fn allows_tool(&self, name: &str) -> bool {
         match name {
-            coding_tools::BROWSER => self.browser_enabled.load(Ordering::SeqCst),
+            coding_tools::BROWSER | coding_tools::DEVICE => self.browser_enabled.load(Ordering::SeqCst),
             coding_tools::HISTORY => self.history_enabled.load(Ordering::SeqCst),
             _ => false,
         }

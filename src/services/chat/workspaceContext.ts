@@ -4,13 +4,14 @@ import type { ResearchBoard } from "../research";
 import { sessionAge } from "./sessionAge.ts";
 import type { Attachment, Conversation } from "./native";
 
-export const categories = ["Research", "Designs", "Browser", "Skills", "Context"] as const;
+export const categories = ["Research", "Designs", "Browser", "Devices", "Skills", "Context"] as const;
 export type Category = typeof categories[number];
 export type ContextSources = {
   Research: ResearchBoard[];
   Designs: DesignDocument[];
   loadDesigns?: () => void;
   Browser: BrowserTab[];
+  Devices?: { id: string; name: string; detail: string }[];
   Skills?: { id: string; name: string }[];
   // Earlier chats. Only coding chats offer them.
   Context?: ChatSource[];
@@ -53,9 +54,9 @@ export function mentionAt(text: string, caret: number) {
   return { start: caret - match[1].length - 1, end: caret, category: query === undefined ? undefined : category, query: query ?? prefix };
 }
 
-export function contextOptions(sources: ContextSources, category: Category | undefined, query: string): ContextOption[] {
+export function contextOptions(sources: Partial<ContextSources>, category: Category | undefined, query: string): ContextOption[] {
   const search = query.toLowerCase();
-  if (!category) return categories.filter(name => name.toLowerCase().includes(search) && (name !== "Context" || sources.Context)).map(name => ({ category: name, label: name }));
+  if (!category) return categories.filter(name => name.toLowerCase().includes(search) && (name !== "Context" || sources.Context) && (name !== "Devices" || sources.Devices)).map(name => ({ category: name, label: name }));
   const used = new Set<string>();
   const options: ContextOption[] = [];
   for (const item of sources[category] ?? []) {
@@ -69,7 +70,7 @@ export function contextOptions(sources: ContextSources, category: Category | und
     used.add(token);
     const url = "url" in item ? item.url : undefined;
     if ([label, token.slice(category.length + 2), url, chat?.fullName].some(value => value?.toLowerCase().includes(search))) {
-      options.push({ category, label, token, detail: chat?.detail, reference: { category, id: item.id, url, title: chat?.fullName } });
+      options.push({ category, label, token, detail: "detail" in item && typeof item.detail === "string" ? item.detail : undefined, reference: { category, id: item.id, url, title: category === "Devices" ? label : chat?.fullName } });
     }
   }
   return options;
@@ -112,6 +113,9 @@ export function resolveContext(files: Attachment[], sources: ContextSources): At
     const ref = file.reference;
     // Skills and earlier chats are read when the message is sent.
     if (!ref || ref.category === "Skills" || ref.category === "Context") return file;
+    if (ref.category === "Devices") {
+      return { ...file, context: JSON.stringify({ deviceId: ref.id, name: ref.title }) };
+    }
     const item = sources[ref.category].find(value => value.id === ref.id);
     if (!item || ("url" in item && item.url !== ref.url)) {
       throw new Error(file.name + " is no longer available. Remove the mention or select it again.");

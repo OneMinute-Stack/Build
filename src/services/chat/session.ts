@@ -6,6 +6,7 @@ import { conversationTransfer, transferBudget, type ContextUsage, type Transfer 
 import { conversationRecords, type ConversationRecord, type ConversationSummary } from "./conversationRecords";
 import { claudeContext, earlierHistory, historyPage, mergeEarlier, type Handoff, type HistorySource, type HistoryView } from "./conversationHistory";
 import { otherProvider, providerName } from "./codingThreads";
+import { mentionRanges } from "./workspaceContext";
 import { readThread } from "./threadRead";
 import type { LoadConversations } from "./conversationReference";
 import { visiblePrompt } from "./codeContext.ts";
@@ -86,6 +87,7 @@ export function createAgentSession(workspace: string, provider: Provider, onFile
   let fullAccess = false;
   let approvalRoot: string | undefined;
   let turnMode = "";
+  let deviceIds: string[] = [];
   let foreground = true;
   // Codex caches thread permissions and tools until the idle subscription is released.
   const accessFor = (mode: string) => mode === "verify" || mode === "full" ? mode : "standard";
@@ -380,12 +382,12 @@ export function createAgentSession(workspace: string, provider: Provider, onFile
               } else if (!toolHandler.current) {
                 throw new Error("Tool unavailable in this view.");
               } else if (profile === "coding") {
-                if (tool !== "build_browser" || !busy || stopped || !matchesTurn(event) || !current.current.thread ||
+                if (!["build_browser", "build_device"].includes(tool) || !busy || stopped || !matchesTurn(event) || !current.current.thread ||
                     (!isCodingWriter(provider, turnMode) && turnMode !== "full") || readPreferences().network === "Decline") {
-                  throw Error("Live browser testing is unavailable for this turn.");
+                  throw Error("Live testing is unavailable for this turn.");
                 }
                 result = await toolHandler.current(tool, args, {
-                  ...context, threadId: provider + ":" + current.current.thread, isForeground: () => foreground, previewFullAccess: fullAccess && turnMode === "full",
+                  ...context, deviceIds, threadId: provider + ":" + current.current.thread, isForeground: () => foreground, previewFullAccess: fullAccess && turnMode === "full",
                 });
                 signal.throwIfAborted();
               } else if (profile === "design" && ((tool === "design_read_canvas" && args?.section === "references") || ["design_sample_colors", "design_choose_3d_asset"].includes(tool))) {
@@ -443,6 +445,12 @@ export function createAgentSession(workspace: string, provider: Provider, onFile
     // Native fork and usage IDs only belong to their original provider.
     setItems(previous.map(item => own.get(item.id) ?? { ...item, turnId: undefined, messageId: undefined }));
   }
+  function selectedDevices(text: string, files: Attachment[]) {
+    if (profile !== "coding" || !text.includes("@Devices/")) return [];
+    const picked = new Map(files.filter(file => file.reference?.category === "Devices").map(file => [file.name, file.reference!.id]));
+    const names = mentionRanges(text).map(({ start, end }) => text.slice(start, end)).filter(name => name.startsWith("@Devices/"));
+    return [...new Set(names.map(name => picked.get(name) ?? name))];
+  }
   async function loadPicked(files: Attachment[], model?: string, progress?: (label: string) => void) {
     const { signal } = toolAbort.current;
     if (files.some(file => file.reference?.category === "Skills")) files = await loadSelectedSkills(workspace, files);
@@ -459,6 +467,7 @@ export function createAgentSession(workspace: string, provider: Provider, onFile
       settings = { ...settings, mode: claudeTurnMode(settings.mode, text) };
     }
     const changeAccess = loadedAccess !== accessFor(settings.mode);
+    deviceIds = selectedDevices(text, attachments);
     turnMode = settings.mode;
     turnModel = settings.model;
     if (profile === "coding") toolCalls.current.clear();
@@ -591,6 +600,8 @@ export function createAgentSession(workspace: string, provider: Provider, onFile
         input: provider === "codex" ? codexInput(text, attachments) : claudeContent(text, attachments),
       });
       if (generation !== current.current.generation || current.current.thread !== thread) return false;
+      const selected = selectedDevices(text, attachments);
+      if (selected.length) deviceIds = selected;
       lastPromptAt = Math.max(lastPromptAt, submittedAt);
       setItems(value => messageDelivery(value, id, "sent"));
       return true;

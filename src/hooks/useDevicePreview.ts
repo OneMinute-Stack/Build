@@ -1,4 +1,5 @@
-import { useMemo, useRef, useState } from "react";
+import type { DeviceControl } from "../services/deviceAgent";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { DEVICE_ORIENTATIONS, displayScreen, useDeviceClientSelector, useDeviceScreenClient } from "@expo/hub-client";
 import { androidDisplay } from "../services/androidDisplay";
 import { androidPhone, captureDevice, saveDeviceScreen, devices, iphone, plainMessage, virtualDevices, zoomLevels } from "../services/devices";
@@ -11,7 +12,7 @@ import { useAutoDismiss } from "./useAutoDismiss";
 
 const defaultZoom = zoomLevels.indexOf(68);
 
-export function useDevicePreview(selected: number, engine: VirtualDevice, phones: PhoneConnections) {
+export function useDevicePreview(selected: number, engine: VirtualDevice, phones: PhoneConnections, control: DeviceControl | null) {
   const [showSettings, setShowSettings] = useState(false);
   const [zoom, setZoom] = useState(defaultZoom);
   const [capturing, setCapturing] = useState(false);
@@ -21,6 +22,7 @@ export function useDevicePreview(selected: number, engine: VirtualDevice, phones
   const running = phone ? !!phone.session : virtualDevices.includes(selected) && !!engine.session;
   const phoneControls = useRef<IphoneControls | null>(null);
   const [phoneView, setPhoneView] = useState<IphoneView>({ width: 1206, height: 2622 });
+  const [phoneReady, setPhoneReady] = useState(false);
   const [phoneTurn, setPhoneTurn] = useState(90);
   const client = useDeviceScreenClient();
   const screen = ios ? phoneView : displayScreen(client.screen);
@@ -36,6 +38,29 @@ export function useDevicePreview(selected: number, engine: VirtualDevice, phones
     [client, model.pitch, model.yaw, ratio, landscape, model.ready]);
   const pressButton = useDeviceClientSelector(client => client.pressButton);
   const setOrientation = useDeviceClientSelector(client => client.setOrientation);
+  useLayoutEffect(() => { setPhoneReady(false); }, [phone?.session?.token]);
+  useLayoutEffect(() => {
+    if (!control) return;
+    const { target } = control;
+    const session = phone ? phone.session : engine.session;
+    const matching = phone ? phone.session?.previewId === target.model : engine.session?.model === target.model;
+    const own = ios ? phoneControls.current : null;
+    control.error = phone ? phone.error || (!phone.progress && phone.state && !matching ? "The selected phone disconnected." : undefined)
+      : engine.lastAction === "preview" && !engine.progress
+        ? engine.error || (engine.result?.state === "setup" ? "Finish device setup in Devices before testing." : undefined)
+        : undefined;
+    if (!matching || !session || (ios ? !own || !phoneReady : !client.framePresented || client.status !== "streaming")) return;
+    if (control.token && control.token !== session.token) {
+      control.error = "The device session changed. Stop testing.";
+      return;
+    }
+    control.token = session.token;
+    control.screen = {
+      client, iphone: own ?? undefined, android: target.platform === "android", screenshot,
+      home: () => own ? own.stream.press("home") : pressButton("home"),
+    };
+    return () => { control.screen = undefined; };
+  });
   const rotating = useDeviceClientSelector(client => client.orientationPending || !!client.orientationUnavailable);
   const orientationError = useDeviceClientSelector(client => client.orientationError);
   useAutoDismiss(message, setMessage, 3000);
@@ -86,7 +111,7 @@ export function useDevicePreview(selected: number, engine: VirtualDevice, phones
   }
   return {
     model, settingsOpen: showSettings, setShowSettings,
-    device, phone, press, phoneControls, setPhoneView, selected, running, stop, restart,
+    device, phone, press, phoneControls, setPhoneView: (view: IphoneView) => { setPhoneView(view); setPhoneReady(true); }, selected, running, stop, restart,
     angle, landscape, widthScale, display, rotate, rotating: !ios && rotating, fit,
     zoom: zoomLevels[zoom], zoomOut: zoom > 0 ? () => setZoom(zoom - 1) : undefined,
     zoomIn: zoom < zoomLevels.length - 1 ? () => setZoom(zoom + 1) : undefined,

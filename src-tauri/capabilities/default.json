@@ -23,6 +23,7 @@
     "allow-build-update",
     "allow-provider-updates",
     "allow-device-engine",
+    "allow-device-preview",
     "allow-phone-engine",
     "allow-phone-cancel",
     "allow-desktop-recent-projects",

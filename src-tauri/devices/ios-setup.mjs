@@ -38,6 +38,7 @@ async function setup(action, id) {
     throw new Error('Install and open Xcode, finish its setup, then select it in Xcode Settings → Locations → Command Line Tools.');
   }
   const device = id && await currentDevice(id);
+  if (action === 'preview' && !device) throw new Error('This simulator is no longer saved. Ask the user to create one in Devices.');
   if (device && (action === 'stop' || action === 'delete')) {
     await stopDevice(id, device.udid);
     if (action === 'delete') await simctl('delete', device.udid);

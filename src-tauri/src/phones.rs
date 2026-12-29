@@ -66,6 +66,32 @@ impl Phones {
     }
 }
 
+impl Phones {
+    pub(crate) async fn current(&self, platform: Platform) -> Option<Value> {
+        match platform {
+            #[cfg(target_os = "macos")]
+            Platform::Ios => self.ios.current().await,
+            Platform::Android => {
+                #[cfg(feature = "e2e")]
+                if let Some(phone) = crate::e2e::connected_phone() {
+                    return Some(phone);
+                }
+                let mut running = self.android.running.lock().await;
+                let engine = running.as_mut()?;
+                if engine.ended.lock().ok()?.is_some() || engine.child.try_wait().ok()?.is_some() { return None; }
+                Some(engine.session.clone())
+            }
+        }
+    }
+}
+
+// An opaque, per-connection reference keeps hardware identifiers out of chat.
+fn preview_id() -> Result<Value, String> {
+    let mut bytes = [0; 16];
+    getrandom::fill(&mut bytes).map_err(|e| e.to_string())?;
+    Ok(json!(format!("{:032x}", u128::from_le_bytes(bytes))))
+}
+
 /// Closing its input lets the script stop the phone tools before it exits.
 async fn stop(child: &mut Child) {
     drop(child.stdin.take());
@@ -192,6 +218,8 @@ async fn execute(
             return other;
         }
     };
+    let mut session = session;
+    session["previewId"] = preview_id()?;
     let ended = Arc::new(StdMutex::new(None));
     if let Some(stdout) = child.stdout.take() {
         let ended = ended.clone();

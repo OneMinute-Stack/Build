@@ -481,3 +481,38 @@
   color: var(--ws-accent);
   user-select: text;
 }
+
+.devices-workspace[data-controlled=true] .device-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 20px color-mix(in srgb, var(--device-agent) 40%, transparent),
+    inset 0 0 5px color-mix(in srgb, var(--device-agent) 65%, transparent);
+}
+.device-controls .device-agent-status { color: var(--device-agent); white-space: normal; }
+.device-agent-status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 7px currentColor;
+}
+.workspace .device-controls button.device-take-over {
+  margin-left: auto;
+  flex: none;
+  border-radius: 20px;
+  padding-inline: 14px;
+  font-weight: 600;
+  background: var(--ws-text);
+  color: var(--ws-panel);
+}
+.workspace .device-controls .device-take-over svg { color: inherit; }
+.workspace .device-controls button.device-take-over:hover { background: color-mix(in srgb, var(--ws-text) 90%, var(--ws-panel)); }
+.devices-workspace[data-controlled=true] h2 { overflow: hidden; text-overflow: ellipsis; }
+@container devices (width < 520px) {
+  .devices-workspace[data-controlled=true] .device-controls { flex-wrap: wrap; padding-block: 6px; }
+  .device-controls .device-agent-status { position: static; clip-path: none; order: 1; width: 100%; }
+}

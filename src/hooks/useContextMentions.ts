@@ -1,3 +1,4 @@
+import { deviceTargets } from "../services/deviceTargets";
 import { listSkills } from "../services/chat/projectSkills";
 import { useEffect, useId, useMemo, useRef, useState, type ClipboardEvent, type KeyboardEvent, type RefObject } from "react";
 import { chatSources, contextOptions, mentionAt, type ContextOption, type ContextSources } from "../services/chat/workspaceContext";
@@ -14,6 +15,18 @@ export function useContextMentions(workspace: string, input: RefObject<HTMLTextA
   const [index, setIndex] = useState(0);
   const loadDesigns = range?.category === "Designs" ? sources.loadDesigns : undefined;
   useEffect(() => { loadDesigns?.(); }, [loadDesigns]);
+  const showDevices = !!earlier && range?.category === "Devices";
+  const [devices, setDevices] = useState<ContextSources["Devices"]>();
+  const [deviceError, setDeviceError] = useState("");
+  useEffect(() => {
+    if (!showDevices) return;
+    let live = true;
+    deviceTargets().then(items => { if (live) setDevices(items); }, () => {
+      if (live) setDeviceError("Could not list devices.");
+    });
+    return () => { live = false; setDevices(undefined); setDeviceError(""); };
+  }, [showDevices]);
+  const deviceStatus = deviceError || (!devices ? "Loading devices…" : !devices.length ? "Create a virtual device or connect a phone in Devices" : "");
   const showSkills = range?.category === "Skills";
   const [skills, setSkills] = useState<ContextSources["Skills"]>();
   const [skillsError, setSkillsError] = useState("");
@@ -45,7 +58,7 @@ export function useContextMentions(workspace: string, input: RefObject<HTMLTextA
     else if (cursor && !loading && cursor !== requested.current) { requested.current = cursor; more!(); }
   }, [showChats, cursor, loading]);
   const chatsStatus = loading ? "Loading chats…" : !chats?.length ? "No earlier chats yet" : "";
-  const options = range ? contextOptions({ ...sources, Skills: skills, Context: listed }, range.category, range.query) : [];
+  const options = range ? contextOptions({ ...sources, Devices: earlier ? devices ?? [] : undefined, Skills: skills, Context: listed }, range.category, range.query) : [];
   const active = Math.min(index, Math.max(0, options.length - 1));
   const close = () => setRange(undefined);
   useEffect(() => { if (!draft) close(); }, [draft]);
@@ -57,7 +70,7 @@ export function useContextMentions(workspace: string, input: RefObject<HTMLTextA
     update(text, completed?.token && completed.reference
       ? { id: crypto.randomUUID(), name: completed.token, reference: completed.reference } : undefined);
     const next = mentionAt(text, caret);
-    setRange(next?.category === "Context" && !earlier ? undefined : next);
+    setRange((next?.category === "Context" || next?.category === "Devices") && !earlier ? undefined : next);
     setIndex(0);
   }
   function replace(start: number, end: number, value: string, picked?: Attachment) {
@@ -133,6 +146,6 @@ export function useContextMentions(workspace: string, input: RefObject<HTMLTextA
     event.stopPropagation();
     return true;
   }
-  const status = showSkills ? skillsStatus : showChats ? chatsStatus : loadDesigns ? "Loading designs…" : "";
+  const status = showDevices ? deviceStatus : showSkills ? skillsStatus : showChats ? chatsStatus : loadDesigns ? "Loading designs…" : "";
   return { listId, range, status, options, active, setIndex, pick, back, open, close, change, paste, keyDown };
 }

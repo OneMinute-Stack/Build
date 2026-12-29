@@ -19,6 +19,7 @@ mod telemetry;
 mod desktop;
 mod updates;
 mod devices;
+mod device_preview;
 mod phones;
 mod window_state;
 #[cfg(target_os = "macos")]
@@ -90,6 +91,7 @@ pub fn run() {
     let app = tauri::Builder::default()
         .manage(desktop::Desktop::default())
         .manage(devices::Devices::default())
+        .manage(device_preview::Control::default())
         .manage(phones::Phones::default())
         .setup(|app| {
             #[cfg(target_os = "macos")]
@@ -133,6 +135,7 @@ pub fn run() {
             {
                 #[cfg(target_os = "macos")]
                 native_drop::install(window);
+                window.state::<device_preview::Control>().close(window.label());
                 browser::close_all(window.app_handle(), window.label());
                 window.state::<window_state::WindowStates<workspace::Workspace>>().get(window.label()).close_media(None);
                 window.state::<window_state::WindowStates<agents::Agents>>().get(window.label()).close_window(window.app_handle());
@@ -166,6 +169,7 @@ pub fn run() {
                 window
                     .state::<terminal::Terminals>()
                     .close_window(Some(window.label()));
+                window.state::<device_preview::Control>().close(window.label());
                 desktop::forget_window(window.app_handle(), window.label());
                 window.state::<window_state::WindowStates<agents::Agents>>().remove(window.label());
                 window.state::<window_state::WindowStates<workspace::Workspace>>().remove(window.label());
@@ -202,6 +206,7 @@ pub fn run() {
                 updates::build_update,
                 provider_updates::provider_updates,
                 devices::device_engine,
+                device_preview::device_preview,
                 phones::phone_engine,
                 phones::phone_cancel,
                 desktop::desktop_recent_projects,

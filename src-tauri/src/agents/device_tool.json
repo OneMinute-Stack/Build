@@ -1,0 +1,21 @@
+{
+  "type": "function",
+  "name": "build_device",
+  "description": "Optional live mobile testing in Build Devices. Use only on request or when a live interaction or visual check is necessary. Skip even listing for routine edits. A mention selects a target without requiring a preview. List returns running sessions and saved models. Open uses a selected @Devices mention or a running virtual device by default. Optionally supply a listed target ID. A saved virtual device can start on open. If no virtual device is available, ask the user to create one in Devices. Never open an external device UI or substitute a browser. Use install with a project-relative .app (iOS simulator or signed iPhone build) or .apk (Android), launch with an installed appId, or tap its icon. iPhone installs require an Xcode-paired device and a signed app. Screenshot shows the current device screen. Tap and swipe use fractions 0 to 1 from the top left of that image. Type into the focused field. Use test data only. Stop immediately on takeover or denial.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "action": { "type": "string", "enum": ["list", "open", "install", "launch", "screenshot", "tap", "swipe", "type", "home"] },
+      "target": { "type": "string", "description": "ID from list, only for open." },
+      "path": { "type": "string", "description": "Built app inside the open project." },
+      "appId": { "type": "string", "description": "Bundle ID or Android package name." },
+      "x": { "type": "number", "minimum": 0, "maximum": 1 },
+      "y": { "type": "number", "minimum": 0, "maximum": 1 },
+      "toX": { "type": "number", "minimum": 0, "maximum": 1 },
+      "toY": { "type": "number", "minimum": 0, "maximum": 1 },
+      "text": { "type": "string", "maxLength": 512 }
+    },
+    "required": ["action"],
+    "additionalProperties": false
+  }
+}

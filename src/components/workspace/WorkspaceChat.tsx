@@ -40,7 +40,7 @@ import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, 
 import { ArrowLeft, ArrowUp, AtSign, Download, FolderOpen, LoaderCircle, Maximize2, Minimize2, Minus, Palette, PanelRight, PanelRightClose, Paperclip, SquarePen, X } from "lucide-react";
 import "./WorkspaceChat.css";
 import ResearchIcon from "../research/ResearchIcon";
-import type { BrowserToolHandler } from "../../services/browserPreview";
+import type { PreviewToolHandler } from "../../services/browserPreview";
 import type { ResearchToolHandler } from "../../services/researchAI/artifacts";
 
 import { codingMode, codingInstructions, fullAccessBlocked, withFullAccess, type CodingPermission } from "../../services/settings/agent";
@@ -62,11 +62,11 @@ export type WorkspaceChatProps = {
   collapseSessionsByDefault?: boolean;
   workspace: string; projectName: string; activeFile: string | null; hasUnsavedFiles: () => boolean;
   onFilesChanged: () => void; onClose: () => void; onOpenFile: (file: AgentFileTarget) => void; onReviewChanges: (review: AgentReview, provider: string) => void; visible?: boolean;
-  design?: boolean; designId?: string; designDirections?: DesignDirectionUI; research?: boolean; researchBoardId?: string; onBrowserTool?: BrowserToolHandler; onResearchTool?: ResearchToolHandler; onOpenResearchSource: (source: ResearchSource) => void;
+  design?: boolean; designId?: string; designDirections?: DesignDirectionUI; research?: boolean; researchBoardId?: string; onPreviewTool?: PreviewToolHandler; onResearchTool?: ResearchToolHandler; onOpenResearchSource: (source: ResearchSource) => void;
   fullscreen: boolean; onToggleFullscreen: () => void; fullscreenDisabled?: boolean;
 };
 
-export default function WorkspaceChat({ sources, contextRef, contextDrop, onAttachContext, historyRequest, collapseSessionsByDefault = false, workspace, projectName, activeFile, hasUnsavedFiles, onFilesChanged, onClose, onOpenFile, onReviewChanges, visible = true, research = false, design = false, designId, designDirections, researchBoardId, onResearchTool, onBrowserTool, onOpenResearchSource, fullscreen, onToggleFullscreen, fullscreenDisabled }: WorkspaceChatProps) {
+export default function WorkspaceChat({ sources, contextRef, contextDrop, onAttachContext, historyRequest, collapseSessionsByDefault = false, workspace, projectName, activeFile, hasUnsavedFiles, onFilesChanged, onClose, onOpenFile, onReviewChanges, visible = true, research = false, design = false, designId, designDirections, researchBoardId, onResearchTool, onPreviewTool, onOpenResearchSource, fullscreen, onToggleFullscreen, fullscreenDisabled }: WorkspaceChatProps) {
   const assistant = research || design;
   const assistantName = design ? "Design" : "Research";
   const fullscreenLabel = assistant
@@ -78,7 +78,7 @@ export default function WorkspaceChat({ sources, contextRef, contextDrop, onAtta
   const claudeAuth = useClaudeAuth();
   const voiceEnabled = codexAuth.account.connected || claudeAuth.account.connected;
   const provider = harness.model?.provider ?? harness.selectedProvider ?? "codex";
-  const agent = useAgentSession(workspace, provider, onFilesChanged, visible, profile, onBrowserTool ?? onResearchTool, researchBoardId, designId);
+  const agent = useAgentSession(workspace, provider, onFilesChanged, visible, profile, onPreviewTool ?? onResearchTool, researchBoardId, designId);
   const preferredApproval = usePreference("approvalDuration");
   function preferApproval(approvalDuration: Duration) {
     if (!updatePreferences({ approvalDuration })) agent.setError("Build could not save the preferred approval duration.");

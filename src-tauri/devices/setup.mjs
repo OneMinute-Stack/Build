@@ -48,6 +48,7 @@ async function setup(action, id) {
     }
     await acceleration(android.javaHome);
     const saved = (await savedModels()).find(item => item.id === id);
+    if (!saved && action === 'preview') throw new Error('This emulator is no longer saved. Ask the user to create one in Devices.');
     if (!saved) {
       const model = (await androidModels(android.javaHome)).find(item => item.id === id);
       if (!model) throw new Error('This model isn’t available in the Android SDK.');

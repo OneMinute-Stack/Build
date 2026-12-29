@@ -1,27 +1,30 @@
-//! Host tools for coding chats: Build's browser, and earlier turns of the same chat.
+//! Host tools for coding chats: Build's browser, mobile devices and earlier turns of the same chat.
 use serde_json::{Value, json};
 
 pub(super) const BROWSER: &str = "build_browser";
+pub(super) const DEVICE: &str = "build_device";
 pub(super) const HISTORY: &str = "build_thread_read";
 
 fn history() -> Value {
     serde_json::from_str(include_str!("thread_read_tool.json")).expect("Build history tool schema")
 }
 
-fn browser() -> Vec<Value> {
-    crate::browser_preview::tools().as_array().cloned().unwrap_or_default()
+fn previews() -> Vec<Value> {
+    let mut tools = crate::browser_preview::tools().as_array().cloned().unwrap_or_default();
+    tools.push(serde_json::from_str(include_str!("device_tool.json")).expect("Build device tool schema"));
+    tools
 }
 
 /// Codex fixes a thread's tools when it starts, before anyone switches models.
 pub(super) fn for_new_thread() -> Value {
-    let mut tools = browser();
+    let mut tools = previews();
     tools.push(history());
     json!(tools)
 }
 
 /// Claude receives its tools with every query.
 pub(super) fn for_query(params: &Value) -> Vec<Value> {
-    let mut tools = if crate::browser_preview::enabled(params) { browser() } else { Vec::new() };
+    let mut tools = if crate::browser_preview::enabled(params) { previews() } else { Vec::new() };
     if params["sharedHistory"] == true && history_enabled(params) {
         tools.push(history());
     }
@@ -39,7 +42,7 @@ pub(super) fn missing(metadata: &Value, shared: bool) -> Vec<Value> {
     let has = |name: &str| {
         metadata["dynamic_tools"].as_array().is_some_and(|tools| tools.iter().any(|tool| tool["name"] == name))
     };
-    let mut tools = if has(BROWSER) { Vec::new() } else { browser() };
+    let mut tools: Vec<_> = previews().into_iter().filter(|tool| !has(tool["name"].as_str().unwrap())).collect();
     if shared && !has(HISTORY) {
         tools.push(history());
     }
@@ -91,11 +94,11 @@ mod tests {
 
     #[test]
     fn older_threads_get_only_the_tools_they_lack() {
-        assert_eq!(names(&missing(&json!({}), false)), [BROWSER]);
-        assert_eq!(names(&missing(&json!({"dynamic_tools":[{"name":"unrelated"}]}), true)), [BROWSER, HISTORY]);
+        assert_eq!(names(&missing(&json!({}), false)), [BROWSER, DEVICE]);
+        assert_eq!(names(&missing(&json!({"dynamic_tools":[{"name":"unrelated"}]}), true)), [BROWSER, DEVICE, HISTORY]);
         let browser_only = json!({"dynamic_tools":crate::browser_preview::tools()});
-        assert!(missing(&browser_only, false).is_empty());
-        assert_eq!(names(&missing(&browser_only, true)), [HISTORY]);
+        assert_eq!(names(&missing(&browser_only, false)), [DEVICE]);
+        assert_eq!(names(&missing(&browser_only, true)), [DEVICE, HISTORY]);
         assert!(missing(&json!({"dynamic_tools":for_new_thread()}), true).is_empty());
     }
 

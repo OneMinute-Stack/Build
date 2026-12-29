@@ -5,7 +5,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-fn checked(root: &Dir, path: &str) -> Result<cap_std::fs::Metadata, String> {
+pub(crate) fn checked(root: &Dir, path: &str) -> Result<cap_std::fs::Metadata, String> {
     let path = relative(path, false)?;
     let mut current = PathBuf::new();
     for component in path.components() {

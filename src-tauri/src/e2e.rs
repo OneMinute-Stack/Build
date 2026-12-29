@@ -44,6 +44,20 @@ pub fn directory() -> PathBuf {
     required("BUILD_E2E_DIR").into()
 }
 
+// The scripted screen stays inside this test WebView. No hardware or SDK is needed.
+pub fn emulator() -> Option<Value> {
+    directory().join("emulator").exists().then(|| json!({
+        "model": "test_pixel", "state": "running", "device": "test-serial", "adbPort": 44321,
+        "token": "test-stream-token", "baseUrl": "http://127.0.0.1:1/vendor/serve-emu"
+    }))
+}
+
+pub fn connected_phone() -> Option<Value> {
+    directory().join("phone").exists().then(|| json!({
+        "name": "Test Phone", "device": "private-serial", "previewId": "opaque-reference"
+    }))
+}
+
 /// Send a request for a public site to the test's stand-in for it.
 pub fn address(url: &str) -> String {
     url.replacen("https:/", &required("BUILD_BACKEND_URL"), 1)
