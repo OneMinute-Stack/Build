@@ -53,8 +53,12 @@ export function createAgentSession(workspace: string, provider: Provider, onFile
     permission = next;
     changedState();
   }
-  const changedState = () => { revision++; for (const listener of listeners) listener(); };
+  // Words can stream in faster than a long chat can be drawn. Show them together;
+  // any other change is shown at once and includes them.
+  let streaming: ReturnType<typeof setTimeout> | undefined;
+  const changedState = () => { clearTimeout(streaming); streaming = undefined; revision++; for (const listener of listeners) listener(); };
   let items: AgentItem[] = [];
+  const streamItems = (next: (previous: AgentItem[]) => AgentItem[]) => { items = next(items); streaming ??= setTimeout(changedState, 80); };
   const setItems = (next: AgentItem[] | ((previous: AgentItem[]) => AgentItem[])) => { items = typeof next === "function" ? (next as (previous: AgentItem[]) => AgentItem[])(items) : next; changedState(); };
   let requests: NativeEvent[] = [];
   const approvalActions = new WeakMap<NativeEvent, ApprovalAction>();
@@ -254,9 +258,9 @@ export function createAgentSession(workspace: string, provider: Provider, onFile
         }
         if (item) setItems(value => upsertItem(value, { ...item, ...(item.kind === "activity" && !item.status ? { status: event.method === "item/started" ? "running" : "completed" } : {}) }));
       }
-      if (event.method === "item/agentMessage/delta" || event.method === "item/plan/delta") setItems(value => appendItemText(value, p.itemId, p.delta));
-      if (event.method === "item/commandExecution/outputDelta") setItems(value => appendItemText(value, p.itemId, p.delta, "activity"));
-      if (event.method === "item/reasoning/summaryTextDelta") setItems(value => appendItemText(value, p.itemId, p.delta, "activity", "thinking"));
+      if (event.method === "item/agentMessage/delta" || event.method === "item/plan/delta") streamItems(value => appendItemText(value, p.itemId, p.delta));
+      if (event.method === "item/commandExecution/outputDelta") streamItems(value => appendItemText(value, p.itemId, p.delta, "activity"));
+      if (event.method === "item/reasoning/summaryTextDelta") streamItems(value => appendItemText(value, p.itemId, p.delta, "activity", "thinking"));
     } else {
       if (p.parent_tool_use_id) return;
       if (p.turnId && current.current.turn && p.turnId !== current.current.turn) return;
@@ -277,7 +281,7 @@ export function createAgentSession(workspace: string, provider: Provider, onFile
           screenStream.receive(stream, toolAbort.current.signal, toolHandler.current, current.current.thread, designId);
         }
         if (stream.type === "message_start") current.current.stream = `stream:${p.uuid ?? crypto.randomUUID()}`;
-        if (stream.type === "content_block_delta" && stream.delta.type === "text_delta") setItems(value => appendItemText(value, current.current.stream, stream.delta.text));
+        if (stream.type === "content_block_delta" && stream.delta.type === "text_delta") streamItems(value => appendItemText(value, current.current.stream, stream.delta.text));
       }
       if (event.method === "claude/assistant" || event.method === "claude/user") setItems(value => claudeMessage(event.method === "claude/assistant" ? value.filter(item => item.id !== current.current.stream) : value, { ...p, timestamp: p.timestamp ?? new Date().toISOString() }));
       if (event.method === "claude/assistant") {
@@ -342,6 +346,7 @@ export function createAgentSession(workspace: string, provider: Provider, onFile
     current.current.generation++;
     const previous = connection.current; connection.current = null;
     listeners.clear();
+    clearTimeout(streaming);
     return previous?.then(client => client.close()).catch(() => {});
   }
   async function client() {
@@ -812,8 +817,9 @@ export function createAgentSession(workspace: string, provider: Provider, onFile
       setError("The permissions for this request have changed. Review the request again.");
       return;
     }
-    const ok = await respond(request.id, approvalResult(request, decision !== "decline"));
-    if (ok && (decision === "conversation" || decision === "project")) {
+    const lasting = decision === "conversation" || decision === "project";
+    const ok = await respond(request.id, lasting && action.session || approvalResult(request, decision !== "decline"));
+    if (ok && lasting && !action.session) {
       try { remember(workspace, decision === "conversation" ? thread : null, action); }
       catch { setError("Allowed once. Build could not save this approval."); }
     }

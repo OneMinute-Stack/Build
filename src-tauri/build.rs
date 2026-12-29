@@ -15,6 +15,7 @@ fn main() {
             "storage_transfer",
             "desktop_launch",
             "build_update",
+            "provider_updates",
             "device_engine",
             "phone_engine",
             "phone_cancel",

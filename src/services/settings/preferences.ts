@@ -49,7 +49,7 @@ export const defaults = {
   font: choices.font[0], fontSize: 13, codeFontSize: 18, codeFontWeight: 400, tabSize: 2, formatOnSave: false, autoSave: false, wordWrap: false,
   provider: choices.provider[0], codexModel: "", claudeModel: "",
   plan: false, instructions: "", effort: choices.effort[0],
-  approvalDuration: durations[0].value as typeof durations[number]["value"],
+  approvalDuration: durations[1].value as typeof durations[number]["value"],
   fileAccess: choices.fileAccess[0], install: choices.install[0], network: choices.network[0],
   indexing: true, exclusions: "", rememberProjects: true, debug: false,
   saveKey: "Mod+S", closeKey: "Mod+W", settingsKey: "Mod+,", chatKey: "Mod+K",

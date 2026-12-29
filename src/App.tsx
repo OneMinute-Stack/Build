@@ -8,6 +8,7 @@ import { useCodexAuth } from "./hooks/useCodexAuth";
 import { useClaudeAuth } from "./hooks/useClaudeAuth";
 import OnboardingPage from "./pages/OnboardingPage";
 import HomePage from "./pages/HomePage";
+import ProviderUpdates from "./components/providers/ProviderUpdates";
 import ReleaseNotesDialog from "./components/settings/ReleaseNotesDialog";
 import { hasInstalledUpdate, rememberInstalledVersion } from "./services/settings/updates";
 import { useNativeShortcutContext } from "./hooks/useNativeShortcuts";
@@ -81,10 +82,10 @@ export default function App() {
     );
   if (showTour)
     return (
-      <OnboardingPage auth={auth} claude={claude} onFinish={finishOnboarding} />
+      <><OnboardingPage auth={auth} claude={claude} onFinish={finishOnboarding} /><ProviderUpdates /></>
     );
   // Let startup trust prompts and any denial message finish first.
-  const notes = showNotes && !launch.error && <ReleaseNotesDialog onClose={() => setShowNotes(false)} />;
+  const notes = showNotes && !launch.error ? <ReleaseNotesDialog onClose={() => setShowNotes(false)} /> : <ProviderUpdates />;
   if (!project)
     return <><HomePage onProject={selectProject} launchError={launch.error} />{notes}</>;
 

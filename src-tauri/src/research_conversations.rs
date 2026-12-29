@@ -3,14 +3,16 @@ use serde_json::{Value, json};
 use std::{
     collections::HashMap,
     fs,
-    io::Write,
+    io::{BufRead, BufReader, Read, Seek, SeekFrom, Write},
     path::{Path, PathBuf},
     sync::{Arc, Mutex, OnceLock, Weak},
-    time::SystemTime,
+    time::{Duration, Instant, SystemTime},
 };
 
 const KIND: &str = "research-conversation";
 const MAX_BYTES: u64 = 100 * 1024 * 1024;
+/// How often a running turn is copied into the project. Its end is always copied.
+const SAVE_EVERY: Duration = Duration::from_secs(60);
 
 fn research_metadata(meta: &Value) -> bool {
     meta["thread_source"] == crate::research_agent::SOURCE
@@ -36,7 +38,6 @@ pub fn open_rollout(thread: &mut Value, home: &Path) -> Result<Option<std::io::B
 }
 
 pub(crate) fn verified_rollout(thread: &mut Value, home: &Path) -> Result<Option<(std::io::BufReader<fs::File>, Value)>, String> {
-    use std::io::{BufRead, BufReader, Read};
     let Some(path) = thread["path"].as_str().map(PathBuf::from) else {
         return Ok(None);
     };
@@ -110,8 +111,7 @@ pub struct ArchiveSummary {
     board_id: Option<String>,
     #[serde(default)]
     pub native_deleted: bool,
-    #[serde(rename = "runtime")]
-    _runtime: Vec<serde::de::IgnoredAny>,
+    runtime: Vec<serde::de::IgnoredAny>,
 }
 
 fn summary(root: &str, id: &str) -> Result<ArchiveSummary, String> {
@@ -178,6 +178,9 @@ fn regular(path: &Path) -> Result<fs::Metadata, String> {
     Ok(meta)
 }
 fn write(path: &Path, value: &Value) -> Result<(), String> {
+    replace(path, |writer| serde_json::to_writer(writer, value).map_err(|e| e.to_string()))
+}
+fn replace(path: &Path, content: impl FnOnce(&mut dyn Write) -> Result<(), String>) -> Result<(), String> {
     if path.symlink_metadata().is_ok() {
         regular(path)?;
     }
@@ -186,7 +189,7 @@ fn write(path: &Path, value: &Value) -> Result<(), String> {
             .map_err(|e| e.to_string())?;
     {
         let mut writer = std::io::BufWriter::new(&mut file);
-        serde_json::to_writer(&mut writer, value).map_err(|e| e.to_string())?;
+        content(&mut writer)?;
         writer.flush().map_err(|e| e.to_string())?;
     }
     if file.as_file().metadata().map_err(|e| e.to_string())?.len() > MAX_BYTES {
@@ -329,14 +332,25 @@ pub fn deleted(root: &str, id: &str) -> Result<bool, String> {
         .exists())
 }
 
+/// What was read of the native records so far. They are only ever appended, so
+/// following a turn never reads the conversation again.
+#[derive(Default)]
+struct Progress {
+    stamp: Option<(u64, SystemTime)>,
+    offset: u64,
+    records: usize,
+    identified: bool,
+    preview: Option<String>,
+    activities: crate::research_activity::Activities,
+    unsaved: bool,
+    saved: Option<Instant>,
+}
 pub struct Backup {
     root: String,
     thread: Value,
     path: PathBuf,
-    stamp: Mutex<Option<(u64, SystemTime)>>,
     file_lock: Arc<Mutex<()>>,
-    activities: Mutex<Vec<Value>>,
-    activity_changed: std::sync::atomic::AtomicBool,
+    progress: Mutex<Progress>,
 }
 impl Backup {
     pub fn new(root: &str, home: &Path, thread: &Value) -> Result<Self, String> {
@@ -370,10 +384,8 @@ impl Backup {
             root: root.into(),
             thread: thread.clone(),
             path,
-            stamp: Mutex::new(None),
             file_lock: file_lock(&dest),
-            activities: Mutex::new(Vec::new()),
-            activity_changed: std::sync::atomic::AtomicBool::new(false),
+            progress: Mutex::default(),
         };
         let guard = backup.file_lock.lock().unwrap();
         if deleted(root, id)? { return Err("This conversation was deleted.".into()); }
@@ -385,122 +397,173 @@ impl Backup {
         }
         drop(guard);
         backup.checkpoint()?;
+        backup.progress.lock().unwrap().activities.skip_earlier_turns();
         Ok(backup)
     }
+    /// Copy everything the provider has recorded into the project.
     pub fn checkpoint(&self) -> Result<(), String> {
+        self.update(true)
+    }
+    /// Read what a running turn added. The project copy follows less often.
+    pub fn follow(&self) -> Result<(), String> {
+        self.update(false)
+    }
+    fn update(&self, save: bool) -> Result<(), String> {
         let _guard = self.file_lock.lock().unwrap();
-        let mut stamp = self.stamp.lock().unwrap();
-        if deleted(
-            &self.root,
-            self.thread["id"]
-                .as_str()
-                .ok_or("Missing conversation ID")?,
-        )? {
+        let mut progress = self.progress.lock().unwrap();
+        if deleted(&self.root, self.id()?)? {
             return Ok(());
         }
         if !self.path.exists() {
             return Ok(());
         } // New native threads persist on their first turn.
         let metadata = regular(&self.path)?;
-        let next = (
+        let stamp = (
             metadata.len(),
             metadata.modified().map_err(|e| e.to_string())?,
         );
-        if stamp.as_ref() == Some(&next) {
-            return Ok(());
+        if progress.stamp != Some(stamp) {
+            if let Err(error) = self.read_added(&mut progress, stamp.0) {
+                *progress = Progress::default();
+                return Err(error);
+            }
+            progress.stamp = Some(stamp);
         }
-        let bytes = fs::read(&self.path).map_err(|e| e.to_string())?;
-        let mut runtime = Vec::new();
-        for line in bytes.split_inclusive(|b| *b == b'\n') {
+        if progress.unsaved && (save || progress.saved.is_none_or(|at| at.elapsed() >= SAVE_EVERY)) {
+            self.save(&progress, stamp.1)?;
+            progress.unsaved = false;
+            progress.saved = Some(Instant::now());
+        }
+        Ok(())
+    }
+    fn id(&self) -> Result<&str, String> {
+        self.thread["id"].as_str().ok_or("Missing conversation ID".into())
+    }
+    fn read_added(&self, progress: &mut Progress, length: u64) -> Result<(), String> {
+        let mut file = fs::File::open(&self.path).map_err(|e| e.to_string())?;
+        if progress.offset > 0 {
+            // Start over if the provider replaced the file instead of appending to it.
+            let mut end = [0];
+            let appended = length >= progress.offset
+                && file.seek(SeekFrom::Start(progress.offset - 1)).is_ok()
+                && file.read_exact(&mut end).is_ok()
+                && end == *b"\n";
+            if !appended {
+                *progress = Progress::default();
+                file.rewind().map_err(|e| e.to_string())?;
+            }
+        }
+        let mut reader = BufReader::new(file);
+        let mut line = Vec::new();
+        loop {
+            line.clear();
+            let read = reader.read_until(b'\n', &mut line).map_err(|e| e.to_string())?;
             if !line.ends_with(b"\n") {
                 break;
             } // A provider write may still be in progress.
-            runtime.push(
-                serde_json::from_slice::<Value>(line)
-                    .map_err(|e| format!("Cannot archive research conversation: {e}"))?,
-            );
+            let row: Value = serde_json::from_slice(&line)
+                .map_err(|e| format!("Cannot archive research conversation: {e}"))?;
+            if row["type"] == "session_meta" && !progress.identified {
+                self.identify(&row["payload"])?;
+                progress.identified = true;
+            }
+            if progress.preview.is_none() {
+                progress.preview = prompt(&row);
+            }
+            progress.activities.observe(&row);
+            progress.offset += read as u64;
+            progress.records += 1;
+            progress.unsaved = true;
         }
-        if runtime.is_empty() {
-            return Ok(());
+        if progress.records > 0 && !progress.identified {
+            return Err("Research conversation metadata is not ready.".into());
         }
-        let id = self.thread["id"]
-            .as_str()
-            .ok_or("Missing conversation ID")?;
-        let meta = runtime
-            .iter()
-            .find(|r| r["type"] == "session_meta")
-            .ok_or("Research conversation metadata is not ready.")?;
-        let source = if meta["payload"]["thread_source"] == crate::design_agent::SOURCE {
+        Ok(())
+    }
+    fn identify(&self, meta: &Value) -> Result<(), String> {
+        let source = if meta["thread_source"] == crate::design_agent::SOURCE {
             Some(crate::design_agent::SOURCE)
-        } else if research_metadata(&meta["payload"]) { Some(crate::research_agent::SOURCE) } else { None };
-        if meta["payload"]["id"] != id || source != self.thread["threadSource"].as_str() {
+        } else if research_metadata(meta) { Some(crate::research_agent::SOURCE) } else { None };
+        if meta["id"] != self.id()? || source != self.thread["threadSource"].as_str() {
             return Err("Research conversation identity mismatch.".into());
         }
+        Ok(())
+    }
+    fn save(&self, progress: &Progress, modified: SystemTime) -> Result<(), String> {
+        let id = self.id()?;
         let mut thread = self.thread.clone();
         thread["updatedAt"] = json!(
-            next.1
+            modified
                 .duration_since(SystemTime::UNIX_EPOCH)
                 .unwrap_or_default()
                 .as_secs()
         );
         if thread["preview"].as_str().unwrap_or("").is_empty() {
-            let preview = runtime.iter().find_map(|row| {
-                let p = &row["payload"];
-                if row["type"] == "event_msg" && p["type"] == "user_message" {
-                    return p["message"].as_str().map(str::to_owned);
-                }
-                if row["type"] == "response_item"
-                    && p["role"] == "user"
-                    && p["internal_chat_message_metadata_passthrough"]["content_item_kinds"]
-                        .as_array()
-                        .is_some_and(|kinds| kinds.iter().any(|kind| kind == "user.text"))
-                {
-                    return Some(
-                        p["content"]
-                            .as_array()?
-                            .iter()
-                            .filter_map(|c| c["text"].as_str())
-                            .collect::<Vec<_>>()
-                            .join("\n"),
-                    );
-                }
-                None
-            });
-            if let Some(preview) = preview {
+            if let Some(preview) = &progress.preview {
                 thread["preview"] = json!(preview.chars().take(240).collect::<String>());
             }
         }
-        let previous = read(&self.root, id)?;
-        if previous["nativeDeleted"] == true { return Ok(()); }
-        let saved = previous["runtime"].as_array().ok_or("Missing runtime history")?;
-        if saved.len() > runtime.len() {
+        let previous = summary(&self.root, id)?;
+        if previous.native_deleted { return Ok(()); }
+        if previous.runtime.len() > progress.records {
             return Err("Native history is shorter than the saved research conversation; the project copy was preserved.".into());
         }
-        let activities = crate::research_activity::supplemental_items(&runtime);
-        // Reopening an unchanged conversation must not serialize and fsync it again.
-        if saved != &runtime || previous["thread"] != thread {
-            let mut archive = json!({"version":1,"kind":KIND,"id":id,"provider":"codex","boardId":previous["boardId"],"thread":thread});
-            archive["runtime"] = Value::Array(runtime);
-            write(&destination(&self.root, id)?, &archive)?;
+        // Reopening an unchanged conversation must not write and fsync it again.
+        if previous.runtime.len() == progress.records && previous.thread == thread {
+            return Ok(());
         }
-        *stamp = Some(next);
-        *self.activities.lock().unwrap() = activities;
-        self.activity_changed
-            .store(true, std::sync::atomic::Ordering::Release);
-        Ok(())
+        let mut header = json!({"version":1,"kind":KIND,"id":id,"provider":"codex","boardId":previous.board_id,"thread":thread}).to_string();
+        header.pop();
+        replace(&destination(&self.root, id)?, |writer| {
+            // Every record was checked when it was read, so copy the lines as they are.
+            let native = fs::File::open(&self.path).map_err(|e| e.to_string())?;
+            let mut native = BufReader::new(native.take(progress.offset));
+            let mut line = Vec::new();
+            let mut records = 0;
+            write!(writer, "{header},\"runtime\":[").map_err(|e| e.to_string())?;
+            while native.read_until(b'\n', &mut line).map_err(|e| e.to_string())? > 0 {
+                if records > 0 { writer.write_all(b",").map_err(|e| e.to_string())?; }
+                writer.write_all(line.strip_suffix(b"\n").unwrap_or(&line)).map_err(|e| e.to_string())?;
+                records += 1;
+                line.clear();
+            }
+            if records != progress.records {
+                return Err("The native history changed while it was being saved.".into());
+            }
+            writer.write_all(b"]}").map_err(|e| e.to_string())
+        })
     }
+    /// Activity that is new since the last call.
     pub fn activity_events(&self) -> Vec<Value> {
-        if !self
-            .activity_changed
-            .swap(false, std::sync::atomic::Ordering::AcqRel)
-        {
-            return Vec::new();
-        }
-        self.activities.lock().unwrap().iter().map(|item| json!({"method":"build/researchActivity", "params":{"threadId":self.thread["id"], "turnId":item["turnId"], "item":item}})).collect()
+        self.progress.lock().unwrap().activities.take_changed().into_iter().map(|item| json!({"method":"build/researchActivity", "params":{"threadId":self.thread["id"], "turnId":item["turnId"], "item":item}})).collect()
     }
     pub fn supplement_history(&self, result: &mut Value) {
-        crate::research_activity::supplement_history(result, &self.activities.lock().unwrap());
+        crate::research_activity::supplement_history(result, self.progress.lock().unwrap().activities.items());
     }
+}
+
+/// The text of a user's message, which names a conversation without a title.
+fn prompt(row: &Value) -> Option<String> {
+    let p = &row["payload"];
+    if row["type"] == "event_msg" && p["type"] == "user_message" {
+        return p["message"].as_str().map(str::to_owned);
+    }
+    if row["type"] == "response_item"
+        && p["role"] == "user"
+        && p["internal_chat_message_metadata_passthrough"]["content_item_kinds"]
+            .as_array()
+            .is_some_and(|kinds| kinds.iter().any(|kind| kind == "user.text"))
+    {
+        return Some(
+            p["content"]
+                .as_array()?
+                .iter()
+                .filter_map(|c| c["text"].as_str())
+                .collect::<Vec<_>>()
+                .join("\n"),
+        );
+    }
+    None
 }
 
 // Reconstruct a provider-readable rollout without altering the project copy.
@@ -534,4 +597,97 @@ pub fn recovery_path(root: &str, home: &Path, id: &str) -> Result<PathBuf, Strin
     file.as_file().sync_all().map_err(|e| e.to_string())?;
     file.persist(&path).map_err(|e| e.to_string())?;
     Ok(path)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    struct Chat { folder: tempfile::TempDir, native: PathBuf, thread: Value }
+    impl Chat {
+        fn new() -> Self {
+            let folder = tempfile::tempdir().unwrap();
+            let sessions = folder.path().join("codex/sessions");
+            fs::create_dir_all(&sessions).unwrap();
+            fs::create_dir_all(folder.path().join("project")).unwrap();
+            let native = sessions.join("rollout.jsonl");
+            let thread = json!({"id":"chat-1","path":native,"preview":"","threadSource":crate::research_agent::SOURCE});
+            let chat = Self { folder, native, thread };
+            chat.add(json!({"type":"session_meta","payload":{"id":"chat-1","thread_source":crate::research_agent::SOURCE}}));
+            chat
+        }
+        fn root(&self) -> String { self.folder.path().join("project").to_string_lossy().into_owned() }
+        fn open(&self) -> Backup { Backup::new(&self.root(), &self.folder.path().join("codex"), &self.thread).unwrap() }
+        fn append(&self, text: &str) { fs::OpenOptions::new().create(true).append(true).open(&self.native).unwrap().write_all(text.as_bytes()).unwrap(); }
+        fn add(&self, row: Value) { self.append(&format!("{row}\n")); }
+        fn call(&self, turn: &str, id: &str) {
+            self.add(json!({"type":"event_msg","payload":{"type":"task_started","turn_id":turn}}));
+            self.add(json!({"type":"response_item","payload":{"type":"custom_tool_call","call_id":id,"name":"exec"}}));
+        }
+        fn saved(&self) -> Value { read(&self.root(), "chat-1").unwrap() }
+        fn native(&self) -> Vec<Value> { fs::read_to_string(&self.native).unwrap().lines().map(|line| serde_json::from_str(line).unwrap()).collect() }
+    }
+
+    #[test]
+    fn the_project_copy_has_every_record_and_keeps_its_board() {
+        let chat = Chat::new();
+        let backup = chat.open();
+        bind_board(&chat.root(), "chat-1", Some("board-1")).unwrap();
+        chat.add(json!({"type":"event_msg","payload":{"type":"user_message","message":"Compare “prices”\nplease"}}));
+        chat.call("turn-1", "a");
+        backup.checkpoint().unwrap();
+        let saved = chat.saved();
+        assert_eq!(saved["runtime"], json!(chat.native()));
+        assert_eq!(saved["boardId"], "board-1");
+        assert_eq!(saved["thread"]["preview"], "Compare “prices”\nplease");
+    }
+
+    #[test]
+    fn a_running_turn_is_followed_without_writing_the_copy_each_time() {
+        let chat = Chat::new();
+        let backup = chat.open();
+        let copy = destination(&chat.root(), "chat-1").unwrap();
+        let before = fs::read(&copy).unwrap();
+        chat.call("turn-1", "a");
+        backup.follow().unwrap();
+        assert_eq!(backup.activity_events()[0]["params"]["item"]["status"], "running");
+        assert!(backup.activity_events().is_empty());
+        assert_eq!(fs::read(&copy).unwrap(), before);
+        // A record that is still being written waits for its end.
+        chat.append(r#"{"type":"response_item","payload":{"type":"custom_tool_call_output","call_id":"a","#);
+        backup.follow().unwrap();
+        assert!(backup.activity_events().is_empty());
+        chat.append("\"output\":\"done\"}}\n");
+        backup.follow().unwrap();
+        assert_eq!(backup.activity_events()[0]["params"]["item"]["output"], "done");
+        backup.checkpoint().unwrap();
+        assert_eq!(chat.saved()["runtime"], json!(chat.native()));
+    }
+
+    #[test]
+    fn opening_a_chat_reports_only_its_latest_turn() {
+        let chat = Chat::new();
+        chat.call("turn-1", "a");
+        chat.call("turn-2", "b");
+        let backup = chat.open();
+        let turns: Vec<_> = backup.activity_events().iter().map(|event| event["params"]["turnId"].clone()).collect();
+        assert_eq!(turns, ["turn-2"]);
+        let mut history = json!({"data":[{"id":"turn-1","status":"completed","items":[]}]});
+        backup.supplement_history(&mut history);
+        assert_eq!(history["data"][0]["items"][0]["id"], "research-tool:a");
+    }
+
+    #[test]
+    fn a_shorter_or_foreign_native_history_never_replaces_the_copy() {
+        let chat = Chat::new();
+        chat.call("turn-1", "a");
+        let backup = chat.open();
+        let saved = chat.saved();
+        let rows = chat.native();
+        fs::write(&chat.native, format!("{}\n", rows[0])).unwrap();
+        assert!(backup.checkpoint().unwrap_err().contains("shorter"));
+        fs::write(&chat.native, "{\"type\":\"session_meta\",\"payload\":{\"id\":\"another\"}}\n").unwrap();
+        assert!(backup.checkpoint().unwrap_err().contains("identity mismatch"));
+        assert_eq!(chat.saved(), saved);
+    }
 }

@@ -49,6 +49,13 @@ impl CodexAuth {
         let status = self.account.read(again, ask, || self.changed(app)).await?;
         Ok(AuthStatus { checked_at: self.account.checked_at(), ..status })
     }
+    pub(crate) async fn updated(&self, app: &tauri::AppHandle) {
+        // Only retire the account client. Each running conversation owns its own process.
+        let mut slot = self.client.lock().await;
+        if let Some(client) = slot.as_mut() { client.retired = true; }
+        self.account.forget();
+        self.changed(app);
+    }
     fn changed(&self, app: &tauri::AppHandle) {
         self.models.forget();
         Provider::Codex.account_changed(app);
@@ -81,6 +88,7 @@ async fn release(slot: &mut Option<Client>) {
 #[derive(Clone, Default, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AuthStatus {
+    runtime: Option<String>,
     connected: bool,
     pending: bool,
     progress: Option<Progress>,
@@ -92,6 +100,8 @@ pub struct AuthStatus {
 }
 
 struct Client {
+    runtime: String,
+    retired: bool,
     child: Child,
     stdin: ChildStdin,
     stdout: Lines<BufReader<ChildStdout>>,
@@ -134,11 +144,13 @@ impl Client {
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
             .kill_on_drop(true);
+        let runtime = crate::provider_runtime::runtime_id(command.as_std().get_program());
         let mut child = command.spawn().map_err(|e| format!("Could not start Codex: {e}"))?;
         let stdin = child.stdin.take().ok_or("Unable to connect to Codex.")?;
         let stdout =
             BufReader::new(child.stdout.take().ok_or("Unable to connect to Codex.")?).lines();
         let mut client = Self {
+            runtime, retired: false,
             child,
             stdin,
             stdout,
@@ -263,6 +275,7 @@ impl Client {
             None
         };
         Ok(AuthStatus {
+            runtime: Some(self.runtime.clone()),
             connected,
             email: email.map(str::to_owned),
             name,
@@ -306,6 +319,7 @@ async fn ensure_client<'a>(
     slot: &'a mut Option<Client>,
     app: &tauri::AppHandle,
 ) -> Result<&'a mut Client, String> {
+    if slot.as_ref().is_some_and(|client| client.retired && client.login.is_none()) { stop(slot).await; }
     let running = slot
         .as_mut()
         .is_some_and(|client| matches!(client.child.try_wait(), Ok(None)));

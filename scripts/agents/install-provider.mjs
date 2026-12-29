@@ -1,4 +1,4 @@
-// Runs only on Connect. Installs an official native package without npm or its scripts.
+// Used by Connect and managed provider updates. Installs an official native package without npm or its scripts.
 // Build reads one JSON message per line, and stops this by closing its input.
 import { createHash } from 'node:crypto';
 import { execFile } from 'node:child_process';

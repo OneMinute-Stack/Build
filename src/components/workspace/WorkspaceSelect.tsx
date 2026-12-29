@@ -15,7 +15,7 @@ export default function WorkspaceSelect({ label, value, options, placeholder = "
   const selected = options.find(option => option.value === value);
   const Icon = selected?.icon;
   const buttonLabel = iconOnly && selected ? `${label} · ${selected.label}` : label;
-  return <div ref={anchor} className="workspace-select" tabIndex={-1}>
+  return <div ref={anchor} className="workspace-select" data-value={value} tabIndex={-1}>
     <button type="button" aria-label={buttonLabel} title={title ?? buttonLabel} aria-haspopup="menu" aria-expanded={!!position} disabled={disabled} onClick={() => position ? setPosition(null) : open()} onKeyDown={event => { if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); open(); } }}>
       {Icon && <Icon aria-hidden="true" />}
       {!iconOnly && <><span>{selected?.label ?? placeholder}</span>

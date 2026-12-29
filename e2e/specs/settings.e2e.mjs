@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import { statSync } from 'node:fs';
 import { join } from 'node:path';
 import { copied, files, go, journey, openFile, replaceText, watch } from '../lib/journey.mjs';
-import { approval, ask, asked, button, idle, send, showChat } from '../lib/chat.mjs';
+import { approval, ask, asked, button, idle, models, pickModel, send, showChat } from '../lib/chat.mjs';
 import { mod } from '../lib/page.mjs';
 import { releaseVersion } from '../../scripts/release-updates.mjs';
+import { canSandbox } from '../../scripts/agents/claude-coding.mjs';
 
 const section = { role: 'region', name: 'Settings' };
 const toggle = name => ({ role: 'switch', name, within: section });
@@ -99,6 +100,21 @@ journey('Settings', { git: true }, step => {
     await main.choose(select('Dependency installation'), 'Ask');
     await main.choose(select('Network requests'), 'Ask');
   });
+  step('does not start Claude when nothing can block its network requests', async ({ app, main, agents }) => {
+    await open(app, 'Permissions');
+    await main.choose(select('Network requests'), 'Decline');
+    await showChat(main);
+    await pickModel(main, models.claude);
+    await send(main, 'Hello Claude');
+    await main.see('can’t block network access', 20_000);
+    // Choosing a model is a separate question that can only read (dontAsk).
+    assert.deepEqual(asked(agents, 'claude', 'turn').filter(({ mode }) => mode !== 'dontAsk'), []);
+    await open(app, 'Permissions');
+    await main.choose(select('Network requests'), 'Ask');
+    await showChat(main);
+    await main.click(button('New chat'));
+    await ask(main, 'Hello again');
+  }, { skip: canSandbox() && 'Claude Code has a sandbox here' });
   step('lists and revokes saved approvals', async ({ app, main, agents }) => {
     await agents.script([{ when: 'Run lint', steps: [{ run: 'npm run lint', output: 'ok', ask: true }, { say: 'Linted.' }] }]);
     await showChat(main);

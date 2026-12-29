@@ -42,7 +42,7 @@ class App {
     const git = { GIT_CONFIG_GLOBAL: join(home, '.gitconfig'), GIT_CONFIG_NOSYSTEM: '1' };
     const token = this.token = randomBytes(24).toString('hex');
     // Only what the app needs. Real agent settings and keys must not leak in.
-    const inherited = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(CLAUDE|ANTHROPIC|OPENAI|CODEX|BUILD_|GIT_|NODE_|npm_|WEBVIEW2_USER_DATA_FOLDER)/i.test(name)));
+    const inherited = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(CLAUDE|ANTHROPIC|OPENAI|CODEX|BUILD_|GIT_|NODE_|npm_|NVM_|PNPM_HOME|WEBVIEW2_USER_DATA_FOLDER)/i.test(name)));
     return {
       ...inherited, ...git,
       ...(process.platform === 'win32' ? {

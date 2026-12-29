@@ -111,6 +111,8 @@ export default function ProfilePage({ project, sidebar, auth, onClose }: {
                   </dt><dd>{sessions == null ? "Unavailable" : sessions + (sessions === 1 ? " session" : " sessions")}</dd></div>
                   <div><dt>Last refreshed</dt><dd>{age}</dd></div></dl>
                 <footer><button disabled={busy} onClick={() => void profile.refresh(id)}><RefreshCw />Refresh</button>
+                  {!codex && profile.claudeAuth.account.outdated && profile.claudeAuth.account.authMethod === "claude.ai" &&
+                    <button disabled={busy} onClick={() => void profile.claudeAuth.login()}>Update Claude Code for Build</button>}
                   {!codex && profile.claudeAuth.apiBilling && <button disabled={busy} onClick={() => void profile.claudeAuth.login()}>Sign in through Claude Code</button>}
                   <button disabled={busy} className="profile-disconnect" onClick={() => setDisconnect(id)}>Disconnect</button></footer>
               </>}

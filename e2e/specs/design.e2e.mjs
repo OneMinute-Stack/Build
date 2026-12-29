@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { go, journey, tab } from '../lib/journey.mjs';
-import { ask, asked, button, message } from '../lib/chat.mjs';
+import { ask, asked, button, message, staysResponsive } from '../lib/chat.mjs';
 
 async function designTool(main, name) {
   if (await main.count(button(name))) return main.click(button(name));
@@ -91,6 +91,7 @@ journey('Design', { git: true }, step => {
     await main.see({ role: 'region', name: 'Design layers', text: 'AI screen' });
     await main.until(() => JSON.stringify(saved(project)).includes('Welcome back'), 'the AI’s screen to be saved', 15_000);
   });
+  step('stays responsive while long answers arrive', ({ main, agents }) => staysResponsive(main, agents));
   step('never downloads from inside the user’s network', async ({ main, agents, project }) => {
     const { id } = saved(project).find(design => design.name === 'Default');
     await agents.script([{ when: 'Read it once more', steps: [{ tool: 'design_read_canvas', args: { designId: id } }, { say: 'Read again.' }] }]);

@@ -1,12 +1,17 @@
 // The real Codex and Claude Code in a test copy of Build: node e2e/run.mjs --live
-// Checks everything up to the account. No account is used, so a person still has to
-// finish one sign-in per provider before a release.
+// Checks everything up to the account, and a first message whose answer comes from
+// this computer. No account is used, so a person still has to finish one sign-in
+// per provider before a release.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { copied, journey, watch } from '../lib/journey.mjs';
+import { createServer } from 'node:http';
+import { approval, idle, pickModel, said, send, showChat } from '../lib/chat.mjs';
+import { copied, journey, openProject, prepare, watch } from '../lib/journey.mjs';
+import { createProject } from '../lib/project.mjs';
 import { exe, root } from '../lib/paths.mjs';
+import { canSandbox } from '../../scripts/agents/claude-coding.mjs';
 
 const windows = process.platform === 'win32', slow = { timeout: 15 * 60_000 }, minutes = 60_000;
 const button = name => ({ role: 'button', name });
@@ -87,6 +92,53 @@ journey('Real providers', fresh, step => {
     await nothingRuns(main, app);
     await connect();
     await app.restart(() => nothingRuns(main, app));
+  }, slow);
+});
+
+// Plays the model for the real Claude Code: runs one command, then answers.
+let requestedModel;
+const model = createServer((request, response) => {
+  let text = '';
+  request.setEncoding('utf8').on('data', chunk => { text += chunk; }).on('end', () => {
+    const { messages, tools = [], model } = text.startsWith('{') ? JSON.parse(text) : {};
+    if (!messages || !/\/messages(\?|$)/.test(request.url)) return response.writeHead(200, { 'content-type': 'application/json' }).end('{"data":[],"input_tokens":1}');
+    if (messages.some(message => JSON.stringify(message).includes('Make a folder'))) requestedModel = model;
+    const shell = tools.find(({ name }) => name === 'Bash') ?? tools.find(({ name }) => name === 'PowerShell');
+    const runs = shell && /Make a folder/.test(text) && !/tool_result/.test(text);
+    const event = (type, data) => response.write(`event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`);
+    response.writeHead(200, { 'content-type': 'text/event-stream' });
+    event('message_start', { message: { id: 'msg_e2e', type: 'message', role: 'assistant', model: 'claude-opus-5-6', content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: 1, output_tokens: 1 } } });
+    event('content_block_start', { index: 0, content_block: runs ? { type: 'tool_use', id: 'toolu_e2e', name: shell.name, input: {} } : { type: 'text', text: '' } });
+    event('content_block_delta', { index: 0, delta: runs ? { type: 'input_json_delta', partial_json: '{"command":"mkdir made-by-claude"}' } : { type: 'text_delta', text: 'Real Claude Code answered.' } });
+    event('content_block_stop', { index: 0 });
+    event('message_delta', { delta: { stop_reason: runs ? 'tool_use' : 'end_turn', stop_sequence: null }, usage: { output_tokens: 1 } });
+    event('message_stop', {});
+    response.end();
+  });
+});
+await new Promise(resolve => model.listen(0, '127.0.0.1', resolve));
+model.unref();
+
+journey('A first message with the real Claude Code', { ...fresh, env: { ...env, ANTHROPIC_API_KEY: 'e2e', ANTHROPIC_BASE_URL: `http://127.0.0.1:${model.address().port}` } }, (step, world) => {
+  step('starts Claude and runs a command in the project', async ({ app, main }) => {
+    await start({ app, main });
+    await main.click(button('Connect Claude Code'));
+    await waits(main, 'Claude Code');
+    await app.invoke('claude_cancel_login');
+    await app.restart();
+    await prepare(app);
+    const project = world.project = await createProject(world.documents);
+    await openProject(app, project);
+    await showChat(main);
+    await pickModel(main, /^Opus 5\.6$/);
+    await send(main, 'Make a folder');
+    // Without a sandbox, as on Windows and many Linux systems, it asks first.
+    if (!canSandbox()) await main.click({ ...button('Allow once'), within: approval });
+    await main.see(said('Real Claude Code answered.'), 60_000);
+    await idle(main);
+    assert.equal(requestedModel, 'claude-opus-5-6');
+    assert.ok(readdirSync(project.path).includes('made-by-claude'));
+    noConsoleWindows();
   }, slow);
 });
 

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { durations, type ApprovalAction, type Decide, type Duration } from "../../services/settings/approvals";
+import { durationsFor, type ApprovalAction, type Decide, type Duration } from "../../services/settings/approvals";
 import { commandApproval, fullAccessApproval } from "../../services/settings/agent";
 import type { NativeEvent } from "../../services/chat/native";
 import { AgentMarkdown } from "./AgentMessages";
@@ -24,6 +24,10 @@ export default function AgentApproval({ request, onRespond, onAllowAll, onFullAc
   const canAccept = !command || !!commandApproval(request);
   const file = request.method === "item/fileChange/requestApproval";
   const permissions = request.method === "item/permissions/requestApproval";
+  // The project's own path would push the file name out of view.
+  const path: string | undefined = p.input?.file_path ?? p.input?.notebook_path;
+  const inProject = action && path?.startsWith(action.directory) ? /^[\\/](.+)/.exec(path.slice(action.directory.length))?.[1] : undefined;
+  const shownPath = inProject ?? path;
   const elicitation = request.method === "mcpServer/elicitation/request" || request.method === "claude/elicitation";
   const supported = claude || inputRequest || command || file || permissions || elicitation;
   const schema = p.requestedSchema?.properties as Record<string, { type?: string; title?: string; description?: string; enum?: string[] }> | undefined;
@@ -51,10 +55,10 @@ export default function AgentApproval({ request, onRespond, onAllowAll, onFullAc
     return !value || !["number", "integer"].includes(field.type ?? "") || (Number.isFinite(Number(value)) && (field.type !== "integer" || Number.isInteger(Number(value))));
   });
   return <section className="agent-approval" aria-label="Agent permission request">
-    <strong>{inputRequest ? "Your input is needed" : claude ? `Allow ${p.toolName}?` : command ? "Allow command?" : file ? "Allow file changes?" : permissions ? "Allow requested access?" : elicitation ? "Input requested by a connected tool" : "Unsupported native request"}</strong>
+    <strong>{inputRequest ? "Your input is needed" : p.toolName === "SandboxNetworkAccess" ? "Allow network access?" : claude ? `Allow ${p.toolName}?` : command ? "Allow command?" : file ? "Allow file changes?" : permissions ? "Allow requested access?" : elicitation ? "Input requested by a connected tool" : "Unsupported native request"}</strong>
     {(p.reason || p.message) && <p>{p.reason || p.message}</p>}
-    {action ? <><pre>{action.fingerprint ? (claude ? p.input.command : p.command) : action.label}</pre><p className="workspace-muted">{action.directory}</p>
-      <p>{action.fingerprint ? action.label + " · Only this exact command in this folder will match." : "Saved approvals apply to matching requests from Claude and Codex."} Revoke in Settings → Permissions.</p></>
+    {action ? <><pre>{p.command ?? p.input?.command ?? shownPath ?? action.label}</pre><p className="workspace-muted">{action.directory}</p>
+      <p>A saved approval covers {action.covers}{!action.session && " Revoke in Settings → Permissions."}</p></>
       : <>{(p.command || p.input?.command) && <pre>{p.command || p.input.command}</pre>}{p.cwd && <p className="workspace-muted">{p.cwd}</p>}</>}
     {p.input?.plan && <AgentMarkdown text={p.input.plan} onOpenUrl={onOpenUrl} />}
     {questions?.map((question, i) => <fieldset key={question.id ?? i}><legend>{question.question}</legend>
@@ -67,7 +71,7 @@ export default function AgentApproval({ request, onRespond, onAllowAll, onFullAc
     {elicitation && p.url && <p>Complete this request at the URL shown in the details before accepting.</p>}
     <div className="agent-approval-actions">
       <button type="button" disabled={sending} onClick={() => void respond(false)}>{supported ? "Decline" : "Cancel request"}</button>
-      {action ? durations.map(option => <button key={option.value} type="button" disabled={sending}
+      {action ? durationsFor(action).map(option => <button key={option.value} type="button" disabled={sending}
         className={option.value === preferred ? "is-preferred" : undefined} title={option.description}
         onClick={() => void respond(true, option.value)}>{option.label}</button>) : supported && canAccept && <button type="button" disabled={sending || !complete || !supportedSchema || !formComplete} onClick={() => void respond(true)}>{inputRequest ? "Send answer" : "Allow once"}</button>}
       {onFullAccess && fullAccessApproval(request) && <button type="button" disabled={sending}

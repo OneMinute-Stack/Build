@@ -21,6 +21,7 @@
     "allow-storage-transfer",
     "allow-desktop-launch",
     "allow-build-update",
+    "allow-provider-updates",
     "allow-device-engine",
     "allow-phone-engine",
     "allow-phone-cancel",

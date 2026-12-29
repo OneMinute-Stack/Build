@@ -27,7 +27,8 @@ export async function installAgents(directory, data, { connected = ['codex', 'cl
     await writeFile(join(dirname(cli), 'agent.json'), JSON.stringify({ node: process.execPath, script: fileURLToPath(new URL(`./${script}.mjs`, import.meta.url)), state }));
   };
   const inside = (name, folder) => name === 'claude' ? folder : join(folder, 'vendor', triple.replace('linux-gnu', 'linux-musl'), 'bin');
-  for (const name of installed) await place(name, inside(name, join(data, 'providers', `${name}-${versions[name].version}-${triple}`)));
+  const managed = (name, version = versions[name].version) => place(name, inside(name, join(data, 'providers', `${name}-${version}-${triple}`)));
+  for (const name of installed) await managed(name);
   // Build has to download the others. Offer them the way the official registry does.
   const packages = {};
   for (const name of ['codex', 'claude'].filter(name => !installed.includes(name))) {
@@ -46,7 +47,7 @@ export async function installAgents(directory, data, { connected = ['codex', 'cl
   const requests = () => { const log = join(state, 'requests.jsonl'); return existsSync(log) ? readFileSync(log, 'utf8').trim().split('\n').filter(Boolean).map(line => JSON.parse(line)) : []; };
   const started = name => { const log = join(state, 'processes.jsonl'); return existsSync(log) ? readFileSync(log, 'utf8').trim().split('\n').map(line => JSON.parse(line)).filter(({ agent }) => agent === name) : []; };
   return {
-    state, accounts, requests, place,
+    state, accounts, requests, place, managed,
     /** What the agent does when a message contains `when`. See play.mjs for the steps. */
     script: async scenes => replaceFile(join(state, 'scenes.json'), JSON.stringify(scenes)),
     setAccount: async (name, value) => replaceFile(file, JSON.stringify({ ...accounts(), [name]: { ...accounts()[name], ...value } })),

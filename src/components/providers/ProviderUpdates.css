@@ -1,0 +1,26 @@
+.provider-updates {
+  --sign-in-track: var(--ws-border);
+  --sign-in-accent: var(--ws-accent);
+  display: grid;
+  gap: 16px;
+  color: var(--ws-text);
+  font-size: var(--ui-text-13);
+}
+.provider-updates[data-inline="true"] { margin-bottom: 16px; }
+.provider-updates[data-inline="false"] {
+  position: fixed;
+  z-index: 1001;
+  right: 16px;
+  bottom: 32px;
+  width: min(340px, calc(100vw - 32px));
+  box-sizing: border-box;
+  padding: 16px;
+  border: 1px solid var(--ws-border);
+  border-radius: 10px;
+  background: var(--ws-raised);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--ws-bg) 45%, transparent);
+}
+.provider-updates progress + .sign-in-details {
+  color: color-mix(in srgb, var(--ws-muted) 65%, var(--ws-text));
+}
+.provider-updates button { display: inline-flex; background: transparent; border: 0; color: inherit; cursor: pointer; }

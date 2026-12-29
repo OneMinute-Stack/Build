@@ -25,6 +25,11 @@ journey('Working with two agents', { git: true }, step => {
     assert.match(prompt, /Second message/);
     await main.see(said('Finished: First message'));
   });
+  step('shows the resolved Opus version and sends the original Claude alias', async ({ main, agents }) => {
+    await pickModel(main, /^Opus 5\.6$/);
+    await ask(main, 'Review the cart');
+    assert.equal(asked(agents, 'claude', 'turn').at(-1).model, 'opus');
+  });
   step('sends a request to the model named in it', async ({ main, agents }) => {
     await agents.script({ route: { decision: 'assign', jobs: [{ model: 'Sonnet 5.6', effort: 'high', role: 'agent' }] } });
     await send(main, 'Use Sonnet 5.6 in high mode to explain the cart');
@@ -87,6 +92,49 @@ journey('Permissions', { git: true }, step => {
     await ask(main, 'Edit freely', 'Edited.');
     assert.equal(project.read('src/free.ts'), 'free\n');
     assert.equal(asked(agents, 'claude', 'turn').at(-1).mode, 'acceptEdits');
+  });
+  step('asks once about edits in a conversation, but always about protected files', async ({ main, agents, project }) => {
+    const edited = () => asked(agents, 'claude', 'edited').map(({ path }) => path), remembered = button('Allow for this conversation');
+    await main.click(button('New chat'));
+    await pickModel(main, models.claude);
+    await agents.script([
+      { when: 'Edit two files', steps: [{ edit: 'src/one.ts', to: '1\n', ask: true }, { edit: 'src/two.ts', to: '2\n', ask: true }, { say: 'Edited both.' }] },
+      { when: 'Edit another', steps: [{ edit: 'src/three.ts', to: '3\n', ask: true }, { edit: '.git/hooks/pre-commit', to: 'exit 0\n', ask: true }, { say: 'Edited more.' }] },
+    ]);
+    await send(main, 'Edit two files');
+    await main.see({ ...approval, text: 'one.ts' }, 20_000);
+    assert.equal(asked(agents, 'claude', 'turn').at(-1).mode, 'default');
+    await main.click({ ...remembered, within: approval });
+    await main.see(said('Edited both.'), 20_000);
+    await idle(main);
+    await send(main, 'Edit another');
+    await main.see({ ...approval, text: 'pre-commit' }, 20_000);
+    assert.deepEqual(edited().slice(-3), ['src/one.ts', 'src/two.ts', 'src/three.ts']);
+    assert.equal(await main.count({ ...remembered, within: approval }), 0);
+    await main.click({ ...button('Decline'), within: approval });
+    await idle(main);
+    assert.equal(project.read('src/three.ts'), '3\n');
+    // Another conversation starts without it.
+    await main.click(button('New chat'));
+    await pickModel(main, models.claude);
+    await send(main, 'Edit two files');
+    await main.see({ ...approval, text: 'one.ts' }, 20_000);
+    await main.click({ ...button('Allow once'), within: approval });
+    await main.see({ ...approval, text: 'two.ts' }, 20_000);
+    await main.click({ ...button('Decline'), within: approval });
+    await idle(main);
+  });
+  step('lets Codex remember a file outside the project for one conversation', async ({ main, agents }) => {
+    await main.click(button('New chat'));
+    await pickModel(main, models.codex);
+    await agents.script([{ when: 'Change the notes', steps: [{ edit: '../notes.txt', to: 'a\n', ask: true }, { edit: '../notes.txt', to: 'b\n', ask: true }, { say: 'Changed.' }] }]);
+    await send(main, 'Change the notes');
+    await main.see(approval, 20_000);
+    assert.equal(await main.count({ ...button('Allow matches in this project'), within: approval }), 0);
+    await main.click({ ...button('Allow for this conversation'), within: approval });
+    await main.see(said('Changed.'), 20_000);
+    await idle(main);
+    assert.deepEqual(asked(agents, 'codex', 'edited').slice(-2).map(({ allowed }) => allowed), [true, true]);
   });
   step('keeps Codex read-only when told to', async ({ main, agents }) => {
     await main.click(button('New chat'));

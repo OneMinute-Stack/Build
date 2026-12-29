@@ -54,7 +54,11 @@ export function researchSources(item: Record<string, any>): ResearchSource[] {
 }
 
 export type EvidenceFooter = { sources: ResearchSource[]; searched: boolean; failed: boolean };
-export function researchFooters(items: AgentItem[]): Map<string, EvidenceFooter> {
+const sameSource = (a: ResearchSource, b: ResearchSource) => a.url === b.url && a.title === b.title && a.origin === b.origin && a.passage === b.passage;
+const sameFooter = (a: EvidenceFooter, b: EvidenceFooter) => a.searched === b.searched && a.failed === b.failed
+  && a.sources.length === b.sources.length && a.sources.every((value, index) => sameSource(value, b.sources[index]));
+/** An unchanged footer keeps its `previous` object, so its answer is not drawn again. */
+export function researchFooters(items: AgentItem[], previous?: Map<string, EvidenceFooter>): Map<string, EvidenceFooter> {
   const turns = new Map<string, { final?: AgentItem; evidence: EvidenceFooter }>();
   let fallback = 'initial';
   for (const item of items) {
@@ -77,7 +81,9 @@ export function researchFooters(items: AgentItem[]): Map<string, EvidenceFooter>
   }
   return new Map([...turns.values()].filter(turn => turn.final).map(turn => {
     const cited = turn.evidence.sources.filter(source => turn.final!.text.includes(source.url));
-    return [turn.final!.id, { ...turn.evidence, sources: cited.length ? cited : turn.evidence.sources }];
+    const footer = { ...turn.evidence, sources: cited.length ? cited : turn.evidence.sources };
+    const known = previous?.get(turn.final!.id);
+    return [turn.final!.id, known && sameFooter(known, footer) ? known : footer];
   }));
 }
 

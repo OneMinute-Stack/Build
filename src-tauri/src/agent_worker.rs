@@ -444,7 +444,8 @@ fn worker(directory: &Path) -> Result<(), String> {
             let mut state = archiving.lock().unwrap();
             if state.client.is_none() {
                 if let Some(backup) = state.backup.as_ref() {
-                    if let Err(error) = backup.checkpoint() {
+                    let result = if state.snapshot["busy"] == true { backup.follow() } else { backup.checkpoint() };
+                    if let Err(error) = result {
                         state.snapshot["persistenceError"] = json!(error);
                     }
                 }

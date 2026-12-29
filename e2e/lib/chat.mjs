@@ -1,4 +1,5 @@
 // Talking to the scripted agents through the real chat.
+import assert from 'node:assert/strict';
 import { mod } from './page.mjs';
 
 export const button = name => ({ role: 'button', name });
@@ -42,3 +43,15 @@ export async function ask(main, text, answer = 'Finished: ' + text) {
 }
 /** What an agent was asked to do, oldest first. Kinds are listed in agents/play.mjs. */
 export const asked = (agents, agent, kind) => agents.requests().filter(entry => entry.agent === agent && entry.kind === kind);
+/** Long answers must not freeze the app: every new word once drew all earlier answers again. */
+export async function staysResponsive(main, agents) {
+  const part = n => `## Finding ${n}\n\nThe **market** grew, and [source ${n}](https://example.com/${n}) agrees.\n\n| Shop | Price |\n| --- | --- |\n| [Shop ${n}](https://example.com/shop/${n}) | $${n} |\n\n- First point\n- Second **point**\n\n`;
+  const report = Array.from({ length: 60 }, (_, n) => part(n)).join('');
+  await agents.script([{ when: 'Write a report', steps: [{ say: report + 'First report done.' }] }, { when: 'Write another', steps: [{ say: report + 'Second report done.' }] }]);
+  await ask(main, 'Write a report', 'First report done.');
+  // The longest time in which the page could not react to the user.
+  await main.eval(`(window.__stall = 0, window.__stallAt = performance.now(), window.__stallTimer = setInterval(() => { const now = performance.now(); window.__stall = Math.max(window.__stall, now - window.__stallAt); window.__stallAt = now; }, 20), {})`);
+  await ask(main, 'Write another', 'Second report done.');
+  const stall = await main.eval('(clearInterval(window.__stallTimer), window.__stall)');
+  assert.ok(stall < 2000, `The interface did not react for ${Math.round(stall)} ms.`);
+}

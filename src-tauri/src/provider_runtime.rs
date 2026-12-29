@@ -28,6 +28,22 @@ pub(crate) struct Package {
     pub vendor: serde_json::Value,
 }
 
+// Match a chat worker to the selected program without exposing its path to the UI.
+pub(crate) fn runtime_id(program: &std::ffi::OsStr) -> String {
+    use std::hash::{DefaultHasher, Hash, Hasher};
+    let mut id = DefaultHasher::new();
+    program.hash(&mut id);
+    id.finish().to_string()
+}
+
+/// Stable releases in the provider manifest and the two official --version formats.
+pub(crate) fn release(text: &str) -> Option<[u32; 3]> {
+    let number = text.trim().strip_prefix("codex-cli ").unwrap_or(text.trim()).split_whitespace().next()?;
+    let mut parts = number.trim_start_matches('v').split('.');
+    let value = [parts.next()?.parse().ok()?, parts.next()?.parse().ok()?, parts.next()?.parse().ok()?];
+    parts.next().is_none().then_some(value)
+}
+
 fn version(path: &Path) -> Vec<u32> {
     path.file_name()
         .unwrap_or_default()
@@ -274,6 +290,25 @@ impl Provider {
     pub fn is_managed(self, base: &Path) -> bool {
         native(&self.managed(base).join(self.relative()))
     }
+    /// A complete previous installation stays usable during download and on failure.
+    pub fn previous(self, base: &Path) -> Option<([u32; 3], PathBuf)> {
+        let prefix = format!("{}-", self.name());
+        let suffix = format!("-{}", env!("OMB_TARGET"));
+        let relative = self.relative();
+        fs::read_dir(base.join("providers")).ok()?.flatten().filter_map(|entry| {
+            let name = entry.file_name();
+            let number = name.to_str()?.strip_prefix(&prefix)?.strip_suffix(&suffix)?;
+            if !number.bytes().all(|b| b.is_ascii_digit() || b == b'.') { return None; }
+            let version = release(number)?;
+            let program = entry.path().join(&relative);
+            (entry.file_type().ok()?.is_dir() && native(&program)).then_some((version, program))
+        }).max_by_key(|(version, _)| *version)
+    }
+
+    pub fn chosen(self, base: &Path) -> Option<PathBuf> {
+        fs::read_to_string(self.choice(base)).ok().map(PathBuf::from).filter(|path| native(path))
+    }
+
     /// This provider's program in a folder with programs or npm packages.
     fn within(self, dir: &Path) -> Option<PathBuf> {
         let direct = dir.join(self.file());
@@ -333,10 +368,10 @@ impl Provider {
     }
     fn find(self, base: &Path, dirs: impl FnOnce() -> Vec<PathBuf>) -> Option<PathBuf> {
         let managed = self.managed(base).join(self.relative());
-        let chosen = || fs::read_to_string(self.choice(base)).ok().map(PathBuf::from);
         Some(managed)
             .filter(|path| native(path))
-            .or_else(|| chosen().filter(|path| native(path)))
+            .or_else(|| self.chosen(base))
+            .or_else(|| self.previous(base).map(|(_, path)| path))
             .or_else(|| self.found(dirs()).next())
     }
     pub fn executable(self, base: &Path) -> Option<PathBuf> {
@@ -371,6 +406,32 @@ pub(crate) mod tests {
         fs::hard_link(env::current_exe().unwrap(), path)
             .or_else(|_| fs::copy(env::current_exe().unwrap(), path).map(|_| ()))
             .unwrap();
+    }
+
+    #[test]
+    fn compare_stable_program_versions_numerically() {
+        assert_eq!(release("codex-cli 0.172.0\n"), Some([0, 172, 0]));
+        assert_eq!(release("2.1.358 (Claude Code)"), Some([2, 1, 358]));
+        assert!(release("2.1.99") < release("2.1.100"));
+        assert_eq!(release("2.1.358-rc.1"), None);
+        assert_eq!(release("v2.1"), None);
+    }
+
+    #[test]
+    fn only_complete_installations_for_this_platform_are_eligible() {
+        let temp = tempfile::tempdir().unwrap();
+        let base = temp.path();
+        for provider in [Provider::Claude, Provider::Codex] {
+            let path = |version: &str, target: &str| base.join("providers")
+                .join(format!("{}-{version}-{target}", provider.name())).join(provider.relative());
+            let target = env!("OMB_TARGET");
+            executable_fixture(&path("9.0.0", "foreign"));
+            executable_fixture(&path("0.1.2", target));
+            executable_fixture(&path("0.1.10", target));
+            fs::create_dir_all(path("10.0.0", target).parent().unwrap()).unwrap();
+            assert_eq!(provider.previous(base), Some(([0, 1, 10], path("0.1.10", target))));
+            assert_eq!(provider.find(base, Vec::new), Some(path("0.1.10", target)));
+        }
     }
 
     #[test]

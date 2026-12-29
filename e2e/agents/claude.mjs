@@ -3,17 +3,27 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { createInterface } from 'node:readline';
-import { join } from 'node:path';
+import { delimiter, join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { account, note, play, reply, setAccount, words } from './play.mjs';
 
 const args = process.argv.slice(2);
 const option = name => { const at = args.findIndex(arg => arg === name || arg.startsWith(name + '=')); return at < 0 ? undefined : args[at] === name ? args[at + 1] : args[at].slice(name.length + 1); };
 const levels = ['low', 'medium', 'high'];
+const old = account('claude').oldExecutable;
+const legacy = old && (process.env.BUILD_CLAUDE_EXECUTABLE ?? old) === old;
+const version = legacy ? '2.1.332' : '2.1.358';
+const opus = legacy ? 'claude-opus-5-5' : 'claude-opus-5-6';
 const models = [
-  { value: 'default', resolvedModel: 'claude-opus-5-6', displayName: 'Default (Opus 5.6)', description: 'Large test model', supportsEffort: true, supportedEffortLevels: levels, supportsFastMode: true },
+  { value: 'default', resolvedModel: opus, displayName: 'Default (recommended)', description: 'Large test model', supportsEffort: true, supportedEffortLevels: levels, supportsFastMode: true },
+  { value: 'opus', resolvedModel: opus, displayName: 'Opus', description: 'Large test model', supportsEffort: true, supportedEffortLevels: levels, supportsFastMode: true },
   { value: 'sonnet', resolvedModel: 'claude-sonnet-5-6', displayName: 'Sonnet 5.6', description: 'Everyday test model', supportsEffort: true, supportedEffortLevels: levels },
 ];
+
+if (args[0] === '--version') {
+  console.log(`${account('claude').version ?? version} (Claude Code)`);
+  process.exit(0);
+}
 
 if (args[0] === 'auth') {
   if (args[1] === 'status') {
@@ -54,7 +64,7 @@ const emit = message => send({ parent_tool_use_id: null, session_id: session, uu
 function persist(type, uuid, message) {
   if (!saved) return;
   mkdirSync(join(transcript, '..'), { recursive: true });
-  appendFileSync(transcript, JSON.stringify({ parentUuid: parent, isSidechain: false, userType: 'external', cwd, sessionId: session, version: '2.1.332', gitBranch: '', type, message, uuid, timestamp: new Date().toISOString() }) + '\n');
+  appendFileSync(transcript, JSON.stringify({ parentUuid: parent, isSidechain: false, userType: 'external', cwd, sessionId: session, version, gitBranch: '', type, message, uuid, timestamp: new Date().toISOString() }) + '\n');
   parent = uuid;
 }
 
@@ -85,9 +95,13 @@ function toolResult(id, content, failed) {
 }
 const event = value => emit({ type: 'stream_event', event: value });
 const mode = () => option('--permission-mode') ?? 'default';
+// Like the real one, it offers to accept edits for protected files too, but then says why it asks.
+const offer = [{ type: 'setMode', mode: 'acceptEdits', destination: 'session' }];
 async function allowed(tool, input, id, ask) {
-  if (!ask || mode() === 'bypassPermissions' || (mode() === 'acceptEdits' && tool !== 'Bash')) return true;
-  const reply = await control({ subtype: 'can_use_tool', tool_name: tool, input, tool_use_id: id });
+  const guarded = /[\\/]\.git[\\/]/.test(input.file_path ?? '');
+  if (!ask || mode() === 'bypassPermissions' || (mode() === 'acceptEdits' && tool !== 'Bash' && !guarded)) return true;
+  const reply = await control({ subtype: 'can_use_tool', tool_name: tool, input, tool_use_id: id,
+    ...(input.file_path && { permission_suggestions: offer }), ...(guarded && { decision_reason: input.file_path + ' is a sensitive file.' }) });
   abort.signal.throwIfAborted();
   return reply.behavior === 'allow' && reply;
 }
@@ -139,12 +153,18 @@ function received(message) {
   const prompt = typeof content === 'string' ? content : content.map(part => part.text ?? '').join('\n').trim();
   persist('user', uuid, message.message);
   queue.push({ uuid, prompt });
-  note('claude', playing ? 'steer' : 'turn', { session, model: model.value, effort: option('--effort'), mode: mode(), tools: initialized.sdkMcpServers, append: initialized.appendSystemPrompt, system: initialized.systemPrompt, prompt });
+  note('claude', playing ? 'steer' : 'turn', { session, executable: process.env.BUILD_CLAUDE_EXECUTABLE, model: model.value, effort: option('--effort'), mode: mode(), tools: initialized.sdkMcpServers, append: initialized.appendSystemPrompt, system: initialized.systemPrompt, prompt });
   playing ??= work().finally(() => { playing = undefined; if (ended) process.exit(0); });
 }
 async function work() {
   abort = new AbortController();
-  emit({ type: 'system', subtype: 'init', cwd, model: model.resolvedModel, tools: [], mcp_servers: [], permissionMode: mode(), apiKeySource: 'none', slash_commands: [], output_style: 'default', skills: [], plugins: [], claude_code_version: '2.1.332' });
+  emit({ type: 'system', subtype: 'init', cwd, model: model.resolvedModel, tools: [], mcp_servers: [], permissionMode: mode(), apiKeySource: 'none', slash_commands: [], output_style: 'default', skills: [], plugins: [], claude_code_version: version });
+  const { sandbox } = JSON.parse(option('--settings') ?? '{}');
+  const missing = { win32: ['the Windows sandbox'], linux: ['bwrap', 'socat'].filter(name => !process.env.PATH.split(delimiter).some(folder => existsSync(join(folder, name)))) }[process.platform];
+  if (missing?.length && sandbox?.enabled && sandbox.failIfUnavailable !== false) {
+    emit({ type: 'result', subtype: 'error_during_execution', is_error: true, usage, modelUsage: {}, permission_denials: [], errors: ['Sandbox required but unavailable: ' + missing.join(', ')] });
+    process.exit(1);
+  }
   const ids = [];
   let text = '', error;
   const speaking = { ...actor, say: value => { text = value; return actor.say(value); } };

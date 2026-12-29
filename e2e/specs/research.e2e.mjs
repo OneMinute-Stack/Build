@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { go, journey } from '../lib/journey.mjs';
 import { shop } from '../lib/project.mjs';
-import { ask, asked, button, message, said } from '../lib/chat.mjs';
+import { ask, asked, button, message, said, staysResponsive } from '../lib/chat.mjs';
 
 const paper = { role: 'textbox', name: 'Research document' };
 const boards = project => join(project.path, '.oneminute', 'research');
@@ -88,6 +88,7 @@ journey('Research', { network: ['youtube.com'], files: { ...shop, '.oneminute/re
     assert.match(blocked.text, /Could not retrieve YouTube captions/);
     assert.equal(wrong.success, false);
   });
+  step('stays responsive while long answers arrive', ({ main, agents }) => staysResponsive(main, agents));
   step('refuses pictures from the user’s own network', async ({ main, agents, project }) => {
     const { id } = board(project, 'Default');
     await agents.script([{ when: 'Open the canvas', steps: [{ tool: 'research_read_artifact', args: { boardId: id, artifact: 'canvas' } }, { say: 'Opened.' }] }]);

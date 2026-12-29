@@ -52,7 +52,8 @@ recorded. Only pictures that a page loads by itself still use the network on
 macOS and Windows, such as the icons of the browser's shortcuts.
 
 `pnpm e2e:run --live` is the exception. It downloads the real Codex and Claude
-Code (about 350 MB) and starts their real sign-ins, without an account. The Windows checks on GitHub run it after the other journeys.
+Code (about 350 MB) and starts their real sign-ins, without an account. It also sends
+a first message through the real Claude Code, answered by a stand-in for the model. The Windows checks on GitHub run it after the other journeys.
 
 Not covered: a completed sign-in with a real account, real phones and simulators,
 paid 3D generation, the quality of a model's answers, and the installers (Linux packages have `scripts/smoke-linux.sh`).

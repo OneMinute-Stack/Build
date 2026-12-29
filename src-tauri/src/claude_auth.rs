@@ -30,6 +30,10 @@ impl ClaudeAuth {
         let status = self.account.read(again, || read_status(app), || self.changed(app)).await?;
         Ok(Status { checked_at: self.account.checked_at(), ..status })
     }
+    pub(crate) fn updated(&self, app: &tauri::AppHandle) {
+        self.account.forget();
+        self.changed(app);
+    }
     fn changed(&self, app: &tauri::AppHandle) {
         self.models.forget();
         Provider::Claude.account_changed(app);
@@ -56,6 +60,8 @@ pub struct Status {
     pending: bool,
     progress: Option<Progress>,
     installed: bool,
+    outdated: bool,
+    runtime: Option<String>,
     email: Option<String>,
     auth_method: Option<String>,
     subscription_type: Option<String>,
@@ -117,14 +123,33 @@ fn status_from_json(value: &Value, success: bool) -> Status {
     }
 }
 
+// Older programs can sign in successfully but resolve Opus and Sonnet to 5.5.
+// https://code.claude.com/docs/en/model-config requires 2.1.354 for 5.6.
+fn outdated(version: &str) -> bool {
+    crate::provider_runtime::release(version).is_some_and(|value| value < [2, 1, 354])
+}
+
 async fn read_status(app: &tauri::AppHandle) -> Result<Status, String> {
-    let command = command(app, &["auth", "status", "--json"])?;
-    let output = crate::background::output(command, Duration::from_secs(15)).await.map_err(|error| match error.kind() {
+    let auth = command(app, &["auth", "status", "--json"])?;
+    let base = app.path().app_local_data_dir().map_err(|e| e.to_string())?;
+    let program = std::path::Path::new(auth.as_std().get_program());
+    let managed = program.starts_with(base.join("providers"));
+    let runtime = crate::provider_runtime::runtime_id(program.as_os_str());
+    let output = crate::background::output(auth, Duration::from_secs(15)).await.map_err(|error| match error.kind() {
         std::io::ErrorKind::TimedOut => "Claude Code authentication status timed out.",
         _ => UNREADABLE,
     })?;
     let value: Value = serde_json::from_slice(&output.stdout).map_err(|_| UNREADABLE)?;
-    Ok(status_from_json(&value, output.status.success()))
+    let mut status = status_from_json(&value, output.status.success());
+    status.runtime = Some(runtime);
+    if !managed {
+        // Only check external installations, as part of the shared account lookup.
+        // An unrecognized version must not displace a working installation.
+        let version = command(app, &["--version"])?;
+        status.outdated = crate::background::output(version, Duration::from_secs(5)).await
+            .is_ok_and(|output| output.status.success() && outdated(&String::from_utf8_lossy(&output.stdout)));
+    }
+    Ok(status)
 }
 
 #[tauri::command]
@@ -157,7 +182,11 @@ fn sign_in_link(line: &str) -> Option<String> {
 /// Find or install a Claude Code that works, then wait until its own sign-in ends.
 async fn sign_in(app: &tauri::AppHandle, state: &ClaudeAuth, attempt: Attempt) -> Result<(), String> {
     let base = app.path().app_local_data_dir().map_err(|e| e.to_string())?;
-    let status = ensure(Provider::Claude, app, &base, &attempt, || state.status(app, true)).await.map_err(|error| if error == UNREADABLE {
+    let status = ensure(Provider::Claude, app, &base, &attempt, || async {
+        let status = state.status(app, true).await?;
+        if status.outdated { return Err(UNREADABLE.to_owned()); }
+        Ok(status)
+    }).await.map_err(|error| if error == UNREADABLE {
         "Claude Code is installed, but it couldn’t start. Check that your antivirus software allows it, then try again.".into()
     } else { error })?;
     if status.connected && status.auth_method.as_deref() == Some("claude.ai") { return Ok(()); }
@@ -254,4 +283,19 @@ async fn sign_out(app: &tauri::AppHandle) -> Result<(), String> {
     // Also disable any separately configured API credentials in Build, without
     // editing them. The CLI alone removes its own native login.
     crate::profile::set_claude_enabled(app.clone(), false)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn claude_code_supports_the_opus_5_6_alias_from_2_1_354() {
+        assert!(outdated("2.1.353 (Claude Code)\n"));
+        assert!(outdated("2.1.99"));
+        assert!(!outdated("2.1.354 (Claude Code)"));
+        assert!(!outdated("2.2.0"));
+        assert!(!outdated("unknown"));
+        assert!(!outdated(&Provider::Claude.package().version));
+    }
 }

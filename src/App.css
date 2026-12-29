@@ -31,12 +31,12 @@
   font-weight: 400;
 }
 
-.workspace, .release-notes {
+.workspace, .release-notes, .provider-updates {
   --ws-bg: var(--ui-background); --ws-panel: #131312; --ws-raised: var(--ui-raised);
   --ws-border: #2d2d2d; --ws-text: #e8e8e8; --ws-muted: #858585;
   --ws-delete-bg: #a83232; --ws-warning: #efaa47;
 }
-.workspace[data-theme="light"], .release-notes[data-theme="light"] {
+.workspace[data-theme="light"], .release-notes[data-theme="light"], .provider-updates[data-theme="light"] {
   color-scheme: light;
   --ws-bg: #fff; --ws-panel: #f7f7f6; --ws-raised: #eee; --ws-border: #dededc;
   --ws-text: #202020; --ws-muted: #686866; --ws-default-accent: #286951; --ws-accent: var(--ui-accent-light, var(--ws-default-accent)); --ws-warning: #985500;
