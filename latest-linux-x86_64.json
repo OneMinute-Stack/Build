@@ -1,13 +1,13 @@
 {
-  "version": "0.1.1",
+  "version": "0.1.2",
   "platforms": {
     "linux-x86_64-appimage": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSeE1FbUdxQTFHRUM4SE5ISmJwem1MbHdxK0pab0dmcnFKaGxDaGdiVjYzOG9WVDl2cFdud1l0dHlWNmJOQW5DRWEzdkNLMnRCdmlUSkphdTFzSmNsRmdnTGRRT3JLWUF3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NDg4ODYyCWZpbGU6T25lTWludXRlIEJ1aWxkXzAuMS4xX2FtZDY0LkFwcEltYWdlCXZlcnNpb246MC4xLjEKYjFwZE00eFBOVE9mbjl0LzhhMGpOVXJsTGVDMkMrRWtPY3VDb0p0NExraW03OHFqM0ZFelpFVFdyZG9aSFNNTXVRWkw2eGhFbUpJbDNtU3ZORXZoRFE9PQo=",
-      "url": "https://github.com/OneMinute-Stack/Build/releases/download/linux-v0.1.1/OneMinute-Build-linux-x86_64.AppImage"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSeE1FbUdxQTFHRUxxRXg2MU1EczRJU21zdlQxRXpwVjc4bDRhNHJleEFONzh0MGhJMUpmd2xXVVd5ekI0RE1RMEhxZlJMSnJlZmNzVFVXMlBJaFBsOXNLOXI2cEpXRFFBPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NTY2NzIzCWZpbGU6T25lTWludXRlIEJ1aWxkXzAuMS4yX2FtZDY0LkFwcEltYWdlCXZlcnNpb246MC4xLjIKeTkzWVpZOHNIWDg0V1RpNzVMZGpaVHpteDNVbnZ3c0VKVFNIOC9ockMvcjkxWExYUVl6TnJrYUJtRUZvUklneFFiTitON1hVWEJKYmkwcWJSQXA1RHc9PQo=",
+      "url": "https://github.com/OneMinute-Stack/Build/releases/download/linux-v0.1.2/OneMinute-Build-linux-x86_64.AppImage"
     },
     "linux-x86_64-deb": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSeE1FbUdxQTFHRU9aMjlHL2ROVDhqR2NiUXBhc2czUkFqMmQ5bko4VVhEWGxzNGR3VVpZck16TjhFQ1BuU0p4bnYwOFhheFprazVlYXJhUHFXRm9OWFBQd0s2UzB6N3cwPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NDg4ODYyCWZpbGU6T25lTWludXRlIEJ1aWxkXzAuMS4xX2FtZDY0LmRlYgl2ZXJzaW9uOjAuMS4xCnVsREpYd3ZRR3UrWEJsdExBVlZVMGVUYi9Na0JjQmhxR1AxTGp5Q3MxOWxMSnFZWUF4V3RxajFidGNRaHBjTk9FYU1OQytyQjlRMTlVRFg0V0J6TkJ3PT0K",
-      "url": "https://github.com/OneMinute-Stack/Build/releases/download/linux-v0.1.1/OneMinute-Build-linux-x86_64.deb"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSeE1FbUdxQTFHRURMdXIwMzA5L2RQM0RkWjd6QVdVNUE0QjRlNG9FY2JISFU4eEt1Sk9lUjFIdFl2WUhCVlNsZ0pXVS9BMDBBWlo1ZDZ3K2MwZGd5ZzExQXZqYldwU3dnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NTY2NzIzCWZpbGU6T25lTWludXRlIEJ1aWxkXzAuMS4yX2FtZDY0LmRlYgl2ZXJzaW9uOjAuMS4yClhKTVhxaENWay9DWmRKZU84Sm9PV29wWFZweTc4cVI3L0pIRk9MTVlOUXJUWVg2R0NCTElpVVJOYWQrb0pEb3IyY005RVVCWW90S1Eyd3luYk5GeURnPT0K",
+      "url": "https://github.com/OneMinute-Stack/Build/releases/download/linux-v0.1.2/OneMinute-Build-linux-x86_64.deb"
     }
   }
 }
