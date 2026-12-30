@@ -9,7 +9,7 @@ function useReportSetting<T>(name: "telemetry" | "diagnostics", label: string, i
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   useEffect(() => {
-    if (!isTauri()) return;
+    if (import.meta.env.DEV || !isTauri()) return;
     let cancelled = false;
     let revision = 0;
     const unlisten = listen<T>(`${name}-changed`, event => {

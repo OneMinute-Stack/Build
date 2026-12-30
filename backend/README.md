@@ -14,12 +14,11 @@ Use Node 24.12+.
 cd backend
 npm ci
 cp .dev.vars.example .dev.vars
-# Configure AUTH_SIGNING_KEY (32 random bytes as hex), OPENAI_API_KEY,
-# and ONE_MINUTE_LOGS_API_KEY here.
+# Configure AUTH_SIGNING_KEY (32 random bytes as hex) and OPENAI_API_KEY here.
 npm run worker:dev
 ```
 
-Build's root `.env` uses `BUILD_BACKEND_URL=http://127.0.0.1:8788`. Both voice and telemetry need only the Worker on port 8788. `NODE_ENV` is configured in `wrangler.jsonc`: `development` locally and `production` in the production environment. It is ordinary configuration, not a secret.
+Build's root `.env` uses `BUILD_BACKEND_URL=http://127.0.0.1:8788`. The local Worker needs no OML secret. `NODE_ENV` is configured in `wrangler.jsonc`: `development` locally and `production` in the production environment. It is ordinary configuration, not a secret.
 
 Worker secrets live in `.dev.vars` locally. `VOICE_ENABLED=1` in `wrangler.jsonc` enables voice; set it to `0` to explicitly disable it. There are no dollar-cap environment variables. Spending controls are managed in the provider account.
 
@@ -67,9 +66,11 @@ Telemetry sends the same minimal event directly to OML using the installed SDK's
 
 ## Telemetry privacy
 
+Only the production Worker forwards reports. Other environments acknowledge valid reports with HTTP 202 and `accepted: 0` so clients discard them without retrying. The same applies to diagnostic batches containing known E2E markers, including the test launch panic. These reports never consume daily log quotas.
+
 The Worker accepts `installationId`, `firstLaunchDate`, `date`, and cumulative `activeSeconds`. New clients also report `os` (`windows`, `macos` or `linux`) and `buildVersion` (the app's X.Y.Z release). Older reports can omit both. The Worker forwards these fields as attributes on one `build.daily_usage` event per accepted report. There is no additional telemetry database, buffer or queue. Automatic request logging is off. Only unexpected failures of the Worker itself are logged, with the route and the type of error. Cloudflare attaches its own metadata of that request. Audio, transcripts, credentials, code and filenames are never telemetry fields. The desktop analytics opt-out cancels collection and pending uploads.
 
-HTTP 202 is returned only after OML accepts the HTTP request; persistence inside OML is managed by OML. Upstream failures return an error, allowing the desktop to retry a later cumulative report. Take the maximum cumulative value per installation/date rather than summing reports. Security key identities are not added to OML events. Anonymous analytics is not authoritative.
+For production usage, HTTP 202 is returned after OML accepts the HTTP request. OML manages persistence. Upstream failures return an error, allowing the desktop to retry a later cumulative report. Take the maximum cumulative value per installation/date rather than summing reports. Security key identities are not added to OML events. Anonymous analytics is not authoritative.
 
 ## Crash reports
 
@@ -85,7 +86,7 @@ HTTP 202 is returned only after OML accepts the HTTP request; persistence inside
 
 `error.type` names the cause, and `code.location`, `error.code` and `error.message` explain it if known. The resource has `service.version`, `os.type`, `os.version` and `host.arch`. `timestamp` is the arrival, because a report can wait for days; `build.occurred_at` is the time on the computer. `build.installation` is a hash of the key's thumbprint, to count affected installations. It has no connection to the installation ID of usage analytics.
 
-HTTP 202 means that OML accepted the batch, and 503 that the desktop should keep it for the time in `Retry-After`: five minutes, or six hours when OML refuses more logs because the plan's allowance is used up. A copied request is refused, because its proof works once. If the desktop sends a report again because it got no answer, both logs have the same `build.event_id`.
+For forwarded reports, HTTP 202 means that OML accepted the batch, and 503 that the desktop should keep it for the time in `Retry-After`: five minutes, or six hours when OML refuses more logs because the plan's allowance is used up. A copied request is refused, because its proof works once. If the desktop sends a report again because it got no answer, both logs have the same `build.event_id`.
 
 ## Checks
 

@@ -37,6 +37,25 @@ fn setting(name: &str, embedded: Option<&str>) -> Result<Option<String>, &'stati
     Ok(configured)
 }
 
+/// Never open a real installation or report queue for a development or test run.
+/// Only reporting-specific E2E journeys exercise delivery, against their local stub.
+pub fn reports_enabled() -> bool {
+    if std::env::var_os("BUILD_DISABLE_REPORTS").is_some() {
+        return false;
+    }
+    if cfg!(feature = "e2e") {
+        return std::env::var("BUILD_E2E_REPORTS").as_deref() == Ok("1")
+            && std::env::var_os("BUILD_E2E_DIR").is_some()
+            && std::env::var_os("BUILD_BACKEND_URL").is_some()
+            && url("/").is_ok_and(|url| url.scheme() == "http"
+                && url.host_str() == Some("127.0.0.1") && url.port().is_some());
+    }
+    !cfg!(any(debug_assertions, test)) && !tauri::is_dev()
+        && ["CI", "GITHUB_ACTIONS", "BUILD_E2E_RUN", "BUILD_E2E_DIR", "BUILD_E2E_TOKEN"]
+            .iter().all(|key| std::env::var_os(key).is_none())
+        && !matches!(std::env::var("NODE_ENV").as_deref(), Ok("development" | "test"))
+}
+
 pub fn url(endpoint: &str) -> Result<tauri::Url, &'static str> {
     let configured = setting("BUILD_BACKEND_URL", option_env!("BUILD_BACKEND_URL"))?;
     #[cfg(debug_assertions)]

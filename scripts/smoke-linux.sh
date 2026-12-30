@@ -3,6 +3,7 @@
 set -euo pipefail
 
 if [[ ${1:-} == --window ]]; then
+  export BUILD_DISABLE_REPORTS=1
   export HOME="$2" GDK_BACKEND=x11 LIBGL_ALWAYS_SOFTWARE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1
   mkdir -p "$HOME"
   "$3" &
