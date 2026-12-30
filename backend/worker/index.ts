@@ -69,15 +69,23 @@ async function handle(request: Request, env: Env) {
   if (voice) fail(415, "unsupported_audio");
   if (contentType !== "application/json") fail(415, "unsupported_content_type");
   const input = JSON.parse(new TextDecoder().decode(bytes));
-  if (!env.ONE_MINUTE_LOGS_API_KEY?.trim() || !env.NODE_ENV) fail(503, "telemetry_not_configured");
+  // Acknowledge discarded reports so an offline client never retries them in production.
+  const discard = () => Response.json({ accepted: 0 }, { status: 202 });
+  if (env.NODE_ENV === "production" && !env.ONE_MINUTE_LOGS_API_KEY?.trim()) fail(503, "telemetry_not_configured");
   if (diagnostics) {
     const batch = parseDiagnostics(input);
     if (!batch) fail(400, "invalid_diagnostics");
+    // A test batch can also include generic symptoms such as unexpected_exit.
+    if (env.NODE_ENV !== "production" || batch.events.some(event =>
+      event.type === "BuildReleaseTest" || event.message === "Invalid test run." ||
+      /^src\/e2e(?:\.rs:|\/)/.test(event.location ?? "")
+    )) return discard();
     await guard(env, { action: "logs", kind: "diagnostics", logs: batch.events.length, id: signed.id, address: ip, replay: `${signed.id}:${signed.payload.jti}` });
     return sendDiagnostics(batch, signed.id, env, request.signal);
   }
   const payload = parseTelemetry(input);
   if (!payload) fail(400, "invalid_telemetry");
+  if (env.NODE_ENV !== "production") return discard();
   await guard(env, { action: "logs", kind: "telemetry", logs: 1, id: signed.id, address: ip, replay: `${signed.id}:${signed.payload.jti}` });
   return sendTelemetry(payload, env, request.signal);
 }

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { statSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
+import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { copied, files, go, journey, openFile, replaceText, watch } from '../lib/journey.mjs';
 import { approval, ask, asked, button, idle, models, pickModel, send, showChat } from '../lib/chat.mjs';
@@ -17,7 +18,7 @@ async function open(app, name) {
   await app.main.see({ role: 'heading', name, within: section });
 }
 
-journey('Settings', { git: true }, step => {
+journey('Settings', { git: true, env: { BUILD_E2E_REPORTS: '1' } }, step => {
   step('changes the look at once, and keeps it after a restart', async ({ app, main }) => {
     await open(app, 'Appearance');
     const background = () => main.eval(`getComputedStyle(document.querySelector('.build-settings')).backgroundColor`);
@@ -167,6 +168,29 @@ journey('Settings', { git: true }, step => {
     assert.equal(report.body.os, { win32: 'windows', darwin: 'macos', linux: 'linux' }[process.platform]);
     assert.equal(report.body.buildVersion, releaseVersion());
     assert.doesNotMatch(JSON.stringify(report.body), /shop|example\.com|home|Hello agent/i, 'no private data');
+    await main.click(toggle('Usage analytics'));
+    await main.until(async () => !(await main.state(toggle('Usage analytics'))).checked, 'analytics to be off');
+  }, { timeout: 90_000 });
+  step('reports the new version at the first launch after an update', async ({ app, main }) => {
+    const saved = join(app.data, 'telemetry-development.json');
+    const reports = () => app.services.received.filter(({ path }) => path === '/v1/telemetry').map(({ body }) => body);
+    const [yesterday, today] = [1, 0].map(days => new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10));
+    const client = { os: { win32: 'windows', darwin: 'macos', linux: 'linux' }[process.platform], buildVersion: '0.0.1' };
+    const before = reports().length;
+    // What an older version leaves behind: yesterday's total is waiting, today was already reported.
+    await app.restart(() => writeFile(saved, JSON.stringify({ enabled: true, usage: {
+      installation_id: '00000000-0000-4000-8000-000000000001', first_launch_date: yesterday,
+      days: { [yesterday]: { millis: 60_000, sent_seconds: 5, client }, [today]: { millis: 12_000, sent_seconds: 5, client } },
+    } })));
+    // Less than the pause of thirty seconds between two looks, and of five minutes between two reports.
+    await main.until(() => reports().length === before + 2, 'the new version', 20_000);
+    const [total, update] = reports().slice(before);
+    assert.deepEqual([total.date, total.activeSeconds, total.buildVersion], [yesterday, 60, '0.0.1']);
+    assert.deepEqual([update.date, update.buildVersion], [today, releaseVersion()], 'the newest report has the newest version');
+    await main.until(() => JSON.parse(readFileSync(saved, 'utf8')).usage.reported_client?.buildVersion === releaseVersion(), 'the version to be remembered');
+    await main.see(files, 20_000);
+    await watch(app);
+    await open(app, 'Privacy & Data');
     await main.click(toggle('Usage analytics'));
     await main.until(async () => !(await main.state(toggle('Usage analytics'))).checked, 'analytics to be off');
   }, { timeout: 90_000 });

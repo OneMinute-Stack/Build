@@ -37,6 +37,9 @@ static REPORTER: OnceLock<Reporter> = OnceLock::new();
 
 /// Called before anything else can fail. It must never stop Build from starting.
 pub fn begin(role: Role) {
+    if !crate::build_backend::reports_enabled() {
+        return;
+    }
     let Some(store) = Store::open() else { return };
     let (wake, waiting) = mpsc::channel();
     let phase = if role == Role::App { Phase::Launch } else { Phase::Ready };
@@ -229,6 +232,9 @@ pub fn diagnostics_settings(webview: tauri::Webview, enabled: Option<bool>) -> R
     const ERROR: &str = "Couldn’t update crash reports";
     if !crate::webview_security::trusted_caller(&webview) {
         return Err(ERROR);
+    }
+    if !crate::build_backend::reports_enabled() {
+        return Ok(Settings { enabled: false, noticed: true });
     }
     let reporter = REPORTER.get().ok_or(ERROR)?;
     if let Some(enabled) = enabled {

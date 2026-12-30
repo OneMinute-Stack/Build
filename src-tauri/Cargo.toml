@@ -1,6 +1,6 @@
 [package]
 name = "oneminute-build"
-version = "0.1.3"
+version = "0.1.4"
 description = "A Tauri App"
 authors = ["OneMinute Stack Inc."]
 license = "MIT"

@@ -18,7 +18,7 @@ static CURRENT_CLIENT: LazyLock<Client> = LazyLock::new(|| Client {
 pub struct Day {
     millis: u64,
     sent_seconds: Option<u64>,
-    // Keep the last active build for this UTC day across offline retries and upgrades.
+    // Keep the last build that ran on this UTC day across offline retries and upgrades.
     // Totals saved by older clients have no version information.
     client: Option<Client>,
 }
@@ -38,6 +38,14 @@ pub struct Usage {
     installation_id: String,
     first_launch_date: NaiveDate,
     days: BTreeMap<NaiveDate, Day>,
+    // The last client the server accepted. Files saved by older versions do not have it.
+    reported_client: Option<Client>,
+}
+
+impl Usage {
+    fn updated(&self) -> bool {
+        self.reported_client.as_ref() != Some(&*CURRENT_CLIENT)
+    }
 }
 
 // This explicit type is the complete outbound contract. Never serialize State.
@@ -90,6 +98,7 @@ impl State {
                 ),
                 first_launch_date: today,
                 days: BTreeMap::from([(today, Day::new())]),
+                reported_client: None,
             });
         }
         if !enabled {
@@ -99,6 +108,22 @@ impl State {
         self.sample = None;
         self.dirty = true;
         Ok(())
+    }
+
+    /// The first launch after an update reports the new version, without waiting for activity.
+    pub fn launch(&mut self, today: NaiveDate) {
+        if let Some(usage) = &mut self.usage
+            && usage.updated()
+            && today >= usage.first_launch_date
+        {
+            usage.days.entry(today).or_insert_with(Day::new).client = Some(CURRENT_CLIENT.clone());
+            self.dirty = true;
+        }
+    }
+
+    /// The server has not accepted a report from the running version yet.
+    pub fn updated(&self) -> bool {
+        self.usage.as_ref().is_some_and(Usage::updated)
     }
 
     pub fn pause(&mut self, window: &str) {
@@ -163,15 +188,18 @@ impl State {
     }
 
     /// Every report is a stored row. The current day is reported once with active time, which
-    /// counts the installation as active, and its total follows on a later day.
+    /// counts the installation as active, and its total follows on a later day. An update is
+    /// reported once as well. Older days go first, so the newest report has the newest version.
     pub fn pending(&self, today: NaiveDate) -> Option<Payload> {
         if !self.enabled {
             return None;
         }
         let usage = self.usage.as_ref()?;
+        let updated = usage.updated();
         let (date, day) = usage.days.iter().find(|(date, day)| {
-            day.sent_seconds != Some(day.millis / 1000)
-                && (**date < today || day.sent_seconds.unwrap_or(0) == 0)
+            (updated && day.client.as_ref() == Some(&*CURRENT_CLIENT))
+                || (day.sent_seconds != Some(day.millis / 1000)
+                    && (**date < today || day.sent_seconds.unwrap_or(0) == 0))
         })?;
         Some(Payload {
             installation_id: usage.installation_id.clone(),
@@ -185,6 +213,10 @@ impl State {
     pub fn acknowledge(&mut self, payload: &Payload) {
         if let Some(usage) = &mut self.usage {
             if usage.installation_id == payload.installation_id {
+                if payload.client.as_ref() == Some(&*CURRENT_CLIENT) {
+                    usage.reported_client = payload.client.clone();
+                    self.dirty = true;
+                }
                 if let Some(day) = usage.days.get_mut(&payload.date) {
                     day.sent_seconds = Some(payload.active_seconds);
                     self.dirty = true;
@@ -255,12 +287,86 @@ mod tests {
         state.pulse("main", true, now, wall);
         state.pulse("main", true, now + interval, wall + interval);
         let saved = serde_json::to_vec(&state).unwrap();
-        let restored: State = serde_json::from_slice(&saved).unwrap();
-        assert!(restored.pending(today).is_none(), "one report while the day lasts");
+        let mut restored: State = serde_json::from_slice(&saved).unwrap();
+        let update = restored.pending(today).unwrap();
+        assert_eq!(update.client.as_ref(), Some(&*CURRENT_CLIENT));
+        restored.acknowledge(&update);
+        restored.pulse("main", true, now, wall);
+        restored.pulse("main", true, now + interval, wall + interval);
+        assert!(restored.pending(today).is_none(), "one report per version while the day lasts");
         let tomorrow = today.succ_opt().unwrap();
         let report = serde_json::to_value(restored.pending(tomorrow).unwrap()).unwrap();
-        assert_eq!(report["activeSeconds"], 17);
+        assert_eq!(report["activeSeconds"], 22);
         assert_eq!(report["os"], std::env::consts::OS);
         assert_eq!(report["buildVersion"], env!("CARGO_PKG_VERSION"));
+    }
+
+    /// Saved by 0.1.3 or older: yesterday's total is waiting, today was already reported.
+    fn before_update() -> State {
+        let client = json!({ "os": std::env::consts::OS, "buildVersion": "0.0.1" });
+        serde_json::from_value(json!({
+            "enabled": true,
+            "usage": {
+                "installation_id": "00000000-0000-4000-8000-000000000001",
+                "first_launch_date": "2026-01-01",
+                "days": {
+                    "2026-01-01": { "millis": 60000, "sent_seconds": 5, "client": client },
+                    "2026-01-02": { "millis": 12000, "sent_seconds": 5, "client": client }
+                }
+            }
+        }))
+        .unwrap()
+    }
+
+    #[test]
+    fn an_update_is_reported_at_its_first_launch() {
+        let today = "2026-01-02".parse::<NaiveDate>().unwrap();
+        let version = |report: &Payload| report.client.as_ref().unwrap().build_version.clone();
+        let mut state = before_update();
+        state.launch(today);
+        assert!(state.dirty);
+
+        // The server orders reports by arrival, so the old version must not come last.
+        let total = state.pending(today).unwrap();
+        assert_eq!((total.active_seconds, version(&total).as_str()), (60, "0.0.1"));
+        state.acknowledge(&total);
+        assert!(state.updated(), "the update follows without a pause");
+
+        let update = state.pending(today).unwrap();
+        assert_eq!((update.date, update.active_seconds), (today, 12));
+        assert_eq!(version(&update), env!("CARGO_PKG_VERSION"));
+
+        // A failed delivery is tried again, also by a later launch.
+        let mut state: State = serde_json::from_slice(&serde_json::to_vec(&state).unwrap()).unwrap();
+        state.launch(today);
+        assert_eq!(state.pending(today).as_ref(), Some(&update));
+        state.acknowledge(&update);
+        assert!(!state.updated());
+
+        let mut state: State = serde_json::from_slice(&serde_json::to_vec(&state).unwrap()).unwrap();
+        let tomorrow = today.succ_opt().unwrap();
+        for date in [today, tomorrow] {
+            state.launch(date);
+            assert!(!state.dirty && state.pending(date).is_none(), "once per version");
+        }
+    }
+
+    #[test]
+    fn an_update_on_a_new_day_needs_no_activity_and_respects_the_setting() {
+        let today = "2026-01-03".parse::<NaiveDate>().unwrap();
+        let mut state = before_update();
+        state.launch(today);
+        for _ in 0..2 {
+            let total = state.pending(today).unwrap();
+            state.acknowledge(&total);
+        }
+        let update = state.pending(today).unwrap();
+        assert_eq!((update.date, update.active_seconds), (today, 0), "not counted as active");
+        assert_eq!(update.client.as_ref(), Some(&*CURRENT_CLIENT));
+
+        let mut state = before_update();
+        state.set_enabled(false, today).unwrap();
+        state.launch(today);
+        assert!(!state.updated() && state.pending(today).is_none());
     }
 }

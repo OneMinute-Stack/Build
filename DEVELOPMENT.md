@@ -222,7 +222,7 @@ and packaged desktop builds use the same route. No OpenAI credentials are stored
 or requested by the desktop app.
 
 For local voice development, run the Cloudflare Worker on port 8788 with its
-OpenAI and OML secrets configured. Voice and telemetry need no separate origin server. See the [backend guide](backend/README.md)
+OpenAI and authentication secrets configured. Voice and telemetry need no separate origin server. See the [backend guide](backend/README.md)
 for setup and limits.
 Development builds default to `BUILD_BACKEND_URL=http://127.0.0.1:8788`.
 `pnpm release:desktop` sets `BUILD_BACKEND_URL=https://api.oneminute.build`.
@@ -286,8 +286,8 @@ Rust sends only these fields to the same backend's `POST /v1/telemetry` route:
 - `os`: the desktop OS family (`windows`, `macos` or `linux`).
 - `buildVersion`: the Build release number, such as `0.1.1`.
 
-Each daily total keeps the OS and Build version that last recorded activity
-on that day. Retrying a saved report after an upgrade preserves those values.
+Each daily total keeps the OS and Build version that last ran on that day.
+Retrying a saved report of an earlier day after an upgrade preserves those values.
 Older reports omit both fields. Deploy the backward-compatible Worker before
 releasing a desktop build that sends them.
 
@@ -303,7 +303,11 @@ can be undercounted. Multiple IDE windows in the same process do not multiply ti
 
 Every report is a stored row, so there are few of them: one at the first launch, one
 when a day first has active time, and the day's final total when Build runs on a later
-day. The total of someone's last day is therefore too low. A small local JSON file retains up to seven UTC days of totals for offline
+day. The total of someone's last day is therefore too low. The first launch after an update
+also reports the new `buildVersion` at once, even without activity. Totals of earlier days
+that are still waiting are sent right before it, so the most recent report of an installation
+has its current version. If the delivery fails, Build tries again every five minutes and at
+the next launch. A small local JSON file retains up to seven UTC days of totals for offline
 retry, saves every thirty seconds and on normal exit, and never stores input events.
 Abrupt termination can lose the last thirty seconds. The Worker forwards each report
 to the OML v2 endpoint and returns HTTP 202 after a successful response.
@@ -311,11 +315,14 @@ Use the maximum per installation per day when reporting cumulative samples.
 An upgrade during the day does not reset the total. For daily active installations,
 count distinct installation IDs with positive active time on the usage date.
 
-Usage analytics is on by default in release builds and off in development. Change
+Usage analytics is on by default in release builds. Change
 it in **Settings → Privacy & Data → Usage analytics**. Turning it off stops collection,
 cancels pending uploads where possible, and clears the local ID and unsent totals;
 previously delivered reports are not deleted. Enabling again creates a fresh ID.
-Development uses a separate local file and can be enabled manually for testing.
+Development and CI runs skip both reporting systems before opening any local state.
+Set `BUILD_DISABLE_REPORTS=1` when manually testing a packaged build. The Linux
+package smoke tests do this automatically. Only reporting-specific E2E journeys
+opt in with `BUILD_E2E_REPORTS=1`, using a temporary profile and local mock server.
 
 Set `ONE_MINUTE_LOGS_API_KEY` only as a Worker secret to forward reports directly
 to OML. `NODE_ENV` is a regular Worker variable: development locally and production
@@ -352,7 +359,7 @@ the start. It sleeps while there is nothing to send, and waits from one minute u
 hours after a failure. A start that fails tries to send its report at once, for up to three
 seconds. The same problem is reported once per session, and a session reports at most 20.
 
-Crash reports are on by default in release builds and off in development. Nothing is sent
+Crash reports are on by default in release builds and disabled in development. Nothing is sent
 until the setting was on screen, in the introduction or in a one-time notice. Change it in
 **Settings → Privacy & Data → Crash reports**. Turning it off deletes waiting reports and
 the key.

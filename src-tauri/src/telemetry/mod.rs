@@ -35,6 +35,9 @@ impl Telemetry {
 }
 
 pub fn start(app: &tauri::AppHandle) {
+    if !crate::build_backend::reports_enabled() {
+        return;
+    }
     let Ok(directory) = app.path().app_local_data_dir() else {
         return;
     };
@@ -56,7 +59,9 @@ pub fn start(app: &tauri::AppHandle) {
         }
         _ => State::new(), // An unreadable preference must not opt the user back in.
     };
-    state.prune(Utc::now().date_naive());
+    let today = Utc::now().date_naive();
+    state.prune(today);
+    state.launch(today);
     let (enabled, mut preference) = tokio::sync::watch::channel(state.enabled);
     let telemetry = Telemetry {
         state: Mutex::new(state),
@@ -111,8 +116,17 @@ pub fn start(app: &tauri::AppHandle) {
                 result = crate::installation_auth::post(crate::installation_auth::Identity::Reports, &client, "/v1/telemetry", body, "application/json", None) => result,
             };
             if result.is_ok_and(|response| response.status() == reqwest::StatusCode::ACCEPTED) {
-                telemetry.state.lock().unwrap().acknowledge(&payload);
+                let updated = {
+                    let mut state = telemetry.state.lock().unwrap();
+                    state.acknowledge(&payload);
+                    state.updated()
+                };
                 let _ = telemetry.save();
+                // Older totals went first. The new version must not wait for the usual pause.
+                if updated {
+                    attempted = None;
+                    timer.reset_immediately();
+                }
             }
         }
     });
@@ -159,6 +173,9 @@ pub fn telemetry_settings(webview: tauri::Webview, enabled: Option<bool>) -> Res
     const ERROR: &str = "Couldn’t update usage analytics";
     if !crate::webview_security::trusted_caller(&webview) {
         return Err(ERROR.into());
+    }
+    if !crate::build_backend::reports_enabled() {
+        return Ok(false);
     }
     let app = webview.app_handle();
     let telemetry = app.try_state::<Telemetry>().ok_or(ERROR)?;

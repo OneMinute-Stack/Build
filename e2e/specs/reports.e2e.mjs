@@ -22,7 +22,18 @@ const started = app => process.platform === 'win32' ? app.invoke('diagnostics_re
 // Reports of a normal session leave after a quiet moment.
 const arrival = 45_000;
 
-journey('Crash reports', { project: false, known: /private notes/ }, step => {
+journey('Report isolation', { project: false }, step => {
+  step('keeps analytics and crash reporting off even when requested', async ({ app }) => {
+    assert.equal(await app.invoke('telemetry_settings', { enabled: true }), false);
+    assert.deepEqual(await app.invoke('diagnostics_settings', { enabled: true }), { enabled: false, noticed: true });
+    await app.invoke('diagnostics_error', { name: 'BuildReleaseTest', source: 'error', location: null });
+    assert.equal(existsSync(join(app.directory, 'diagnostics')), false);
+    assert.equal(existsSync(join(app.data, 'telemetry-development.json')), false);
+    assert.deepEqual(app.services.received, []);
+  });
+});
+
+journey('Crash reports', { project: false, env: { BUILD_E2E_REPORTS: '1' }, known: /private notes/ }, step => {
   step('waits on this computer until the setting was on screen', async ({ app, main }) => {
     await watch(app);
     await main.see({ role: 'switch', name: /Send crash reports/ });
@@ -109,6 +120,7 @@ journey('Crash reports', { project: false, known: /private notes/ }, step => {
     assert.equal((await main.state(crashReports)).checked, false);
     await main.click(crashReports);
     await main.until(() => choice(app).enabled, 'the saved choice');
-    assert.equal(folder(app, 'sessions').length, 1);
+    // Build saves the choice first and opens the session after it.
+    await main.until(() => folder(app, 'sessions').length === 1, 'the session of this Build');
   });
 });

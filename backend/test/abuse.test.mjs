@@ -23,7 +23,7 @@ function service() {
   const open = { limit: async () => ({ success: true }) };
   const env = {
     AUTH_LIMIT: open, REGISTRATION_LIMIT: open, TOKEN_LIMIT: open, TELEMETRY_LIMIT: open, VOICE_LIMIT: open, DIAGNOSTICS_LIMIT: open, DIAGNOSTICS_TOTAL_LIMIT: open,
-    AUTH_SIGNING_KEY: "ab".repeat(32), PUBLIC_ORIGIN: "https://build.test", VOICE_ENABLED: "1", NODE_ENV: "test", ONE_MINUTE_LOGS_API_KEY: "test",
+    AUTH_SIGNING_KEY: "ab".repeat(32), PUBLIC_ORIGIN: "https://build.test", VOICE_ENABLED: "1", NODE_ENV: "production", ONE_MINUTE_LOGS_API_KEY: "test",
   };
   const object = new Guard({ storage }, env);
   env.GUARD = { idFromName: () => 1, get: () => ({ fetch: (url, init) => object.fetch(new Request(url, init)) }) };
@@ -102,4 +102,25 @@ test("malformed requests are refused without a log entry", async t => {
     assert.equal((await post("/v1/auth/token", "{}", { dpop })).status, 401, dpop);
   for (const authorization of ["", "DPoP x", "Bearer x"]) assert.equal((await post("/v1/diagnostics", "{}", { authorization })).status, 401);
   assert.equal(log.mock.callCount(), 0);
+});
+
+test("development and E2E reports are discarded before OML and daily quotas", async t => {
+  const send = t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 202 }));
+  const app = service(), client = await installation(app);
+  for (const mode of ["development", "test", "staging", undefined]) {
+    app.env.NODE_ENV = mode;
+    assert.equal(await client.send("/v1/telemetry", usage), 202);
+    assert.equal(await client.send("/v1/diagnostics", report(1)), 202);
+  }
+  app.env.NODE_ENV = "production";
+  for (const marker of [{ type: "BuildReleaseTest" }, { location: "src/e2e.rs:77" }, { message: "Invalid test run." }]) {
+    const batch = report(2);
+    Object.assign(batch.events[1], marker);
+    assert.equal(await client.send("/v1/diagnostics", batch), 202);
+  }
+  assert.equal(send.mock.callCount(), 0);
+  assert.equal([...app.rows().keys()].some(key => key.includes("-total:")), false);
+  assert.equal(await client.send("/v1/telemetry", usage), 202);
+  assert.equal(await client.send("/v1/diagnostics", report(1)), 202);
+  assert.equal(send.mock.callCount(), 2);
 });
