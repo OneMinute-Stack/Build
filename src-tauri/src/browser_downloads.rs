@@ -64,6 +64,7 @@ fn place(folder: &Path, suggested: &str, taken: impl Fn(&Path) -> bool) -> PathB
 
 /// Where to save a file, or nothing if it cannot be saved.
 pub fn begin(view: &Webview, address: &str, suggested: &str) -> Option<PathBuf> {
+    eprintln!("[download] begin {} {address} {suggested}", view.label());
     let folder = crate::native_ui::downloads(view.app_handle()).ok()?;
     std::fs::create_dir_all(&folder).ok()?;
     let downloads = view.state::<Downloads>();
@@ -84,6 +85,7 @@ pub fn unsaved(view: &Webview) {
 }
 
 pub fn finish(view: &Webview, address: &str, success: bool) {
+    eprintln!("[download] finish {} {address} {success}", view.label());
     let downloads = view.state::<Downloads>();
     let Ok(mut files) = downloads.0.lock() else { return; };
     let id = (view.label().to_owned(), address.to_owned());
@@ -109,6 +111,7 @@ pub fn finish(view: &Webview, address: &str, success: bool) {
 /// empty page stays behind until then. Windows also closes tabs that only began a download.
 pub fn close(view: &Webview) -> tauri::Result<()> {
     if let Ok(mut files) = view.state::<Downloads>().0.lock() {
+        eprintln!("[download] close {} busy={}", view.label(), files.busy(view.label()));
         if files.busy(view.label()) {
             files.closing.insert(view.label().into());
             drop(files);
@@ -162,9 +165,19 @@ pub fn watch(view: &Webview, page: &webkit2gtk::WebView) {
             return;
         };
         let failed = std::rc::Rc::new(std::cell::Cell::new(false));
+        eprintln!("[download] webkit {}.{}.{} destination={:?} response={}", unsafe { webkit2gtk::ffi::webkit_get_major_version() }, unsafe { webkit2gtk::ffi::webkit_get_minor_version() }, unsafe { webkit2gtk::ffi::webkit_get_micro_version() }, download.destination(), download.response().is_some());
+        for name in ["decide-destination", "finished", "failed"] {
+            let signal = webkit2gtk::glib::subclass::signal::SignalId::lookup(name, download.type_());
+            let pending = signal.map(|signal| unsafe { webkit2gtk::glib::gobject_ffi::g_signal_has_handler_pending(download.as_ptr().cast(), webkit2gtk::glib::translate::IntoGlib::into_glib(signal), 0, 1) });
+            eprintln!("[download] others on {name}: {pending:?}");
+        }
+        download.connect_created_destination(|_, path| eprintln!("[download] created {path}"));
+        download.connect_received_data(|_, size| eprintln!("[download] received {size}"));
+        download.connect_destination_notify(|download| eprintln!("[download] destination {:?}", download.destination()));
         download.connect_decide_destination({
             let (tab, address) = (tab.clone(), address.clone());
             move |download, suggested| {
+                eprintln!("[download] asked {suggested}");
                 let path = begin(&tab, &address, suggested);
                 eprintln!("[download] decide {suggested} {path:?}");
                 match path {
