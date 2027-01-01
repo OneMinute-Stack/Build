@@ -1275,6 +1275,15 @@ fn worker_directory(app: &tauri::AppHandle, provider: &str, assistant: bool) -> 
     Ok(base.join("agent-workers"))
 }
 
+/// Build has started. This also ends what older versions left running.
+pub fn claim_workers(app: &tauri::AppHandle) {
+    for provider in ["codex", "claude"] {
+        if let Ok(base) = worker_directory(app, provider, false) {
+            if base.is_dir() { let _ = crate::agent_worker::claim(&base); }
+        }
+    }
+}
+
 fn bind_worker(app: &tauri::AppHandle, client: &Client, session: &str) -> Result<(), String> {
     if let Some(worker) = client.worker.lock().unwrap().as_ref() {
         let base = worker_directory(app, &client.provider, client.profile().is_assistant())?;

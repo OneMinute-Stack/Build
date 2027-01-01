@@ -107,6 +107,7 @@ pub fn run() {
             #[cfg(target_os = "macos")]
             dock::install(app.handle())?;
             telemetry::start(app.handle());
+            agents::claim_workers(app.handle());
             #[cfg(feature = "e2e")]
             e2e::start(app.handle());
             Ok(())

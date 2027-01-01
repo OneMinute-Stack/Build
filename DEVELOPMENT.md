@@ -423,11 +423,23 @@ native resume. Stopping one response does not stop other agents.
 
 A small detached transport process owns each provider's stdio connection. Window
 closure, workspace changes, webview reloads, and app restarts detach UI proxies;
-they do not kill running or idle provider workers. Reopening a saved conversation
+they do not interrupt a running turn. Reopening a saved conversation
 reattaches using its original provider/session identity. UI approvals and Build
 artifact tool requests wait for reattachment. Work requiring those UI tools cannot
 finish while Build is closed. OS restarts or provider crashes require a native
 resume from saved history; they cannot preserve a running process.
+
+Nothing stays behind for good (`src-tauri/src/agent_worker/lifetime.rs`). A worker
+without a chat ends one minute after its turn, including the turns of other agents
+it started. Reopening the conversation then resumes it natively in a new worker. Dev
+servers and other commands that the agent left running keep their worker while Build
+is open, and end with it about a minute after Build has quit. A program that the
+agent detached from its own command, for example with `nohup … &`, no longer belongs
+to it and stays. A turn that waits for an answer, or has gone silent, ends after a
+day without a chat. Workers see that Build is open by a lock on `build.lock`,
+which the system releases even after a crash. Workers of Build 0.1.4 and older never
+end by themselves, so Build asks them to when it starts. Busy ones refuse and are
+asked again at the next start.
 
 Workers start lazily. Local endpoints bind only to loopback and require a random
 secret stored in owner-only app data, separate from process arguments. Metadata

@@ -32,8 +32,73 @@ pub(crate) fn taskkill(pid: u32) -> process::Command {
     command
 }
 
+#[cfg(unix)]
+#[derive(Clone, Copy)]
+pub(crate) struct Process {
+    pub pid: i32,
+    parent: i32,
+    group: i32,
+}
+#[cfg(unix)]
+fn processes() -> Vec<Process> {
+    let Ok(output) = process::Command::new("/bin/ps").args(["-axo", "pid=,ppid=,pgid="]).output() else {
+        return Vec::new();
+    };
+    String::from_utf8_lossy(&output.stdout)
+        .lines()
+        .filter_map(|line| {
+            let mut fields = line.split_whitespace().map(|field| field.parse().ok());
+            Some(Process { pid: fields.next()??, parent: fields.next()??, group: fields.next()?? })
+        })
+        .collect()
+}
+/// Adds what the `parents` started, and what those programs started.
+#[cfg(unix)]
+fn add_children(family: &mut Vec<Process>, mut parents: Vec<i32>, all: &[Process]) {
+    while let Some(parent) = parents.pop() {
+        for process in all {
+            if process.parent == parent && !family.iter().any(|known| known.pid == process.pid) {
+                family.push(*process);
+                parents.push(process.pid);
+            }
+        }
+    }
+}
+
+/// Everything a running program started, also in the background. Once it has ended,
+/// nothing connects them to it any more.
+#[cfg(unix)]
+pub(crate) fn descendants(pid: u32) -> Vec<Process> {
+    let mut family = Vec::new();
+    add_children(&mut family, vec![pid as i32], &processes());
+    family
+}
+
+/// Ends the ones that are still running. They get two seconds to finish by themselves.
+#[cfg(unix)]
+pub(crate) fn end_all(mut family: Vec<Process>) {
+    for round in 0..15 {
+        let all = processes();
+        // The system may have given the number to another program.
+        family.retain(|known| all.iter().any(|now| now.pid == known.pid && now.group == known.group));
+        if family.is_empty() {
+            return;
+        }
+        let parents = family.iter().map(|process| process.pid).collect();
+        add_children(&mut family, parents, &all);
+        if round == 0 || round >= 10 {
+            for process in &family {
+                unsafe {
+                    libc::kill(process.pid, if round == 0 { libc::SIGTERM } else { libc::SIGKILL });
+                }
+            }
+        }
+        std::thread::sleep(Duration::from_millis(200));
+    }
+}
+
 /// Programs that only work for Build and must not outlive it. Agents are not among them:
-/// they finish their turn without Build.
+/// they finish their turn without Build (agent_worker/lifetime.rs).
 static RUNNING: Mutex<BTreeSet<u32>> = Mutex::new(BTreeSet::new());
 
 /// Stops a program, and everything it started, unless it `finished` first.
@@ -105,6 +170,34 @@ mod tests {
             assert!(started.elapsed() < Duration::from_secs(5), "still running");
             tokio::time::sleep(Duration::from_millis(10)).await;
         }
+    }
+
+    #[test]
+    fn what_a_program_left_behind_ends_even_when_it_ignores_the_request() {
+        tauri::async_runtime::block_on(async {
+            let folder = tempfile::tempdir().unwrap();
+            let file = folder.path().join("children");
+            // Interactive shells give every background job its own group, like agents do.
+            let mut shell = blocking("/bin/sh");
+            shell.args(["-mc", "sleep 60 & echo $! >> \"$0\"; (trap '' TERM; while :; do sleep 1; done) & echo $! >> \"$0\"; echo done >> \"$0\"; wait"]).arg(&file);
+            let mut shell = shell.spawn().unwrap();
+            let children = || std::fs::read_to_string(&file).unwrap_or_default();
+            while !children().contains("done") {
+                std::thread::sleep(Duration::from_millis(10));
+            }
+            let family = descendants(shell.id());
+            let children: Vec<i32> = children().lines().filter_map(|line| line.parse().ok()).collect();
+            assert_eq!(children.len(), 2);
+            assert!(children.iter().all(|pid| family.iter().any(|process| process.pid == *pid)));
+            assert!(!family.iter().any(|process| process.pid == std::process::id() as i32));
+            shell.kill().unwrap();
+            shell.wait().unwrap();
+            end_all(family);
+            for pid in children {
+                gone(pid).await;
+            }
+            end_all(Vec::new());
+        });
     }
 
     #[test]

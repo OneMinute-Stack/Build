@@ -73,32 +73,9 @@ impl Session {
 #[cfg(unix)]
 fn kill_descendants(pid: u32) {
     // Include background jobs, which interactive shells place in separate groups.
-    if let Ok(output) = std::process::Command::new("/bin/ps")
-        .args(["-axo", "pid=,ppid="])
-        .output()
-    {
-        let pairs: Vec<(u32, u32)> = String::from_utf8_lossy(&output.stdout)
-            .lines()
-            .filter_map(|line| {
-                let mut fields = line.split_whitespace();
-                Some((fields.next()?.parse().ok()?, fields.next()?.parse().ok()?))
-            })
-            .collect();
-        let mut descendants = vec![pid];
-        let mut index = 0;
-        while index < descendants.len() {
-            let parent = descendants[index];
-            for &(child, ppid) in &pairs {
-                if ppid == parent && !descendants.contains(&child) {
-                    descendants.push(child);
-                }
-            }
-            index += 1;
-        }
-        for child in descendants.into_iter().skip(1).rev() {
-            unsafe {
-                libc::kill(child as i32, libc::SIGKILL);
-            }
+    for child in crate::background::descendants(pid).iter().rev() {
+        unsafe {
+            libc::kill(child.pid, libc::SIGKILL);
         }
     }
 }
