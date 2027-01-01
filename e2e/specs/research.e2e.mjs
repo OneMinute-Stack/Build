@@ -3,7 +3,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { go, journey } from '../lib/journey.mjs';
 import { shop } from '../lib/project.mjs';
-import { ask, asked, button, message, said, staysResponsive } from '../lib/chat.mjs';
+import { ask, asked, assistant, button, codingChat, message, said, staysResponsive } from '../lib/chat.mjs';
+import { mod } from '../lib/page.mjs';
 
 const paper = { role: 'textbox', name: 'Research document' };
 const boards = project => join(project.path, '.oneminute', 'research');
@@ -50,6 +51,33 @@ journey('Research', { network: ['youtube.com'], files: { ...shop, '.oneminute/re
     await action('Delete board');
     await main.click({ ...button('Delete'), within: { role: 'dialog' } });
     await main.until(() => !board(project, 'Prices'), 'the board to be deleted', 15_000);
+    await main.gone({ role: 'dialog' });
+  });
+  step('opens Research AI with the chat shortcut, and the Coding Agent in the Explorer', async ({ app, main }) => {
+    const ai = assistant('Research AI');
+    await main.press('k', mod);
+    await main.see(ai);
+    assert.equal(await main.count(codingChat), 0);
+    await main.press('k', mod);
+    await main.gone(ai);
+    // Research AI needs a board, so a closed one opens again.
+    await main.click(button('Close Default'));
+    await main.gone(paper);
+    await main.press('k', mod);
+    await main.see(ai);
+    await main.see(paper);
+    await go(app, 'Settings');
+    await main.press('k', mod);
+    await main.see(ai);
+    await main.press('k', mod);
+    await main.gone(ai);
+    await go(app, 'Explorer');
+    await main.press('k', mod);
+    await main.see(codingChat);
+    assert.equal(await main.count(ai), 0);
+    await main.press('k', mod);
+    await main.gone(codingChat);
+    await go(app, 'Research');
   });
   step('lets Research AI edit a board, save evidence and find it again', async ({ app, main, agents, project }) => {
     await main.click(button('Ask Research AI'));

@@ -61,19 +61,19 @@ journey('Settings', { git: true, env: { BUILD_E2E_REPORTS: '1' } }, step => {
   });
   step('changes a shortcut, and refuses one that is taken', async ({ app, main }) => {
     await open(app, 'Keyboard Shortcuts');
-    const change = button('Change Toggle Coding Agents');
+    const change = button('Change Toggle AI chat');
     await main.click(change);
     await main.press('s', mod);
     await main.see(/Already used by/);
     await main.press('Escape');
     await main.click(change);
     await main.press('j', { ...mod, shiftKey: true });
-    await main.see(button('Reset Toggle Coding Agents'));
+    await main.see(button('Reset Toggle AI chat'));
     await main.press('j', { ...mod, shiftKey: true });
     await main.see({ role: 'region', name: 'Project chat' });
     await open(app, 'Keyboard Shortcuts');
-    await main.click(button('Reset Toggle Coding Agents'));
-    await main.gone(button('Reset Toggle Coding Agents'));
+    await main.click(button('Reset Toggle AI chat'));
+    await main.gone(button('Reset Toggle AI chat'));
   });
   step('sends the user’s instructions, language and default model to the agent', async ({ app, main, agents }) => {
     await open(app, 'Agent Behavior');

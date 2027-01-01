@@ -2,7 +2,7 @@ import { defaultOrder, workspaceTools, type SidebarTool } from "../workspaceTool
 import { defaults, type Preferences } from "./preferences.ts";
 
 export const bindings = {
-  settingsKey: "Open Settings", saveKey: "Save file", closeKey: "Close tab", chatKey: "Toggle Coding Agents",
+  settingsKey: "Open Settings", saveKey: "Save file", closeKey: "Close tab", chatKey: "Toggle AI chat",
 };
 export type Binding = keyof typeof bindings;
 export const shortcuts = Object.keys(bindings) as Binding[];
