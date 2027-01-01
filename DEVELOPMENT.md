@@ -436,9 +436,28 @@ workers. No provider credentials are put in these endpoint files. Explicit delet
 rejects running sessions and shuts down an idle owner before deleting history.
 A conversation has one attached UI owner; independent conversations run concurrently.
 
-Research conversations are associated with a project and board. Minimizing the
-chat or switching views keeps the worker alive. Deleting a board ends its
-associated conversations.
+Research AI is one chat for all boards of a project. Opening, closing or deleting
+a board never changes or ends a conversation. Each message remembers the board
+that was open when it was sent, and the tools report that one as the active board.
+Minimizing the chat or switching views keeps the worker alive. Versions up to
+0.1.4 kept separate conversations per board. Those are in the same list, and their
+saved `boardId` or `board` is only kept so that those versions still find them.
+
+Research AI can start a coding session with `research_start_coding_session`, but only
+when the user asks for it. The tool works only during a turn, and its `request` must
+quote the user's latest message. The session runs in the background with the model and
+permissions of any new coding chat, and the answer links to it (`#coding/<provider>/<id>`).
+A new coding session has not seen the research conversation, so the prompt carries
+everything it needs.
+
+The user can also add coding chats to a Research AI message with `@Context` or by
+pasting a copied conversation. Listing and reading them needs coding connections, so
+the Coding Agent's chat shares both through `codingChats.ts`, even while it is hidden.
+Nothing is listed before the user opens `@Context`, and nothing is read before the
+message is sent. The model that receives the message writes the summary of a long chat.
+
+Codex fixes a thread's tools when it starts. Research threads from before a tool was
+added get it from a local server when they are resumed (`preview_mcp.rs`).
 
 Codex workers share Build's existing private `CODEX_HOME` and authentication.
 Claude workers use `CLAUDE_CONFIG_DIR` under the application's local data directory

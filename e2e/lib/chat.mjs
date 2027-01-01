@@ -5,6 +5,9 @@ import { mod } from './page.mjs';
 export const button = name => ({ role: 'button', name });
 export const message = { role: 'textbox', name: 'Message' };
 export const approval = { role: 'region', name: 'Agent permission request' };
+/** The chat of the Coding Agent. Research AI and Design AI are dialogs with these names. */
+export const codingChat = { role: 'region', name: 'Project chat' };
+export const assistant = name => ({ role: 'dialog', name });
 export const said = text => ({ css: '.agent-transcript', text });
 export const models = { codex: /^GPT-7 Codex(?! Mini)/, mini: /^GPT-7 Codex Mini/, claude: /Opus 5\.6/, sonnet: /^Sonnet 5\.6/ };
 

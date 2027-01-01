@@ -19,10 +19,12 @@ export function CommandSearch({ project, disabled, onOpen }: { project: string; 
   </button>;
 }
 
-type Controls = Record<"open" | "save" | "close" | "settings" | "profile" | "chat" | "search" | "toggleSidebar" | "toggleTerminal", () => void>
+type Controls = Record<"open" | "save" | "close" | "settings" | "profile" | "chat" | "codingAgent" | "search" | "toggleSidebar" | "toggleTerminal", () => void>
   & { goToPage: (index: number) => void };
 
-export function CommandPalette({ controls, order, canSave, canClose, onClose }: {
+export function CommandPalette({ assistant, controls, order, canSave, canClose, onClose }: {
+  /** The AI of the open page, unless it is the Coding Agent. */
+  assistant?: string;
   controls: Controls; order: readonly SidebarTool[]; canSave: boolean; canClose: boolean; onClose: () => void;
 }) {
   const [query, setQuery] = useState("");
@@ -30,7 +32,8 @@ export function CommandPalette({ controls, order, canSave, canClose, onClose }: 
   const commands = [
     { label: "Open project", shortcut: "Mod+O", run: controls.open },
     { label: "Search codebase", shortcut: "Mod+Shift+F", run: controls.search },
-    { label: "Toggle Coding Agents", shortcut: usePreference("chatKey"), run: controls.chat },
+    { label: `Toggle ${assistant ?? "Coding Agents"}`, shortcut: usePreference("chatKey"), run: controls.chat },
+    ...(assistant ? [{ label: "Toggle Coding Agents", shortcut: undefined, run: controls.codingAgent }] : []),
     { label: "Toggle terminal", shortcut: "Ctrl+`", run: controls.toggleTerminal },
     { label: "Toggle sidebar", shortcut: "Mod+B", run: controls.toggleSidebar },
     { label: "Open Profile", shortcut: profileShortcut, run: controls.profile },

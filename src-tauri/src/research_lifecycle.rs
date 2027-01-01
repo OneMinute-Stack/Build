@@ -1,56 +1,6 @@
-//! Board-owned conversation deletion. A provider failure never deletes the project archive.
+//! Conversation deletion. A provider failure never deletes the project archive.
 use super::*;
 use crate::research_conversations as archives;
-
-pub async fn delete_board_conversations(
-    app: &tauri::AppHandle,
-    root: &str,
-    board: &str,
-) -> Result<(), String> {
-    let ids = archives::list(root)?
-        .iter()
-        .filter(|thread| thread["boardId"] == board)
-        .filter_map(|thread| thread["id"].as_str().map(str::to_owned))
-        .collect::<Vec<_>>();
-    delete_conversations(app, root, &ids).await?;
-    delete_claude_board(app, root, board).await
-}
-
-async fn delete_claude_board(app: &tauri::AppHandle, root: &str, board: &str) -> Result<(), String> {
-    let data = app.path().app_local_data_dir().map_err(|e| e.to_string())?;
-    let directory = data.join("claude/build-sessions");
-    if !directory.is_dir() { return Ok(()); }
-    // Only read Build's routing metadata, never the native credential store.
-    let mut ids = Vec::new();
-    for entry in std::fs::read_dir(directory).map_err(|e| e.to_string())? {
-        let entry = entry.map_err(|e| e.to_string())?;
-        if entry.path().extension().and_then(|s| s.to_str()) != Some("json") { continue; }
-        let value: Value = serde_json::from_slice(&std::fs::read(entry.path()).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
-        if same_root(&value["cwd"], root) && value["profile"] == "research" && value["board"] == board {
-            if let Some(id) = entry.path().file_stem().and_then(|s| s.to_str()) { ids.push(id.to_owned()); }
-        }
-    }
-    if ids.is_empty() { return Ok(()); }
-    let workers = data.join("agent-workers");
-    for id in &ids {
-        let owner = session_owners().lock().unwrap().get(&("claude".into(), id.clone())).and_then(Weak::upgrade);
-        if let Some(owner) = owner { owner.artifact_writes.store(false, Ordering::SeqCst); owner.close(); }
-        let base = workers.clone(); let workspace = root.to_owned(); let id = id.clone();
-        tokio::task::spawn_blocking(move || crate::agent_worker::shutdown_session(&base, &workspace, "claude", true, &id, true)).await.map_err(|e| e.to_string())??;
-    }
-    let mut command = claude_maintenance_command(app)?;
-    command.env("BUILD_CLAUDE_PROFILE", "research").env("BUILD_CLAUDE_BOARD", board);
-    let client = start(command, 0, "claude".into(), root.to_owned(), Channel::new(|_| Ok(()))).await?;
-    let result = async {
-        for id in ids {
-            client.rpc("session/delete", json!({"sessionId":id})).await?;
-            crate::agent_worker::forget_session(&workers, root, "claude", true, &id)?;
-        }
-        Ok(())
-    }.await;
-    client.close();
-    result
-}
 
 pub(super) async fn delete_conversations(
     app: &tauri::AppHandle,
@@ -104,7 +54,7 @@ pub(super) async fn delete_conversations(
         Ok::<_, String>(())
     }.await;
     client.close();
-    result.map_err(|error| format!("Conversation cleanup did not finish; the board and remaining project history were kept. Retry deletion. {error}"))
+    result.map_err(|error| format!("Conversation cleanup did not finish; the project history was kept. Retry deletion. {error}"))
 }
 
 async fn delete_native(client: &Client, root: &str, home: &Path, id: &str) -> Result<(), String> {

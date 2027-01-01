@@ -3,6 +3,8 @@ use serde_json::{Value, json};
 use tokio::process::Command;
 
 pub const SOURCE: &str = "oneminute-research-v1";
+/// Hands work to the Coding Agent, so it is never available outside a turn of the user.
+pub const START_CODING: &str = "research_start_coding_session";
 pub const PROMPT: &str = include_str!("research_advisor.txt");
 pub const EDITING: &str = include_str!("research_editing.txt");
 // New threads receive stable policy in their native developer instructions.
@@ -185,6 +187,14 @@ pub fn tools() -> Value {
     serde_json::from_str(include_str!("../../src/services/researchAI/tools.json"))
         .expect("Research tool schema must be valid")
 }
+/// Codex fixes a thread's tools when it starts. These were added later.
+pub fn missing_tools(metadata: &Value) -> Vec<Value> {
+    let known = metadata["dynamic_tools"].as_array();
+    let mut tools = tools();
+    let tools = tools.as_array_mut().expect("Research tools are a list");
+    tools.retain(|tool| !known.is_some_and(|known| known.iter().any(|old| old["name"] == tool["name"])));
+    std::mem::take(tools)
+}
 pub fn allowed_tool(name: &str, active_turn: bool) -> bool {
     matches!(
         name,
@@ -197,9 +207,33 @@ pub fn allowed_tool(name: &str, active_turn: bool) -> bool {
     ) || (active_turn
         && matches!(
             name,
-            "research_create_board" | "research_edit_document" | "research_edit_canvas" | "research_import_image"
+            "research_create_board" | "research_edit_document" | "research_edit_canvas" | "research_import_image" | START_CODING
         ))
 }
 pub fn tool_result(success: bool, value: Value) -> Value {
     json!({"success":success,"contentItems":[{"type":"inputText","text":value.to_string()}]})
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn coding_sessions_start_only_from_research_ai_and_only_during_a_turn() {
+        assert!(allowed_tool(START_CODING, true));
+        assert!(!allowed_tool(START_CODING, false));
+        assert!(!crate::design_agent::allowed_tool(START_CODING, true));
+        let offered = |tools: Value| tools.as_array().unwrap().iter().any(|tool| tool["name"] == START_CODING);
+        assert!(offered(tools()));
+        assert!(!offered(crate::design_agent::tools()));
+    }
+
+    #[test]
+    fn older_conversations_get_only_the_tools_they_lack() {
+        assert!(missing_tools(&json!({"dynamic_tools":tools()})).is_empty());
+        let mut older = tools();
+        older.as_array_mut().unwrap().retain(|tool| tool["name"] != START_CODING);
+        let missing = missing_tools(&json!({"dynamic_tools":older}));
+        assert_eq!(missing.iter().map(|tool| &tool["name"]).collect::<Vec<_>>(), [START_CODING]);
+    }
 }

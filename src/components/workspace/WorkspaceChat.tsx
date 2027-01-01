@@ -1,3 +1,7 @@
+import { codingSessionFrom, unlinkedCodingSessions, type CodingSession, type StartCodingSession } from "../../services/researchAI/codingSession";
+import { useCodingSessionStarter } from "../../hooks/useCodingSessionStarter";
+import { useCodingChats, useShareCodingChats } from "../../hooks/useCodingChats";
+import type { ChatList, CodingChatStore } from "../../services/chat/codingChats";
 import HistoryEdge from "./HistoryEdge";
 import { hasMention, resolveContext, withoutMentionNames, type ContextSources } from "../../services/chat/workspaceContext";
 import { useContextMentions } from "../../hooks/useContextMentions";
@@ -59,6 +63,13 @@ export type WorkspaceChatProps = {
   sources: ContextSources;
   onAttachContext?: () => void;
   historyRequest?: number;
+  /** The coding chats, which Research AI can add to its messages. */
+  codingChats?: CodingChatStore;
+  /** Starts coding chats for Research AI. */
+  sessionStarter?: Ref<StartCodingSession>;
+  /** The chat to open. A new object opens it again. */
+  sessionRequest?: CodingSession;
+  onOpenCodingSession?: (session: CodingSession) => void;
   collapseSessionsByDefault?: boolean;
   workspace: string; projectName: string; activeFile: string | null; hasUnsavedFiles: () => boolean;
   onFilesChanged: () => void; onClose: () => void; onOpenFile: (file: AgentFileTarget) => void; onReviewChanges: (review: AgentReview, provider: string) => void; visible?: boolean;
@@ -66,7 +77,7 @@ export type WorkspaceChatProps = {
   fullscreen: boolean; onToggleFullscreen: () => void; fullscreenDisabled?: boolean;
 };
 
-export default function WorkspaceChat({ sources, contextRef, contextDrop, onAttachContext, historyRequest, collapseSessionsByDefault = false, workspace, projectName, activeFile, hasUnsavedFiles, onFilesChanged, onClose, onOpenFile, onReviewChanges, visible = true, research = false, design = false, designId, designDirections, researchBoardId, onResearchTool, onPreviewTool, onOpenResearchSource, fullscreen, onToggleFullscreen, fullscreenDisabled }: WorkspaceChatProps) {
+export default function WorkspaceChat({ sources, contextRef, contextDrop, onAttachContext, historyRequest, codingChats, sessionStarter, sessionRequest, onOpenCodingSession, collapseSessionsByDefault = false, workspace, projectName, activeFile, hasUnsavedFiles, onFilesChanged, onClose, onOpenFile, onReviewChanges, visible = true, research = false, design = false, designId, designDirections, researchBoardId, onResearchTool, onPreviewTool, onOpenResearchSource, fullscreen, onToggleFullscreen, fullscreenDisabled }: WorkspaceChatProps) {
   const assistant = research || design;
   const assistantName = design ? "Design" : "Research";
   const fullscreenLabel = assistant
@@ -78,7 +89,9 @@ export default function WorkspaceChat({ sources, contextRef, contextDrop, onAtta
   const claudeAuth = useClaudeAuth();
   const voiceEnabled = codexAuth.account.connected || claudeAuth.account.connected;
   const provider = harness.model?.provider ?? harness.selectedProvider ?? "codex";
-  const agent = useAgentSession(workspace, provider, onFilesChanged, visible, profile, onPreviewTool ?? onResearchTool, researchBoardId, designId);
+  const shared = useCodingChats(research ? codingChats : undefined);
+  const agent = useAgentSession(workspace, provider, onFilesChanged, visible, profile, onPreviewTool ?? onResearchTool, researchBoardId, designId, shared?.read);
+  useShareCodingChats(assistant ? undefined : codingChats, agent);
   const preferredApproval = usePreference("approvalDuration");
   function preferApproval(approvalDuration: Duration) {
     if (!updatePreferences({ approvalDuration })) agent.setError("Build could not save the preferred approval duration.");
@@ -95,7 +108,7 @@ export default function WorkspaceChat({ sources, contextRef, contextDrop, onAtta
     reset();
     window.addEventListener("build-agent-auth-changed", reset);
     return () => window.removeEventListener("build-agent-auth-changed", reset);
-  }, [workspace, profile, designId, researchBoardId]);
+  }, [workspace, profile, designId]);
   const fileAccess = usePreference("fileAccess");
   const plan = usePreference("plan");
   const [planning, setPlanning] = useState(plan);
@@ -162,10 +175,10 @@ export default function WorkspaceChat({ sources, contextRef, contextDrop, onAtta
   const transcriptItems = useMemo(() => modelActivityItems(agent.items, modelQuestion), [agent.items, modelQuestion]);
   const { scroll, rows, followLatest } = useChatScroll(visible, transcriptItems);
   // This chat's own messages are already in it.
-  const earlierChats = useMemo(() => assistant ? undefined : {
+  const earlierChats = useMemo((): ChatList | undefined => assistant ? shared : {
     chats: agent.history.filter(chat => chat.provider !== agent.currentProvider || chat.id !== agent.currentId),
     cursor: agent.historyCursor, loading: agent.historyLoading, more: () => void agent.loadHistory(true),
-  }, [assistant, agent.history, agent.currentProvider, agent.currentId, agent.historyCursor, agent.historyLoading, agent.loadHistory]);
+  }, [assistant, shared, agent.history, agent.currentProvider, agent.currentId, agent.historyCursor, agent.historyLoading, agent.loadHistory]);
   const mentions = useContextMentions(workspace, input, draft, sources, (text, picked) => {
     draftRevision.current++;
     setDraft(text);
@@ -174,7 +187,7 @@ export default function WorkspaceChat({ sources, contextRef, contextDrop, onAtta
       const kept = files.filter(file => !file.reference || (file.name !== picked?.name && hasMention(text, file.name)));
       return picked ? [...kept, picked] : kept;
     });
-  }, earlierChats);
+  }, { earlier: earlierChats, testing: !assistant });
   useImperativeHandle(contextRef, () => file => {
     draftRevision.current++;
     setAttachments(items => addReference(items, file));
@@ -194,10 +207,17 @@ export default function WorkspaceChat({ sources, contextRef, contextDrop, onAtta
     if (!assistant && !agent.sessionId && !agent.busy) setPlanning(plan);
   }, [plan]);
   useEffect(() => { setCodingDraftOpen(false); }, [workspace, assistant]);
-  useEffect(() => { setHistoryOpen(false); followLatest(); }, [researchBoardId, followLatest]);
   useEffect(() => {
     if (historyRequest && !assistant) { setSessionsCollapsed(false); setHistoryOpen(true); void agent.loadHistory(); }
   }, [historyRequest]);
+  useCodingSessionStarter(sessionStarter, agent, hasUnsavedFiles);
+  const openedRequest = useRef<CodingSession>(undefined);
+  useEffect(() => {
+    // A hidden chat has no models yet, and a saved conversation needs one to open.
+    if (!sessionRequest || openedRequest.current === sessionRequest || !visible || !harness.connections) return;
+    openedRequest.current = sessionRequest;
+    void openConversation(sessionRequest.id, sessionRequest.provider);
+  }, [sessionRequest, visible, harness.connections]);
   const preferredProvider = usePreference("provider");
   useEffect(() => {
     // Apply changed defaults to a blank composer without switching ongoing conversations.
@@ -294,12 +314,15 @@ export default function WorkspaceChat({ sources, contextRef, contextDrop, onAtta
     if (ok) setHistoryOpen(false);
   }
   function openFile(reference: string) {
+    const session = codingSessionFrom(reference);
+    if (session && onOpenCodingSession) { onOpenCodingSession(session); return; }
     const file = agentFileTarget(workspace, reference);
     if (file) onOpenFile(file);
     else agent.setError("This file reference is not inside the current project.");
   }
   const directionBoard = design && designDirections && agent.contextSessionId ? linkedPlan(designDirections.boards, agent.contextSessionId) : undefined;
   const waitingDirections = new Set(directionBoard?.designPlan?.decisions.filter(decision => designDirections?.waiting.includes(`${directionBoard.id}:${decision.id}`)).map(decision => decision.id));
+  const codingSessions = useMemo(() => research && !agent.busy ? unlinkedCodingSessions(agent.items) : new Map<string, CodingSession>(), [research, agent.busy, agent.items]);
   const directionEntries = directionTranscript(directionBoard?.designPlan?.decisions ?? [], agent.items, agent.busy, waitingDirections);
 
   const conversations = <div className={`workspace-chat-history${assistantHome ? " agent-recent research-chat-recents" : ""}`}><strong>{assistant ? `${assistantName} conversations` : `Conversations in ${projectName}`}</strong>
@@ -334,7 +357,10 @@ export default function WorkspaceChat({ sources, contextRef, contextDrop, onAtta
           <AgentMessages loadImageView={agent.loadImageView} continuous={design} pendingQuestionAnchors={new Set([...directionEntries.placements].filter(([, decisions]) => decisions.some(decision => !decision.approval && decision.id === directionBoard?.designPlan?.decisions.slice(-1)[0]?.id)).map(([id]) => id))} afterItem={directionBoard && designDirections ? item => {
             const decisions = directionEntries.placements.get(item.id) ?? [];
             return decisions.length ? <DesignDirectionPicker state={designDirections} board={directionBoard} decisions={decisions} busy={agent.busy || agent.working || !harness.model} onSend={message => agent.send(message, [], settings)} onOpenSource={url => onOpenResearchSource?.({ url, title: "Design reference", origin: "saved" })} /> : null;
-          } : undefined} hiddenMessageIds={directionEntries.hiddenMessageIds} breakAfter={new Set(directionEntries.placements.keys())} directionBoardFor={directionBoard && designDirections ? item => item.kind === "assistant" ? { id: directionBoard.id, linkMentions: directionEntries.boardLinkIds.has(item.id), open: () => designDirections.openBoard(directionBoard.id) } : undefined : undefined} loadTokenUsage={agent.loadTokenUsage} loadSourceTokenUsage={agent.loadSourceTokenUsage} items={transcriptItems} research={assistant} onOpenSource={onOpenResearchSource} busy={agent.busy} onOpenFile={openFile} onReviewChanges={nativeReview.diff || nativeReview.changes.length ? () => onReviewChanges(nativeReview, provider === "codex" ? "Codex" : "Claude") : undefined} branchDisabled={toolsDisabled || !agent.sessionId} onError={agent.setError} onBranch={item => { voice.cancel(); void agent.branch(item, settings).then(ok => { if (ok) { setFastProviders({}); draftRevision.current++; followLatest(); setHistoryOpen(false); } }); }} />
+          } : codingSessions.size ? item => {
+            const session = codingSessions.get(item.id);
+            return session && <button type="button" className="agent-text-button" onClick={() => onOpenCodingSession?.(session)}>Open the coding session</button>;
+          } : undefined} hiddenMessageIds={directionEntries.hiddenMessageIds} breakAfter={new Set([...directionEntries.placements.keys(), ...codingSessions.keys()])} directionBoardFor={directionBoard && designDirections ? item => item.kind === "assistant" ? { id: directionBoard.id, linkMentions: directionEntries.boardLinkIds.has(item.id), open: () => designDirections.openBoard(directionBoard.id) } : undefined : undefined} loadTokenUsage={agent.loadTokenUsage} loadSourceTokenUsage={agent.loadSourceTokenUsage} items={transcriptItems} research={assistant} onOpenSource={onOpenResearchSource} busy={agent.busy} onOpenFile={openFile} onReviewChanges={nativeReview.diff || nativeReview.changes.length ? () => onReviewChanges(nativeReview, provider === "codex" ? "Codex" : "Claude") : undefined} branchDisabled={toolsDisabled || !agent.sessionId} onError={agent.setError} onBranch={item => { voice.cancel(); void agent.branch(item, settings).then(ok => { if (ok) { setFastProviders({}); draftRevision.current++; followLatest(); setHistoryOpen(false); } }); }} />
           </AgentMarkdownImages>
           {agent.testing.length > 0 && <div className="agent-working" role="status"><LoaderCircle className="agent-spinner" aria-hidden="true" />{agent.testing.map(p => p === "codex" ? "Codex" : "Claude").join(" & ")} · Testing independently · Read only</div>}
           {agent.busy && !agent.testing.length && <AgentWorking progress={agent.progress} items={agent.items} preparing={agent.preparing} waiting={agent.requests.length > 0 || !!modelQuestion || waitingDirections.size > 0} provider={provider === "codex" ? "Codex" : "Claude"} />}

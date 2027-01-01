@@ -1,7 +1,7 @@
 // Codex persists dynamic tools at thread creation. For an older rollout, use
 // a session-local MCP override on resume without rewriting provider history.
 // Reuse Build's stdio proxy, with a separate, short-lived endpoint that can
-// only call the coding tools which that thread is missing.
+// only call the tools of that chat which the thread is missing.
 use super::*;
 use tokio::{
     io::AsyncReadExt,
@@ -23,11 +23,17 @@ impl Drop for Bridge {
 impl Bridge {
     pub fn start(client: &Arc<Client>, tools: Vec<Value>) -> Result<(Self, Value), String> {
         let directory = tempfile::tempdir().map_err(|e| e.to_string())?;
-        let config = json!({"mcp_servers.oneminute_preview":{
+        let mut server = json!({
             "command":std::env::current_exe().map_err(|e|e.to_string())?,
             "args":["--build-agent-proxy",directory.path()],
             "enabled":true,"defer_loading":false,"tool_timeout_sec":120
-        }});
+        });
+        if client.profile().is_assistant() {
+            // These chats never ask for approval, and Codex would refuse the tools
+            // instead. Build checks every call itself, as for its other tools.
+            server["default_tools_approval_mode"] = json!("approve");
+        }
+        let config = json!({"mcp_servers.oneminute_preview":server});
         let (listener, token) = crate::agent_worker::proxy_endpoint(directory.path())?;
         listener.set_nonblocking(true).map_err(|e| e.to_string())?;
         let listener = TcpListener::from_std(listener).map_err(|e| e.to_string())?;
@@ -118,7 +124,7 @@ async fn call(owner: &Weak<Client>, tool: &str, arguments: Value) -> Option<Valu
     let (send, receive) = oneshot::channel();
     let id = {
         let client = owner.upgrade()?;
-        if client.profile() != AgentProfile::Coding || !client.allows_tool(tool) {
+        if !client.allows_tool(tool) {
             return None;
         }
         let thread = client.threads.lock().ok()?.iter().next()?.clone();

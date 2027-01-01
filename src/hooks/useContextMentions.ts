@@ -3,19 +3,19 @@ import { listSkills } from "../services/chat/projectSkills";
 import { useEffect, useId, useMemo, useRef, useState, type ClipboardEvent, type KeyboardEvent, type RefObject } from "react";
 import { chatSources, contextOptions, mentionAt, type ContextOption, type ContextSources } from "../services/chat/workspaceContext";
 import { pastedChat } from "../services/chat/copiedChats";
-import type { Attachment, Conversation } from "../services/chat/native";
+import type { ChatList } from "../services/chat/codingChats";
+import type { Attachment } from "../services/chat/native";
 
 type MentionRange = NonNullable<ReturnType<typeof mentionAt>> & { fromButton?: boolean };
-export type ChatList = { chats: Conversation[]; cursor: string | null; loading: boolean; more: () => void };
 
 export function useContextMentions(workspace: string, input: RefObject<HTMLTextAreaElement | null>, draft: string,
-  sources: ContextSources, update: (text: string, picked?: Attachment) => void, earlier?: ChatList) {
+  sources: ContextSources, update: (text: string, picked?: Attachment) => void, { earlier, testing }: { earlier?: ChatList; testing: boolean }) {
   const listId = useId();
   const [range, setRange] = useState<MentionRange>();
   const [index, setIndex] = useState(0);
   const loadDesigns = range?.category === "Designs" ? sources.loadDesigns : undefined;
   useEffect(() => { loadDesigns?.(); }, [loadDesigns]);
-  const showDevices = !!earlier && range?.category === "Devices";
+  const showDevices = testing && range?.category === "Devices";
   const [devices, setDevices] = useState<ContextSources["Devices"]>();
   const [deviceError, setDeviceError] = useState("");
   useEffect(() => {
@@ -48,17 +48,18 @@ export function useContextMentions(workspace: string, input: RefObject<HTMLTextA
   }, [showSkills, workspace, skillsRevision]);
   const skillsStatus = skillsError || (!skills ? "Loading skills…" : !skills.length ? "Add .md files to .oneminute/skills/" : "");
   const showChats = range?.category === "Context";
-  const { chats, cursor, loading, more } = earlier ?? {};
+  const { chats, cursor, loading, more, open: refresh } = earlier ?? {};
   const listed = useMemo(() => chats && chatSources(chats), [chats]);
-  const requested = useRef<string | null>(null);
+  const requested = useRef<string | null>(undefined);
   useEffect(() => {
     // Search covers every chat, so list the remaining pages while this is open.
     // A page that fails is not requested again until the list is reopened.
-    if (!showChats) requested.current = null;
+    if (!showChats) requested.current = undefined;
+    else if (requested.current === undefined && refresh) { requested.current = null; refresh(); }
     else if (cursor && !loading && cursor !== requested.current) { requested.current = cursor; more!(); }
   }, [showChats, cursor, loading]);
-  const chatsStatus = loading ? "Loading chats…" : !chats?.length ? "No earlier chats yet" : "";
-  const options = range ? contextOptions({ ...sources, Devices: earlier ? devices ?? [] : undefined, Skills: skills, Context: listed }, range.category, range.query) : [];
+  const chatsStatus = loading ? "Loading chats…" : !chats?.length ? "No earlier coding chats yet" : "";
+  const options = range ? contextOptions({ ...sources, Devices: testing ? devices ?? [] : undefined, Skills: skills, Context: listed }, range.category, range.query) : [];
   const active = Math.min(index, Math.max(0, options.length - 1));
   const close = () => setRange(undefined);
   useEffect(() => { if (!draft) close(); }, [draft]);
@@ -70,7 +71,8 @@ export function useContextMentions(workspace: string, input: RefObject<HTMLTextA
     update(text, completed?.token && completed.reference
       ? { id: crypto.randomUUID(), name: completed.token, reference: completed.reference } : undefined);
     const next = mentionAt(text, caret);
-    setRange((next?.category === "Context" || next?.category === "Devices") && !earlier ? undefined : next);
+    const offered = next?.category === "Context" ? earlier : next?.category !== "Devices" || testing;
+    setRange(offered ? next : undefined);
     setIndex(0);
   }
   function replace(start: number, end: number, value: string, picked?: Attachment) {

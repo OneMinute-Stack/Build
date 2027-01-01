@@ -3,6 +3,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSyn
 import { randomUUID } from 'node:crypto';
 import { createInterface } from 'node:readline';
 import { dirname, join } from 'node:path';
+import { callServer } from './server-tool.mjs';
 import { account, diff, note, play, ready, reply, setAccount, state, usage, words } from './play.mjs';
 import { replaceFile } from './replace.mjs';
 
@@ -52,6 +53,8 @@ function serve() {
   const request = (method, params) => new Promise((resolve, reject) => { const id = 'ask-' + ++sequence; waiting.set(id, { resolve, reject }); send({ id, method, params }); })
     .finally(() => send({ method: 'serverRequest/resolved', params: { threadId: params.threadId, requestId: 'ask-' + sequence } }));
 
+  // Servers with more tools, by thread.
+  const servers = new Map(), server = 'oneminute_preview';
   function start(params) {
     const thread = load(params.threadId), turn = { id: randomUUID(), status: 'inProgress', startedAt: Date.now() / 1000, items: [] };
     const abort = new AbortController(), queue = [], ids = { threadId: thread.id, turnId: turn.id };
@@ -66,6 +69,17 @@ function serve() {
       return text;
     };
     const free = params.approvalPolicy === 'never';
+    async function serverTool(tool, input) {
+      const config = servers.get(thread.id);
+      if (!config) throw new Error('This thread has no tool ' + tool);
+      const item = { type: 'mcpToolCall', id: randomUUID(), server, tool, arguments: input, status: 'inProgress', result: null, error: null };
+      emit('item/started', { item });
+      const refused = free && config.default_tools_approval_mode !== 'approve';
+      const result = refused ? { isError: true, content: [{ type: 'text', text: 'MCP tool call requires approval, but approval policy is never' }] } : await callServer(config, tool, input);
+      const text = result.content.map(part => part.text ?? '').join('\n');
+      complete({ ...item, status: result.isError ? 'failed' : 'completed', ...(result.isError ? { error: { message: text } } : { result }) });
+      return { success: !result.isError, text, images: [] };
+    }
     const actor = {
       async say(text) {
         const id = randomUUID();
@@ -95,6 +109,8 @@ function serve() {
         return allowed;
       },
       async tool(tool, input) {
+        // Like the real one, a thread keeps the tools it started with. Others only come from a server.
+        if (!thread.tools.some(({ name }) => name === tool)) return serverTool(tool, input);
         const item = { type: 'dynamicToolCall', id: randomUUID(), tool, arguments: input, status: 'inProgress' };
         emit('item/started', { item });
         const { success, contentItems } = await request('item/tool/call', { ...ids, callId: item.id, tool, arguments: input });
@@ -148,9 +164,13 @@ function serve() {
     'model/list': () => ({ data: models, nextCursor: null }),
     'config/read': () => ({ config: {} }),
     'thread/list': ({ cwd }) => ({ data: readdirSync(store).filter(name => name.endsWith('.json')).map(name => load(name.slice(0, -5))).filter(thread => thread.cwd === cwd && thread.turns.length).sort((a, b) => b.updatedAt - a.updatedAt).map(shown), nextCursor: null }),
-    'thread/start': async params => { await ready(); const thread = create(params); note('codex', 'thread', { threadId: thread.id, tools: thread.tools.map(tool => tool.name), sandbox: params.sandbox, source: params.threadSource }); return { thread: shown(thread), ...policy(params) }; },
+    'thread/start': async params => { await ready(); const thread = create(params); servers.set(thread.id, undefined); note('codex', 'thread', { threadId: thread.id, tools: thread.tools.map(tool => tool.name), sandbox: params.sandbox, source: params.threadSource }); return { thread: shown(thread), ...policy(params) }; },
     'thread/read': ({ threadId }) => ({ thread: shown(load(threadId)) }),
-    'thread/resume': params => ({ thread: shown(load(params.threadId)), ...policy(params) }),
+    'thread/resume': params => {
+      // New settings are ignored until a loaded thread is released.
+      if (!servers.has(params.threadId)) servers.set(params.threadId, params.config?.['mcp_servers.' + server]);
+      return { thread: shown(load(params.threadId)), ...policy(params) };
+    },
     'thread/fork': params => {
       const source = load(params.threadId), end = source.turns.findIndex(turn => turn.id === params.lastTurnId);
       if (end < 0) throw new Error('turn not found');
@@ -159,7 +179,7 @@ function serve() {
       return { thread: shown(thread), ...policy(params) };
     },
     'thread/delete': ({ threadId }) => { const thread = load(threadId); rmSync(thread.path, { force: true }); rmSync(file(threadId)); return {}; },
-    'thread/unsubscribe': () => ({}),
+    'thread/unsubscribe': ({ threadId }) => { servers.delete(threadId); return {}; },
     'thread/inject_items': ({ threadId, items }) => { note('codex', 'history', { threadId, items }); return {}; },
     'thread/turns/list': ({ threadId, limit, cursor }) => {
       const turns = load(threadId).turns, end = cursor ? Number(cursor) : turns.length, from = Math.max(0, end - limit);

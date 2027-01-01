@@ -13,10 +13,10 @@ export type LoadImageView = (callId: string, path: string) => Promise<{ url: str
 export type Attachment = { id: string; name: string; url?: string; path?: string; selection?: CodeSelection; reference?: ContextReference; context?: string; history?: boolean };
 export type TurnSettings = { fastMode?: boolean; codingInstructions?: string; model: string; effort: string; mode: string };
 export type AgentConnection = { id: number; refreshBeforeQuery: boolean; request: <T = any>(method: string, params?: unknown) => Promise<T>; respond: (id: string | number, result: unknown, fullAccess?: boolean) => Promise<void>; close: () => Promise<void> };
-export async function connectAgent(workspace: string, provider: Provider, onEvent: (event: NativeEvent) => void, profile: "coding" | "research" | "design" = "coding", sessionId?: string, boardId?: string): Promise<AgentConnection> {
+export async function connectAgent(workspace: string, provider: Provider, onEvent: (event: NativeEvent) => void, profile: "coding" | "research" | "design" = "coding", sessionId?: string): Promise<AgentConnection> {
   if (!isTauri()) throw new Error("Native coding agents are available in the desktop app.");
   const events = new Channel<NativeEvent>(); events.onmessage = onEvent;
-  const { id, modes, claudeRuntime, supportsSteer, supportsFastMode, supportsTurnResult, supportsBrowser, supportsHistory } = await invoke<{ id: number; modes: string[] | null; claudeRuntime: string | null; supportsSteer: boolean; supportsFastMode: boolean; supportsTurnResult: boolean; supportsBrowser: boolean; supportsHistory: boolean }>("agent_connect", { workspace, provider, events, profile, sessionId, boardId });
+  const { id, modes, claudeRuntime, supportsSteer, supportsFastMode, supportsTurnResult, supportsBrowser, supportsHistory } = await invoke<{ id: number; modes: string[] | null; claudeRuntime: string | null; supportsSteer: boolean; supportsFastMode: boolean; supportsTurnResult: boolean; supportsBrowser: boolean; supportsHistory: boolean }>("agent_connect", { workspace, provider, events, profile, sessionId });
   return {
     id,
     // Detached workers cache their initial handshake across app updates.
