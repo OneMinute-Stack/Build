@@ -81,7 +81,6 @@ mod research_lifecycle;
 mod coding_tools;
 mod image_view;
 mod preview_mcp;
-pub use research_lifecycle::delete_board_conversations;
 
 type Pending = HashMap<u64, oneshot::Sender<Result<Value, String>>>;
 // Shared across Build windows. A conversation has one live owner, even when
@@ -160,7 +159,6 @@ struct Client {
     history_enabled: AtomicBool,
     preview_mcp: Mutex<Option<preview_mcp::Bridge>>,
     research_config: Mutex<Value>,
-    research_board: Mutex<Option<String>>,
     research_rollout: Mutex<Option<std::path::PathBuf>>,
     research_fresh: AtomicBool,
     research_backup: Mutex<Option<Arc<crate::research_conversations::Backup>>>,
@@ -182,6 +180,10 @@ impl Client {
         self.history_enabled.store(false, Ordering::SeqCst);
     }
     fn allows_tool(&self, name: &str) -> bool {
+        let profile = self.profile();
+        if profile.is_assistant() {
+            return profile.allowed_tool(name, self.artifact_writes.load(Ordering::SeqCst));
+        }
         match name {
             coding_tools::BROWSER | coding_tools::DEVICE => self.browser_enabled.load(Ordering::SeqCst),
             coding_tools::HISTORY => self.history_enabled.load(Ordering::SeqCst),
@@ -280,7 +282,6 @@ async fn start(
         browser_enabled: AtomicBool::new(false),
         history_enabled: AtomicBool::new(false),
         preview_mcp: Mutex::default(),
-        research_board: Mutex::new(None),
         research_config: Mutex::new(Value::Null),
         research_rollout: Mutex::new(None),
         research_fresh: AtomicBool::new(false),
@@ -311,10 +312,8 @@ async fn start(
                         continue;
                     }
                     if message["method"] == "item/tool/call" {
-                        let allowed = reader.threads.lock().unwrap().contains(message["params"]["threadId"].as_str().unwrap_or("")) && match reader.profile() {
-                            AgentProfile::Coding => reader.allows_tool(message["params"]["tool"].as_str().unwrap_or("")),
-                            profile => profile.allowed_tool(message["params"]["tool"].as_str().unwrap_or(""), reader.artifact_writes.load(Ordering::SeqCst)),
-                        };
+                        let allowed = reader.threads.lock().unwrap().contains(message["params"]["threadId"].as_str().unwrap_or(""))
+                            && reader.allows_tool(message["params"]["tool"].as_str().unwrap_or(""));
                         if !allowed {
                             let result = crate::research_agent::tool_result(false, json!({"error":"This tool is unavailable in the current assistant profile."}));
                             let _ = reader.send(json!({"id":message["id"],"result":result})).await;
@@ -384,10 +383,6 @@ pub fn profile_sessions(
 
 pub(crate) fn claude_command(app: &tauri::AppHandle) -> Result<Command, String> {
     if crate::profile::claude_disabled(app)? { return Err("Claude is disconnected in Profile.".into()); }
-    claude_maintenance_command(app)
-}
-
-fn claude_maintenance_command(app: &tauri::AppHandle) -> Result<Command, String> {
     let script = crate::provider_runtime::script(app, "claude-bridge.mjs")?;
     let mut command = crate::provider_runtime::node()?;
     crate::claude_auth::configure(app, &mut command)?;
@@ -397,11 +392,11 @@ fn claude_maintenance_command(app: &tauri::AppHandle) -> Result<Command, String>
     Ok(command)
 }
 
-async fn check_archive(root: &str, id: &str, board: Option<String>, profile: AgentProfile) -> Result<bool, String> {
+async fn check_archive(root: &str, id: &str, profile: AgentProfile) -> Result<bool, String> {
     let root = root.to_owned();
     let id = id.to_owned();
     tokio::task::spawn_blocking(move || {
-        let archive = crate::research_conversations::require_board(&root, &id, board.as_deref())?;
+        let archive = crate::research_conversations::require(&root, &id)?;
         profile.require_thread(&archive.thread)?;
         Ok(archive.native_deleted)
     }).await.map_err(|e| e.to_string())?
@@ -417,20 +412,15 @@ pub async fn agent_connect(
     events: Channel<Value>,
     profile: Option<String>,
     session_id: Option<String>,
-    board_id: Option<String>,
 ) -> Result<Value, String> {
     let profile = AgentProfile::parse(profile.as_deref().unwrap_or("coding"), &provider)?;
     let assistant = profile.is_assistant();
-    if profile == AgentProfile::Design && board_id.is_some() {
-        return Err("Design conversations are not board-scoped.".into());
-    }
     let generation = state.registry.lock().unwrap().generation;
     let root = project_root(&workspace, &workspace_state)?;
     let _lifecycle = if assistant { Some(crate::research_conversations::lifecycle(&root).await) } else { None };
     if assistant {
-        if let Some(board) = &board_id { crate::research::require_board(&app, &root, board)?; }
         if let Some(id) = session_id.as_ref().filter(|_| provider == "codex") {
-            check_archive(&root, id, board_id.clone(), profile).await?;
+            check_archive(&root, id, profile).await?;
         }
     }
     let mut command = match provider.as_str() {
@@ -457,7 +447,6 @@ pub async fn agent_connect(
             }
         }
         command.env("BUILD_CLAUDE_PROFILE", match profile { AgentProfile::Coding => "coding", AgentProfile::Research => "research", AgentProfile::Design => "design" });
-        command.env("BUILD_CLAUDE_BOARD", board_id.as_deref().unwrap_or(""));
     }
     if let Some(session) = session_id.as_ref() {
         if session_owners().lock().unwrap().get(&(provider.clone(), session.clone())).and_then(Weak::upgrade).is_some_and(|c| !c.closed.load(Ordering::SeqCst)) {
@@ -470,16 +459,15 @@ pub async fn agent_connect(
     let client = start(command, id, provider.clone(), root.clone(), events).await?;
     *client.worker.lock().unwrap() = Some(worker);
     *client.profile.lock().unwrap() = profile;
-    *client.research_board.lock().unwrap() = board_id;
     // Register before initialization so workspace teardown also cancels pending starts.
     state.register(Arc::clone(&client), generation)?;
     let initialized = client.rpc("initialize", json!({"clientInfo":{"name":"oneminute_build","title":"OneMinute Build","version":env!("CARGO_PKG_VERSION")},"capabilities":{"experimentalApi":true}})).await
         .inspect_err(|_| state.disconnect(id))?;
     if provider == "claude" {
         let expected = match profile { AgentProfile::Coding => "coding", AgentProfile::Research => "research", AgentProfile::Design => "design" };
-        if initialized["profile"] != expected || initialized["board"].as_str() != client.research_board.lock().unwrap().as_deref() {
+        if initialized["profile"] != expected {
             state.disconnect(id);
-            return Err("This Claude worker belongs to a different workflow or board. Reopen its original conversation.".into());
+            return Err("This Claude worker belongs to a different workflow. Reopen its original conversation.".into());
         }
     }
     if provider == "codex" {
@@ -620,11 +608,9 @@ pub async fn agent_request(
         crate::full_access::require(&app, &root, &client.provider)?;
     }
     let _lifecycle = if assistant { Some(crate::research_conversations::lifecycle(&root).await) } else { None };
-    let board = client.research_board.lock().unwrap().clone();
     if assistant {
-        if let Some(board) = &board { crate::research::require_board(&app, &root, board)?; }
         if let Some(id) = params["threadId"].as_str().filter(|_| client.provider == "codex") {
-            let native_deleted = check_archive(&root, id, board.clone(), profile).await?;
+            let native_deleted = check_archive(&root, id, profile).await?;
             if method != "thread/delete" && native_deleted {
                 return Err("Conversation deletion is incomplete. Retry deleting it.".into());
             }
@@ -741,7 +727,7 @@ pub async fn agent_request(
             client.artifact_writes.store(false, Ordering::SeqCst);
             client.revoke_tools();
         }
-        // The bridge validates native cwd and Build's persisted profile/board scope.
+        // The bridge validates native cwd and Build's persisted profile.
         if method == "query" {
             if let Some(id) = params["sessionId"].as_str().or(params["newSessionId"].as_str()) { client.threads.lock().unwrap().insert(id.to_owned()); }
         }
@@ -808,9 +794,7 @@ pub async fn agent_request(
             Some(raw) => serde_json::from_str(raw).map_err(|_| "Invalid history cursor")?,
             None => HistoryCursor::default(),
         };
-        // Only legacy, unbound conversations need importing. Board membership
-        // exists exclusively in the project archive.
-        if board.is_some() { cursor.exhausted = true; }
+        // Conversations without a project copy are imported on the way.
         let mut imported = Vec::new();
         let mut oldest_native = None;
         if !cursor.exhausted {
@@ -854,7 +838,7 @@ pub async fn agent_request(
         return tokio::task::spawn_blocking(move || {
             let mut index = index.lock().map_err(|e| e.to_string())?;
             index.sync(&root, params["cursor"].is_null(), imported)?;
-            index.page(profile, board.as_deref(), cursor, oldest_native, 20)
+            index.page(profile, cursor, oldest_native, 20)
         }).await.map_err(|e| e.to_string())?;
     }
     let mut missing_tools = Vec::new();
@@ -951,9 +935,13 @@ pub async fn agent_request(
                 } else {
                     native?
                 };
-                if !assistant && !verify {
+                if profile == AgentProfile::Research || (!assistant && !verify) {
                     let header = crate::research_conversations::verified_rollout(&mut thread["thread"], &home)?;
-                    missing_tools = header.map_or_else(Vec::new, |(_, record)| coding_tools::missing(&record["payload"], params["sharedHistory"] == true));
+                    missing_tools = header.map_or_else(Vec::new, |(_, record)| if assistant {
+                        crate::research_agent::missing_tools(&record["payload"])
+                    } else {
+                        coding_tools::missing(&record["payload"], params["sharedHistory"] == true)
+                    });
                 } else {
                     crate::research_conversations::restore_source(&mut thread["thread"], &home)?;
                 }
@@ -1101,7 +1089,7 @@ pub async fn agent_request(
     // unsubscribe a busy worker. Apply the preview override on its next turn.
     let changing_access = verify || full || params["resetAccess"] == true || params["resetVerification"] == true;
     let mut preview_pending = false;
-    if method == "thread/resume" && !assistant && (changing_access || !missing_tools.is_empty()) {
+    if method == "thread/resume" && ((!assistant && changing_access) || !missing_tools.is_empty()) {
         let live = client.rpc("build/listen", json!({})).await?;
         if live["busy"] == true {
             if changing_access {
@@ -1115,7 +1103,9 @@ pub async fn agent_request(
     let preview_bridge = if !missing_tools.is_empty() && !preview_pending {
         match preview_mcp::Bridge::start(&client, missing_tools) {
             Ok((bridge, config)) => {
-                clean.insert("config".into(), config);
+                // Research AI already has a configuration that turns other servers off.
+                let existing = clean.entry("config").or_insert_with(|| json!({}));
+                if let (Some(existing), Value::Object(config)) = (existing.as_object_mut(), config) { existing.extend(config); }
                 Some(bridge)
             }
             Err(error) => {
@@ -1184,15 +1174,9 @@ pub async fn agent_request(
             client.threads.lock().unwrap().insert(id.to_owned());
             if assistant {
                 let root = root.clone();
-                let board = board.clone();
                 let thread = result["thread"].clone();
-                let already_bound = method == "thread/resume" && thread["id"] == params["threadId"];
                 let backup = tokio::task::spawn_blocking(move || {
-                    let backup = crate::research_conversations::Backup::new(&root, &home, &thread)?;
-                    if !already_bound {
-                        crate::research_conversations::bind_board(&root, thread["id"].as_str().ok_or("Missing conversation ID")?, board.as_deref())?;
-                    }
-                    Ok::<_, String>(backup)
+                    crate::research_conversations::Backup::new(&root, &home, &thread)
                 })
                 .await
                 .map_err(|e| e.to_string())??;
@@ -1273,6 +1257,15 @@ fn worker_directory(app: &tauri::AppHandle, provider: &str, assistant: bool) -> 
         base.push("development");
     }
     Ok(base.join("agent-workers"))
+}
+
+/// Build has started. This also ends what older versions left running.
+pub fn claim_workers(app: &tauri::AppHandle) {
+    for provider in ["codex", "claude"] {
+        if let Ok(base) = worker_directory(app, provider, false) {
+            if base.is_dir() { let _ = crate::agent_worker::claim(&base); }
+        }
+    }
 }
 
 fn bind_worker(app: &tauri::AppHandle, client: &Client, session: &str) -> Result<(), String> {

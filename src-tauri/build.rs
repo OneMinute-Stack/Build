@@ -45,6 +45,8 @@ fn main() {
             "shortcut_context",
             "browser_action",
             "browser_layout",
+            "browser_clear",
+            "browser_show_download",
             "browser_preview",
             "git_repositories",
             "git_status",

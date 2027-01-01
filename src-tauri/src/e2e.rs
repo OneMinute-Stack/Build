@@ -179,14 +179,10 @@ async fn serve(app: AppHandle, stream: TcpStream, token: String) {
 // Background WebView2 windows need real focus events for blur handlers. Its
 // native editor also receives input through EditContext, not a textarea.
 #[cfg(windows)]
-async fn webview_input(view: tauri::Webview, input: Option<&str>) -> Result<Value, String> {
+async fn devtools(view: tauri::Webview, method: &'static str, params: Value) -> Result<Value, String> {
     use webview2_com::CallDevToolsProtocolMethodCompletedHandler;
     use windows_core::HSTRING;
 
-    let (method, params) = match input {
-        Some(text) => ("Input.insertText", json!({ "text": text })),
-        None => ("Emulation.setFocusEmulationEnabled", json!({ "enabled": true })),
-    };
     let (send, receive) = oneshot::channel();
     view.with_webview(move |platform| unsafe {
         let done = CallDevToolsProtocolMethodCompletedHandler::create(Box::new(move |result, _| {
@@ -212,9 +208,12 @@ async fn run(app: &AppHandle, method: &str, params: &Value) -> Result<Value, Str
     let text = |error: tauri::Error| error.to_string();
     match method {
         #[cfg(windows)]
-        "focusEmulation" => webview_input(view()?, None).await,
+        "focusEmulation" => devtools(view()?, "Emulation.setFocusEmulationEnabled", json!({ "enabled": true })).await,
         #[cfg(windows)]
-        "insertText" => webview_input(view()?, Some(params["text"].as_str().ok_or("Missing text")?)).await,
+        "insertText" => devtools(view()?, "Input.insertText", json!({ "text": params["text"].as_str().ok_or("Missing text")? })).await,
+        // Runs as if the user had clicked.
+        #[cfg(windows)]
+        "gesture" => devtools(view()?, "Runtime.evaluate", json!({ "expression": params["script"].as_str().ok_or("Missing script")?, "userGesture": true })).await,
         "webviews" => Ok(app
             .webviews()
             .values()
@@ -316,6 +315,10 @@ pub mod native_ui {
         let shown = json!({ "kind": "confirm", "title": question.title, "message": question.message, "accept": question.accept, "warning": question.warning });
         ask(shown).await == true
     }
+    #[cfg(target_os = "macos")]
+    pub async fn tell(_: &AppHandle, _: &tauri::Window, title: &str, message: String) {
+        ask(json!({ "kind": "message", "title": title, "message": message })).await;
+    }
     pub fn report(_: &AppHandle, title: &str, message: String) {
         let shown = json!({ "kind": "message", "title": title, "message": message });
         tauri::async_runtime::spawn(ask(shown));
@@ -348,6 +351,13 @@ pub mod native_ui {
     /// Replaces the opener plugin, so links never reach a real browser.
     pub fn opener() -> impl tauri::plugin::Plugin<tauri::Wry> {
         tauri::plugin::Builder::<tauri::Wry>::new("opener")
+            // The real one does this on every page, also on websites.
+            .js_init_script(r#"window.addEventListener('click', event => {
+                const link = event.composedPath().find(node => node.nodeName === 'A');
+                if (event.defaultPrevented || link?.target !== '_blank') return;
+                event.preventDefault();
+                window.__TAURI_INTERNALS__.invoke('plugin:opener|open_url', { url: link.href });
+            })"#.to_string())
             .on_window_ready(super::step_back)
             .invoke_handler(|invoke| {
                 let tauri::ipc::InvokeBody::Json(body) = invoke.message.payload() else { return false };

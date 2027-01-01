@@ -57,7 +57,7 @@ It works with **Claude Code** and **Codex** through the accounts you already hav
 
 ### Research
 
-Ask Research AI to search the web or read a YouTube video's captions. It writes up the findings with links to the sources, and you can map out the decision on a canvas beside them.
+Ask Research AI to search the web or read a YouTube video's captions. It writes up the findings with links to the sources, and you can map out the decision on a canvas beside them. Mention a coding chat with `@Context` when your question is about work in progress.
 
 <p align="center">
   <img

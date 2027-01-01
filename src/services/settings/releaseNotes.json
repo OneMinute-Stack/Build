@@ -1,20 +1,42 @@
 {
-  "version": "0.1.4",
+  "version": "0.1.5",
   "highlights": [
     {
-      "icon": "restart",
-      "title": "Updates are recognized right away",
-      "description": "When usage analytics is on, Build reports its new version as soon as it opens after an update, instead of up to a day later."
+      "icon": "browser",
+      "title": "A real browser inside Build",
+      "description": "Stay signed in to websites after you close Build. Sign-in pop-ups open as real tabs, and downloads show up in the browser."
+    },
+    {
+      "icon": "chat",
+      "title": "Research AI works with the Coding Agent",
+      "description": "Ask Research AI to hand over the work. It writes the prompt, starts the coding session and links you to it. Type @ and choose Context to give it a coding chat."
+    },
+    {
+      "icon": "stop",
+      "title": "Agents stop when you close Build",
+      "description": "Codex and Claude finish their current answer, then close about a minute after you quit. Build also closes idle agents that earlier versions left running."
     }
   ],
   "details": [
     {
-      "title": "Once per version",
-      "description": "This adds one small usage report after each update, with the same information as before. Nothing is sent while usage analytics is off."
+      "title": "One Research AI chat",
+      "description": "The conversation stays open when you switch boards. Your earlier conversations from every board are in one list."
     },
     {
-      "title": "No reports from test runs",
-      "description": "Development copies and automated test runs of Build no longer send usage or crash reports."
+      "title": "The right AI on every page",
+      "description": "The chat shortcut, Ctrl+K or ⌘K, now opens Research AI in Research and Design AI in Design. Everywhere else it opens the Coding Agent."
+    },
+    {
+      "title": "Downloads",
+      "description": "Files from websites go to your Downloads folder and never replace a file that is already there."
+    },
+    {
+      "title": "Your logins stay yours",
+      "description": "Pages that agents open for testing never receive your website logins. Sign out of every website in Settings → Privacy & Data."
+    },
+    {
+      "title": "Dev servers",
+      "description": "Servers that an agent started keep running while Build is open, and stop after you quit."
     }
   ]
 }

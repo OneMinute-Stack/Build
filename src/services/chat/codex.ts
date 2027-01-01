@@ -32,9 +32,9 @@ export function codexItem(item: Record<string, any>): AgentItem | null {
   const id = item.id;
   const timestamp = messageTimestamp(item.startedAtMs ?? item.completedAtMs);
   if (!id) return null;
-  // Older Codex threads deliver Build browser results over MCP. Keep
+  // Older Codex threads deliver results of newer Build tools over MCP. Keep
   // screenshots out of the activity text, just as for a dynamic tool call.
-  if (item.type === "mcpToolCall" && item.server === "oneminute_preview" && ["build_browser", "build_device", "build_thread_read"].includes(item.tool)) {
+  if (item.type === "mcpToolCall" && item.server === "oneminute_preview" && /^(?:build_(?:browser|device|thread_read)$|research_)/.test(item.tool)) {
     return codexItem({ ...item, type: "dynamicToolCall", success: !item.error && !item.result?.isError,
       contentItems: item.error ? [{ text: item.error.message }] : item.result?.content });
   }
@@ -83,7 +83,7 @@ export function codexItem(item: Record<string, any>): AgentItem | null {
     };
     case "contextCompaction": return { id, kind: "activity", activity: "compaction", title: "Summarizing earlier context", text: "", status: item.status };
     case "dynamicToolCall": {
-      const titles: Record<string, string> = { build_device: "Build device · " + (item.arguments?.action ?? "test"), build_browser: "Build browser · " + (item.arguments?.action ?? "preview"), build_thread_read: "Reading earlier messages", design_read_canvas: "Read canvas", design_edit_layers: "Edit layers", design_choose_3d_asset: "Choosing how to create a 3D asset", research_youtube_transcript: "Reading YouTube transcript", research_find_evidence: "Checking saved research", research_save_evidence: "Saving research evidence", research_list_artifacts: "Finding research artifacts", research_read_artifact: "Reading research artifact", research_read_project_file: "Reading project knowledge", research_create_board: "Creating research board", research_edit_document: "Updating Document", research_edit_canvas: "Updating Canvas", research_import_image: "Adding image to Canvas" };
+      const titles: Record<string, string> = { build_device: "Build device · " + (item.arguments?.action ?? "test"), build_browser: "Build browser · " + (item.arguments?.action ?? "preview"), build_thread_read: "Reading earlier messages", design_read_canvas: "Read canvas", design_edit_layers: "Edit layers", design_choose_3d_asset: "Choosing how to create a 3D asset", research_youtube_transcript: "Reading YouTube transcript", research_find_evidence: "Checking saved research", research_save_evidence: "Saving research evidence", research_list_artifacts: "Finding research artifacts", research_read_artifact: "Reading research artifact", research_read_project_file: "Reading project knowledge", research_create_board: "Creating research board", research_start_coding_session: "Starting coding session", research_edit_document: "Updating Document", research_edit_canvas: "Updating Canvas", research_import_image: "Adding image to Canvas" };
       const modelSelection = modelSelectionKey(item);
       return {
         id, kind: "activity", activity: item.tool === "design_choose_3d_asset" ? "model" : "tool",

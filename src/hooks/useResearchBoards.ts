@@ -115,7 +115,6 @@ export function useResearchBoards(workspace: string, visible: boolean, layout: R
     try {
       if (!await flush()) return false;
       await deleteBoard(workspace, id);
-      window.dispatchEvent(new CustomEvent("research-board-deleted", { detail: { workspace, boardId: id } }));
       assign(current.current.filter(b => b.id !== id)); dirty.current.delete(id);
       const remaining = openRef.current.filter(item => item !== id);
       setOpenIds(remaining);

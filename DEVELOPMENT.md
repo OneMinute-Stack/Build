@@ -423,11 +423,23 @@ native resume. Stopping one response does not stop other agents.
 
 A small detached transport process owns each provider's stdio connection. Window
 closure, workspace changes, webview reloads, and app restarts detach UI proxies;
-they do not kill running or idle provider workers. Reopening a saved conversation
+they do not interrupt a running turn. Reopening a saved conversation
 reattaches using its original provider/session identity. UI approvals and Build
 artifact tool requests wait for reattachment. Work requiring those UI tools cannot
 finish while Build is closed. OS restarts or provider crashes require a native
 resume from saved history; they cannot preserve a running process.
+
+Nothing stays behind for good (`src-tauri/src/agent_worker/lifetime.rs`). A worker
+without a chat ends one minute after its turn, including the turns of other agents
+it started. Reopening the conversation then resumes it natively in a new worker. Dev
+servers and other commands that the agent left running keep their worker while Build
+is open, and end with it about a minute after Build has quit. A program that the
+agent detached from its own command, for example with `nohup … &`, no longer belongs
+to it and stays. A turn that waits for an answer, or has gone silent, ends after a
+day without a chat. Workers see that Build is open by a lock on `build.lock`,
+which the system releases even after a crash. Workers of Build 0.1.4 and older never
+end by themselves, so Build asks them to when it starts. Busy ones refuse and are
+asked again at the next start.
 
 Workers start lazily. Local endpoints bind only to loopback and require a random
 secret stored in owner-only app data, separate from process arguments. Metadata
@@ -436,9 +448,28 @@ workers. No provider credentials are put in these endpoint files. Explicit delet
 rejects running sessions and shuts down an idle owner before deleting history.
 A conversation has one attached UI owner; independent conversations run concurrently.
 
-Research conversations are associated with a project and board. Minimizing the
-chat or switching views keeps the worker alive. Deleting a board ends its
-associated conversations.
+Research AI is one chat for all boards of a project. Opening, closing or deleting
+a board never changes or ends a conversation. Each message remembers the board
+that was open when it was sent, and the tools report that one as the active board.
+Minimizing the chat or switching views keeps the worker alive. Versions up to
+0.1.4 kept separate conversations per board. Those are in the same list, and their
+saved `boardId` or `board` is only kept so that those versions still find them.
+
+Research AI can start a coding session with `research_start_coding_session`, but only
+when the user asks for it. The tool works only during a turn, and its `request` must
+quote the user's latest message. The session runs in the background with the model and
+permissions of any new coding chat, and the answer links to it (`#coding/<provider>/<id>`).
+A new coding session has not seen the research conversation, so the prompt carries
+everything it needs.
+
+The user can also add coding chats to a Research AI message with `@Context` or by
+pasting a copied conversation. Listing and reading them needs coding connections, so
+the Coding Agent's chat shares both through `codingChats.ts`, even while it is hidden.
+Nothing is listed before the user opens `@Context`, and nothing is read before the
+message is sent. The model that receives the message writes the summary of a long chat.
+
+Codex fixes a thread's tools when it starts. Research threads from before a tool was
+added get it from a local server when they are resumed (`preview_mcp.rs`).
 
 Codex workers share Build's existing private `CODEX_HOME` and authentication.
 Claude workers use `CLAUDE_CONFIG_DIR` under the application's local data directory
@@ -591,6 +622,29 @@ small deletion marker to prevent later reimport from stale native history.
 
 Custom tools use the experimental app-server dynamic-tools protocol, validated
 against Codex CLI 0.172.0.
+
+### Browser
+
+The Browser tab uses the engine of the system: WebKit on macOS and Linux, WebView2 on
+Windows. Tabs of the user share one profile that is kept after Build quits
+(`browser_profile.rs`). It is separate from the storage of Build's own interface.
+**Settings > Privacy & Data > Clear website data** signs out everywhere. macOS 13 cannot
+keep a separate profile, so its tabs stay private.
+
+- **Agent previews never use that profile.** Their tab IDs start with `preview-`, and each
+  has a private storage, no pop-ups, no downloads and no device access. An end-to-end test
+  fails if an agent's request carries a cookie of the user.
+- **Identity.** On macOS, a web view does not name its browser, and Google then answers
+  with a reduced page and old results. Build sends what the installed Safari sends.
+  Claiming an old Safari version brings the reduced page back.
+- **Tabs opened by websites** (`browser_opened.rs`) stay connected to their opener, because
+  sign-in windows report back through `window.opener` and close themselves.
+- **Injected helpers.** The dialog and opener plugins add scripts to every page that replace
+  `confirm()` and capture links to new tabs. `browser_guard.js` keeps them out of websites.
+  The boundary plugin that adds it must stay registered before those plugins.
+- **Downloads** go to the Downloads folder without replacing files. macOS gets the
+  quarantine mark, so Gatekeeper checks downloaded programs.
+- **Camera and microphone** are decided by the user for each website, in the system's prompt.
 
 ## Validation
 

@@ -15,6 +15,7 @@ import { Choice, Group, Row, Select, SettingsContext, Switch, Toggle } from "./C
 import { useCrashReports, useTelemetryPreference } from "../../hooks/useReportSetting";
 import { clearModelCache } from "../../services/chat/models";
 import { clearRecentProjects } from "../../hooks/useRecentProjects";
+import { clearWebsiteData } from "../../services/browser";
 import { clearBrowserHistory } from "../../services/browserHistory";
 import bolt from "../../assets/brand-bolt.svg";
 
@@ -170,14 +171,15 @@ export function PermissionSettings() {
     <p>These choices apply when a provider asks Build for approval. Commands that run without a prompt are governed by the provider’s sandbox.</p>
   </>;
 }
-function Action({ label, run, confirm = false }: { label: string; run: () => void; confirm?: boolean }) {
+function Action({ label, run, confirm = false }: { label: string; run: () => unknown; confirm?: boolean }) {
   const [status, setStatus] = useState("");
-  function perform() {
-    try { run(); setStatus("Done"); } catch { setStatus("Couldn’t complete this action"); }
+  async function perform() {
+    // Most actions finish at once. Others say that they are working.
+    try { const work = run(); if (work instanceof Promise) setStatus("Working…"); await work; setStatus("Done"); } catch { setStatus("Couldn’t complete this action"); }
   }
   return <div className="pref-actions">
-    {status === "confirm" ? <><button className="pref-action" onClick={() => setStatus("")}>Cancel</button><button className="pref-action pref-danger" onClick={perform}>Confirm</button></> : <>
-      {status && <span role="status">{status}</span>}<button className="pref-action" onClick={() => confirm ? setStatus("confirm") : perform()}>{label}</button>
+    {status === "confirm" ? <><button className="pref-action" onClick={() => setStatus("")}>Cancel</button><button className="pref-action pref-danger" onClick={() => void perform()}>Confirm</button></> : <>
+      {status && <span role="status">{status}</span>}<button className="pref-action" disabled={status === "Working…"} onClick={() => confirm ? setStatus("confirm") : void perform()}>{label}</button>
     </>}
   </div>;
 }
@@ -204,6 +206,7 @@ export function PrivacySettings({ onHistory }: { onHistory: () => void }) {
       <Toggle title="Remember recent projects" field="rememberProjects" description="Add opened projects to the recent list on this device." />
       <Row title="Recent projects" description="Remove saved shortcuts. Project files stay in place."><Action label="Clear list" run={clearRecentProjects} confirm /></Row>
       <Row title="Browser activity" description="Remove recently visited sites from Build’s browser home."><Action label="Clear activity" run={clearBrowserHistory} confirm /></Row>
+      {isTauri() && <Row title="Website data" description="Sign out of every website in Build’s browser and delete its cookies and saved data. Downloaded files stay in place."><Action label="Clear website data" run={clearWebsiteData} confirm /></Row>}
     </Group>
     <Group title="Conversation history"><Row title="Coding chats" description="Review saved conversations or delete individual sessions from chat history."><button className="pref-action" onClick={onHistory}>Manage chats</button></Row></Group>
     <Group title="Telemetry"><Row title="Usage analytics" description="Share a random installation ID, operating system, Build version, the date analytics was enabled and daily active time. No chats, code, files, audio or account details. Pauses in the background and after one minute without interaction. Turning off clears unsent analytics on this device."><Switch label="Usage analytics" checked={analytics.value} disabled={!analytics.ready || analytics.saving} onChange={value => void analytics.change(value)} /></Row>

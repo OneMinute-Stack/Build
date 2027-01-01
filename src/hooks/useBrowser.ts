@@ -2,13 +2,14 @@ import { moveTabBefore } from "../services/tabNavigation";
 import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from "react";
 import { isTauri } from "@tauri-apps/api/core";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
-import { browserAction, browserAddress, browserLayout, newBrowserTab, type BrowserTab, type BrowserUpdate, type BrowserCitationRequest, type BrowserCitationUpdate } from "../services/browser";
+import { browserAction, browserAddress, browserLayout, newBrowserTab, type BrowserTab, type BrowserDownload, type BrowserOpened, type BrowserUpdate, type BrowserCitationRequest, type BrowserCitationUpdate } from "../services/browser";
 
 import type { PreviewController } from "../services/browserPreview";
 import { useBrowserHistory } from "./useBrowserHistory";
 import { useNativeShortcuts } from "./useNativeShortcuts";
 import { addBrowserShortcut, browserShortcut, websiteUrl } from "../services/browserShortcuts";
 
+const insertAfter = (tabs: BrowserTab[], id: string, tab: BrowserTab) => tabs.flatMap(item => item.id === id ? [item, tab] : [item]);
 const loadTimeout = "This page took too long to load. Reload to try again.";
 
 export function useBrowser(visible: boolean, citation?: BrowserCitationRequest, onCitationClosed?: (requestId: string, returnToSource: boolean) => void, light = false, preview?: Ref<PreviewController>) {
@@ -17,6 +18,7 @@ export function useBrowser(visible: boolean, citation?: BrowserCitationRequest, 
   const [selected, setActive] = useState(tabs[0].id);
   const active = tabs.some(tab => tab.id === selected) ? selected : tabs[0].id;
   const [shortcutNotice, setShortcutNotice] = useState("");
+  const [downloads, setDownloads] = useState<BrowserDownload[]>([]);
   const surface = useRef<HTMLDivElement>(null);
   const current = useRef({ tabs, active, visible, light });
   current.current = { tabs, active, visible, light };
@@ -108,6 +110,7 @@ export function useBrowser(visible: boolean, citation?: BrowserCitationRequest, 
         url: payload.url ?? tab.url, title: payload.title || returned || tab.title,
         previous: payload.url || payload.title ? undefined : tab.previous,
         forwardFromHome: payload.url ? false : tab.forwardFromHome,
+        empty: tab.empty && !payload.loading,
         loadId: payload.loading && !tab.loading ? tab.loadId + 1 : tab.loadId,
         loading: payload.loading ?? tab.loading,
         error: payload.error ?? (payload.loading ? "" : tab.error),
@@ -119,6 +122,27 @@ export function useBrowser(visible: boolean, citation?: BrowserCitationRequest, 
     const unlistenCitation = isTauri() ? getCurrentWebview().listen<BrowserCitationUpdate>("browser-citation", ({ payload }) => {
       if (!mounted.current || citations.current.get(payload.id) !== payload.requestId) return;
       setTabs(tabs => tabs.map(tab => tab.id === payload.id ? { ...tab, notice: payload.message } : tab));
+    }) : Promise.resolve(() => {});
+    const unlistenOpened = isTauri() ? getCurrentWebview().listen<BrowserOpened>("browser-opened", ({ payload }) => {
+      const { tabs, active } = current.current;
+      // Its page exists already. Nobody would close it if the tab is gone.
+      if (!mounted.current || !tabs.some(tab => tab.id === payload.opener)) { void browserAction(payload.id, "close").catch(() => {}); return; }
+      const loading = /^https?:/.test(payload.url);
+      const tab: BrowserTab = { ...newBrowserTab(), ...payload, title: loading ? new URL(payload.url).hostname : "New tab", loading, empty: true };
+      owned.current.add(tab.id);
+      // The page reports to this tab before React renders it.
+      current.current = { ...current.current, tabs: insertAfter(tabs, payload.opener, tab) };
+      setTabs(tabs => insertAfter(tabs, payload.opener, tab));
+      if (active === payload.opener) setActive(tab.id);
+    }) : Promise.resolve(() => {});
+    const unlistenClosed = isTauri() ? getCurrentWebview().listen<{ id: string }>("browser-closed", ({ payload }) => {
+      if (mounted.current) closeOpened(payload.id);
+    }) : Promise.resolve(() => {});
+    const unlistenDownload = isTauri() ? getCurrentWebview().listen<BrowserDownload>("browser-download", ({ payload }) => {
+      if (!mounted.current) return;
+      setDownloads(items => [payload, ...items.filter(item => item.key !== payload.key)].slice(0, 3));
+      // A link that opened a new tab only to download a file leaves nothing in it.
+      if (payload.state !== "started" && current.current.tabs.find(tab => tab.id === payload.id)?.empty) closeOpened(payload.id);
     }) : Promise.resolve(() => {});
     let noticeTimer: ReturnType<typeof setTimeout>;
     const unlistenShortcut = isTauri() ? getCurrentWebview().listen<{ id: string; url: string }>("browser-add-shortcut", ({ payload }) => {
@@ -132,12 +156,11 @@ export function useBrowser(visible: boolean, citation?: BrowserCitationRequest, 
       clearTimeout(noticeTimer);
       noticeTimer = setTimeout(() => setShortcutNotice(""), 2200);
     }) : Promise.resolve(() => {});
-    eventsReady.current = Promise.all([unlisten, unlistenCitation, unlistenShortcut]).then(() => {});
+    const listeners = [unlisten, unlistenCitation, unlistenShortcut, unlistenOpened, unlistenClosed, unlistenDownload];
+    eventsReady.current = Promise.all(listeners).then(() => {});
     return () => {
       mounted.current = false;
-      void unlisten.then(stop => stop());
-      void unlistenCitation.then(stop => stop());
-      void unlistenShortcut.then(stop => stop());
+      for (const listener of listeners) void listener.then(stop => stop());
       clearTimeout(noticeTimer);
       for (const id of ids) void browserAction(id, "close").catch(() => {});
       ids.clear();
@@ -254,6 +277,15 @@ export function useBrowser(visible: boolean, citation?: BrowserCitationRequest, 
     closeSite(id);
     if (origin) onCitationClosed?.(origin, state.visible && state.active === id);
   }
+  /** Only a website's own tabs may close themselves. Return to the page behind them. */
+  function closeOpened(id: string) {
+    const { tabs, active } = current.current;
+    const opener = tabs.find(tab => tab.id === id)?.opener;
+    if (!opener) return;
+    close(id);
+    if (active === id && tabs.some(tab => tab.id === opener)) setActive(opener);
+  }
+  const dismissDownload = (key: number) => setDownloads(items => items.filter(item => item.key !== key));
   function closeSite(id: string) {
     void browserAction(id, "close").then(() => owned.current.delete(id)).catch(error => {
       if (mounted.current) setTabs(tabs => tabs.map(tab => tab.id === current.current.active ? { ...tab, error: `Could not close the website: ${String(error)}` } : tab));
@@ -273,5 +305,5 @@ export function useBrowser(visible: boolean, citation?: BrowserCitationRequest, 
     catch (error) { if (mounted.current) setTabs(tabs => tabs.map(tab => tab.id === id ? { ...tab, loading: false, error: String(error) } : tab)); }
   }
   const dismissNotice = () => setTabs(tabs => tabs.map(tab => tab.id === current.current.active ? { ...tab, notice: undefined } : tab));
-  return { dismissNotice, shortcutNotice, activities: history.activities, removeActivity: history.remove, tabs, active, tab: tabs.find(tab => tab.id === active)!, surface, select: setActive, reorder, add, close, navigate, action };
+  return { dismissNotice, downloads, dismissDownload, shortcutNotice, activities: history.activities, removeActivity: history.remove, tabs, active, tab: tabs.find(tab => tab.id === active)!, surface, select: setActive, reorder, add, close, navigate, action };
 }

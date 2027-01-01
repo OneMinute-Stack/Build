@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { go, journey, tab } from '../lib/journey.mjs';
-import { ask, asked, button, message, staysResponsive } from '../lib/chat.mjs';
+import { ask, asked, assistant, button, codingChat, message, staysResponsive } from '../lib/chat.mjs';
+import { mod } from '../lib/page.mjs';
 
 async function designTool(main, name) {
   if (await main.count(button(name))) return main.click(button(name));
@@ -72,6 +73,29 @@ journey('Design', { git: true }, step => {
     await main.gone({ ...button('Home page'), within: list });
     await main.until(() => !saved(project).some(design => design.name === 'Home page'), 'its file to be deleted');
     await main.click({ ...button('Default'), within: list });
+  });
+  step('opens Design AI with the chat shortcut, not the Coding Agent', async ({ app, main }) => {
+    const ai = assistant('Design AI');
+    await main.press('k', mod);
+    await main.see(ai);
+    assert.equal(await main.count(codingChat), 0);
+    await main.press('k', mod);
+    await main.gone(ai);
+    // Design AI needs a canvas, so a closed one opens again.
+    await main.click(button('Close Default'));
+    await main.gone(canvas);
+    await main.press('k', mod);
+    await main.see(ai);
+    await main.see(canvas);
+    await main.press('k', mod);
+    await main.gone(ai);
+    // The Coding Agent stays within reach.
+    await app.shortcut('command-palette');
+    await main.see({ role: 'option', name: /^Toggle Design AI/ });
+    await main.click({ role: 'option', name: /^Toggle Coding Agents/ });
+    await main.see(codingChat);
+    await main.click(button('Toggle right sidebar'));
+    await main.gone(codingChat);
   });
   step('lets Design AI draw a screen the user can keep editing', async ({ main, agents, project }) => {
     await main.click(button('Ask Design AI'));

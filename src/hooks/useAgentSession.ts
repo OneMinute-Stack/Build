@@ -6,13 +6,14 @@ import { runDelegation, type Delegation } from "../services/chat/delegation";
 import { createAgentSession, type AgentToolHandler } from "../services/chat/session";
 import { codingThreads, codingTranscript, foreignHistory, latestProvider, otherProvider, providerName } from "../services/chat/codingThreads";
 import { createHandoff, hasNews } from "../services/chat/conversationHistory";
-import { conversationReferences } from "../services/chat/conversationReference";
+import { conversationReferences, type LoadConversations } from "../services/chat/conversationReference";
 import type { Attachment, Conversation, Provider, TurnSettings } from "../services/chat/native";
 
 type Session = ReturnType<typeof createAgentSession>;
 
 // Navigation selects a session; it never disposes another conversation's worker.
-export function useAgentSession(workspace: string, provider: Provider, onFilesChanged: () => void, visible = true, profile: "coding" | "research" | "design" = "coding", onToolCall?: AgentToolHandler, boardId?: string, designId?: string) {
+// Research AI is one chat for all boards: `boardId` only tells it which one is open.
+export function useAgentSession(workspace: string, provider: Provider, onFilesChanged: () => void, visible = true, profile: "coding" | "research" | "design" = "coding", onToolCall?: AgentToolHandler, boardId?: string, designId?: string, readCodingChats?: LoadConversations) {
   const threads = useMemo(() => profile === "coding" ? codingThreads(workspace) : undefined, [workspace, profile]);
   const pool = useRef(new Map<string, Session[]>());
   const partners = useRef(new WeakMap<Session, Session>());
@@ -32,17 +33,17 @@ export function useAgentSession(workspace: string, provider: Provider, onFilesCh
       half.setPeer(undefined);
     }
   }
-  const key = JSON.stringify([workspace, provider, profile, boardId, designId]);
+  const key = JSON.stringify([workspace, provider, profile, designId]);
   const navigation = useRef(0);
   const selected = useRef(new Map<string, ReturnType<typeof createAgentSession>>());
   const [selection, select] = useState<{ key: string; session: ReturnType<typeof createAgentSession> }>();
   const groups = useMemo(() => (["codex", "claude"] as const).map(owner => {
-    const groupKey = JSON.stringify([workspace, owner, profile, boardId]);
+    const groupKey = JSON.stringify([workspace, owner, profile]);
     let entries = pool.current.get(groupKey);
     // Consolidate existing canvas pools during a live UI update without
     // disconnecting their workers or losing the selected conversations.
     for (const [previousKey, previous] of pool.current) {
-      if (previousKey === groupKey || JSON.stringify(JSON.parse(previousKey).slice(0, 4)) !== groupKey) continue;
+      if (previousKey === groupKey || JSON.stringify(JSON.parse(previousKey).slice(0, 3)) !== groupKey) continue;
       if (!selected.current.has(previousKey) && previous[1]) selected.current.set(previousKey, previous[1]);
       if (!entries) entries = previous;
       else {
@@ -58,14 +59,14 @@ export function useAgentSession(workspace: string, provider: Provider, onFilesCh
     }
     pool.current.set(groupKey, entries);
     return { provider: owner, entries };
-  }), [workspace, profile, boardId]);
+  }), [workspace, profile]);
   // Picked chats are read on the listing connections, which never own one.
   const references = useMemo(() => threads && conversationReferences(workspace, threads,
     owner => groups.find(group => group.provider === owner)!.entries[0].connect()), [workspace, threads, groups]);
-  for (const group of groups) group.entries[0].history.load = references;
+  for (const group of groups) group.entries[0].history.load = references ?? readCodingChats;
   // Design history and native ownership are project-wide. Only the selected
   // conversation/composer is canvas-specific; reopening a chat reuses its owner.
-  const selectionKey = (owner: Provider) => JSON.stringify([workspace, owner, profile, boardId, designId]);
+  const selectionKey = (owner: Provider) => JSON.stringify([workspace, owner, profile, designId]);
   for (const group of groups) {
     const targetKey = selectionKey(group.provider);
     if (!selected.current.has(targetKey)) {
@@ -79,7 +80,7 @@ export function useAgentSession(workspace: string, provider: Provider, onFilesCh
   const partner = threads && partners.current.get(session);
   // Hiding the chat panel keeps the same conversation selected for browser testing.
   for (const group of groups) for (const entry of group.entries) {
-    entry.updateCallbacks(onFilesChanged, onToolCall, entry === session || entry === partner);
+    entry.updateCallbacks(onFilesChanged, onToolCall, entry === session || entry === partner, boardId);
   }
   const peer = useSyncExternalStore(partner?.subscribe ?? session.subscribe, partner?.getSnapshot ?? session.getSnapshot);
   const other = otherProvider(provider);
@@ -89,7 +90,7 @@ export function useAgentSession(workspace: string, provider: Provider, onFilesCh
   // Highlight the requested row while its native history is still loading.
   const opening = !state.sessionId && !!session.identity() && state.working;
   const currentId = thread?.[last] ?? (opening ? session.identity() : last === provider ? state.sessionId : peer.sessionId) ?? null;
-  const draftScope = JSON.stringify([workspace, profile, boardId, designId]);
+  const draftScope = JSON.stringify([workspace, profile, designId]);
   // Design and research keep the previous session as context until the
   // first message on a manually selected provider is accepted.
   const continuing = !threads && state.contextSessionId && state.contextSessionId !== state.sessionId;
@@ -162,20 +163,6 @@ export function useAgentSession(workspace: string, provider: Provider, onFilesCh
     window.addEventListener("build-agent-auth-changed", refresh);
     return () => window.removeEventListener("build-agent-auth-changed", refresh);
   }, [loadHistory, visible]);
-  useEffect(() => {
-    const deleted = (event: Event) => {
-      const detail = (event as CustomEvent<{ workspace: string; boardId: string }>).detail;
-      if (detail.workspace !== workspace || profile !== "research") return;
-      for (const owner of ["codex", "claude"]) {
-        const removedKey = JSON.stringify([workspace, owner, profile, detail.boardId]);
-        for (const entry of pool.current.get(removedKey) ?? []) entry.dispose();
-        pool.current.delete(removedKey);
-        selected.current.delete(JSON.stringify([workspace, owner, profile, detail.boardId, undefined]));
-      }
-    };
-    window.addEventListener("research-board-deleted", deleted);
-    return () => window.removeEventListener("research-board-deleted", deleted);
-  }, [workspace, profile]);
   const lifetime = useRef(0);
   useEffect(() => {
     const epoch = ++lifetime.current;
@@ -254,6 +241,30 @@ export function useAgentSession(workspace: string, provider: Provider, onFilesCh
       threads.link(owner === "claude" ? id : source, owner === "codex" ? id : source, { provider: owner, turn, client });
       target.history.notify();
     }, undefined, createHandoff(from, threads));
+  }
+  // Starts a conversation in the background. The one on screen stays selected.
+  async function start(text: string, settings: TurnSettings, owner: Provider, signal: AbortSignal) {
+    signal.throwIfAborted();
+    const { entries } = groups.find(group => group.provider === owner)!;
+    const { history } = entries[0];
+    const target = createAgentSession(workspace, owner, onFilesChanged, profile, onToolCall, boardId, designId, history);
+    target.updateCallbacks(onFilesChanged, onToolCall, false, boardId);
+    target.setFullAccess(access.grants[owner]);
+    entries.push(target);
+    const cancel = () => void target.actions.stop();
+    signal.addEventListener("abort", cancel, { once: true });
+    const sent = await target.actions.send(text, [], settings);
+    signal.removeEventListener("abort", cancel);
+    const id = target.identity();
+    if (sent && id) {
+      history.notify();
+      return id;
+    }
+    const { error } = target.getSnapshot();
+    entries.splice(entries.indexOf(target), 1);
+    void target.dispose();
+    signal.throwIfAborted();
+    throw new Error(error || "The coding session could not start.");
   }
   function ownerFor(id: string, targetProvider: Provider) {
     const group = groups.find(group => group.provider === targetProvider)!;
@@ -348,7 +359,7 @@ export function useAgentSession(workspace: string, provider: Provider, onFilesCh
   // A sequential handoff can leave only the other provider running. In a
   // parallel test, address the selected provider, never broadcast the prompt.
   const followPeer = !state.busy && partner && peer.busy;
-  return { ...state, ...session.actions, ...combined, access, loadHistory, opening, newChat, switchProvider, resume, deleteConversation,
+  return { ...state, ...session.actions, ...combined, access, references, loadHistory, opening, newChat, start, switchProvider, resume, deleteConversation,
     followUpProvider: followPeer ? other : provider,
     canFollowUp: followPeer ? peer.canFollowUp : state.canFollowUp,
     sendFollowUp: followPeer ? partner.actions.sendFollowUp : session.actions.sendFollowUp,

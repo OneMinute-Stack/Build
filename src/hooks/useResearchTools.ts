@@ -3,13 +3,22 @@ import { invoke } from '@tauri-apps/api/core';
 import { artifactRevision, integer, readArtifact, record, spliceDocument, text, type ArtifactStore, type ResearchToolHandler } from '../services/researchAI/artifacts';
 import type { ResearchBoard } from '../services/research';
 import { templateReference } from '../services/researchAI/templateReference';
+import { askedByUser, codingSessionUrl, startCodingTool, type StartCodingSession } from '../services/researchAI/codingSession';
 
-export function useResearchTools(workspace: string, store: ArtifactStore, ready: boolean): ResearchToolHandler {
+export function useResearchTools(workspace: string, store: ArtifactStore, ready: boolean, startCodingSession: StartCodingSession): ResearchToolHandler {
   const current = useRef({ store, ready }); current.current = { store, ready };
   return async (name, value, context) => {
     const args = record(value), state = current.current;
-    const check = () => { context.signal.throwIfAborted(); if (!state.ready) throw new Error('Research boards are still loading.'); if (context.boardId && !state.store.getBoards().some(board => board.id === context.boardId)) throw new Error('This conversation’s board was deleted.'); };
+    const check = () => { context.signal.throwIfAborted(); if (!state.ready) throw new Error('Research boards are still loading.'); };
     check();
+    if (name === startCodingTool) {
+      const prompt = text(args.prompt, 30000).trim(), agent = args.agent;
+      if (!prompt) throw new Error('The Coding Agent needs a complete prompt.');
+      if (agent !== undefined && agent !== 'codex' && agent !== 'claude') throw new Error('Choose codex or claude, or omit agent.');
+      if (!askedByUser(text(args.request, 500), context.userText)) throw new Error('Not sent. Only the user can ask for a coding session. Set request to the exact words of their latest message that ask for it. If they did not ask, do not call this tool.');
+      const sessionUrl = codingSessionUrl(await startCodingSession(prompt, agent, context.signal));
+      return { started: true, sessionUrl, instruction: `The Coding Agent is working in its own session. Tell the user in one or two short sentences that you sent it, and add this exact Markdown link: [Open the coding session](${sessionUrl}). Do not repeat the prompt or ask the user to copy it. You cannot see the progress or the result, and the session may ask the user for approvals. For changes to the same work, the user continues in that session.` };
+    }
     if (name === 'research_youtube_transcript') {
       const result = await invoke(name, { workspace, url: text(args.url, 2000), language: args.language === undefined ? undefined : text(args.language, 35) || undefined,
         offset: integer(args.offset), limit: integer(args.limit, 100, 200), query: args.query === undefined ? undefined : text(args.query, 300) });
@@ -27,7 +36,7 @@ export function useResearchTools(workspace: string, store: ArtifactStore, ready:
       const boards = args.templatesOnly === true ? await invoke<ResearchBoard[]>('research_list', { workspace, hydrateImages: false, templatesOnly: true }) : state.store.getBoards().filter(board => board.kind !== 'references' && board.kind !== 'template');
       check();
       const offset = integer(args.offset), page = boards.slice(offset, offset + 50);
-      return { activeBoardId: context.boardId ?? state.store.active(), templates: args.templatesOnly === true, boards: page.map(({ id, name }) => ({ id, name })), nextOffset: offset + page.length < boards.length ? offset + page.length : null };
+      return { activeBoardId: state.store.getBoards().find(board => board.id === context.boardId)?.id ?? state.store.active(), templates: args.templatesOnly === true, boards: page.map(({ id, name }) => ({ id, name })), nextOffset: offset + page.length < boards.length ? offset + page.length : null };
     }
     if (name === 'research_read_project_file') {
       const path = text(args.path, 1000);
