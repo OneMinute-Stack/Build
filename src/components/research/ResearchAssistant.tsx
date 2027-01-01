@@ -8,7 +8,7 @@ import "./ResearchWorkspace.css";
 
 const ResearchChatWindow = lazy(() => import("./ResearchChatWindow"));
 
-// The window stays mounted; its session hook keeps a separate pool for each board.
+// The window stays mounted, so opening another board never changes the chat.
 export default function ResearchAssistant({ chat, visible, buttonContainer, open, onOpenChange, kind = "research" }: {
   kind?: "research" | "design"; chat: ResearchChatOptions; visible: boolean; buttonContainer: HTMLElement | null;
   open: boolean; onOpenChange: (open: boolean) => void;

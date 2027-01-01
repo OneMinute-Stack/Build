@@ -27,11 +27,10 @@ let starting = false;
 let lastTurn;
 let turnAbort;
 const profile = process.env.BUILD_CLAUDE_PROFILE || 'coding';
-const board = process.env.BUILD_CLAUDE_BOARD || null;
 if (!['coding', 'research', 'design'].includes(profile)) throw new Error('Unsupported Build workflow.');
 const assistant = profile !== 'coding';
 const modes = assistant ? [profile, 'implement'] : ['default', 'plan', 'acceptEdits', 'verify', 'full'];
-const scope = sessionScope(join(process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude'), 'build-sessions'), cwd, profile, board);
+const scope = sessionScope(join(process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude'), 'build-sessions'), cwd, profile);
 
 if (!isAbsolute(process.env.BUILD_CLAUDE_EXECUTABLE ?? '')) {
   throw new Error('Connect Claude Code in Build to install its native executable.');
@@ -73,7 +72,7 @@ function ask(method, params, signal) {
 }
 async function dispatch(method, params) {
   switch (method) {
-    case 'initialize': return { profile, board, modes, claudeRuntime: process.env.BUILD_CLAUDE_RUNTIME, supportsSteer: true, supportsFastMode: true, supportsBrowser: true, supportsHistory: true, supportsTurnResult: true };
+    case 'initialize': return { profile, modes, claudeRuntime: process.env.BUILD_CLAUDE_RUNTIME, supportsSteer: true, supportsFastMode: true, supportsBrowser: true, supportsHistory: true, supportsTurnResult: true };
     case 'sessions/list':
       return sessionPage(listSessions, cwd, params.cursor, scope.matches);
     case 'session/read':

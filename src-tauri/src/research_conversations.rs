@@ -108,6 +108,7 @@ pub struct ArchiveSummary {
     kind: String,
     id: String,
     pub thread: Value,
+    /// Earlier versions kept one conversation per board. They still read this copy.
     board_id: Option<String>,
     #[serde(default)]
     pub native_deleted: bool,
@@ -125,33 +126,15 @@ fn summary(root: &str, id: &str) -> Result<ArchiveSummary, String> {
     Ok(archive)
 }
 
-pub fn require_board(root: &str, id: &str, board: Option<&str>) -> Result<ArchiveSummary, String> {
+pub fn require(root: &str, id: &str) -> Result<ArchiveSummary, String> {
     if deleted(root, id)? { return Err("This conversation was deleted.".into()); }
-    let archive = summary(root, id)?;
-    if archive.board_id.as_deref() != board {
-        return Err("This conversation belongs to another research board.".into());
-    }
-    Ok(archive)
+    summary(root, id)
 }
 pub fn mark_native_deleted(root: &str, id: &str) -> Result<(), String> {
     let path = destination(root, id)?;
     let lock = file_lock(&path); let _guard = lock.lock().unwrap();
     let mut archive = read(root, id)?;
     archive["nativeDeleted"] = json!(true);
-    write(&path, &archive)
-}
-
-pub fn bind_board(root: &str, id: &str, board: Option<&str>) -> Result<(), String> {
-    if let Some(board) = board { valid_id(board)?; }
-    let path = destination(root, id)?;
-    let lock = file_lock(&path); let _guard = lock.lock().unwrap();
-    if deleted(root, id)? { return Err("This conversation was deleted.".into()); }
-    let mut archive = read(root, id)?;
-    if archive["boardId"].as_str().is_some_and(|previous| Some(previous) != board) {
-        return Err("This conversation already belongs to another board.".into());
-    }
-    if archive["boardId"].as_str() == board { return Ok(()); }
-    archive["boardId"] = json!(board);
     write(&path, &archive)
 }
 
@@ -271,21 +254,20 @@ impl HistoryIndex {
             let meta = regular(&folder.join(format!("{id}.json")))?;
             let modified = meta.modified().map_err(|e| e.to_string())?;
             if self.entries.get(&id).is_some_and(|(stamp, size, _)| *stamp == modified && *size == meta.len()) { continue; }
-            let archive = summary(root, &id)?;
-            let thread = archive.thread;
+            let thread = summary(root, &id)?.thread;
             let row = json!({"id":id, "name":thread["name"], "preview":thread["preview"],
-                "updatedAt":thread["updatedAt"], "threadSource":thread["threadSource"], "boardId":archive.board_id});
+                "updatedAt":thread["updatedAt"], "threadSource":thread["threadSource"]});
             self.entries.insert(id, (modified, meta.len(), row));
         }
         Ok(())
     }
 
-    pub fn page(&self, profile: crate::agent_profile::AgentProfile, board: Option<&str>,
+    pub fn page(&self, profile: crate::agent_profile::AgentProfile,
         mut cursor: HistoryCursor, oldest_native: Option<i64>, limit: usize) -> Result<Value, String> {
         // Keyset pagination keeps the boundary stable when another chat is created.
         let mut page = std::collections::BTreeMap::new();
         for (id, (_, _, thread)) in &self.entries {
-            if thread["boardId"].as_str() != board || !profile.matches(thread) { continue; }
+            if !profile.matches(thread) { continue; }
             let key = (thread["updatedAt"].as_i64().unwrap_or(0), id.clone());
             // Defer the boundary timestamp until all native ties have been imported.
             if oldest_native.is_some_and(|floor| key.0 <= floor) { continue; }
@@ -303,14 +285,6 @@ impl HistoryIndex {
     }
 }
 
-/// Board cleanup needs the complete archive list, including off-screen pages.
-pub fn list(root: &str) -> Result<Vec<Value>, String> {
-    let mut index = HistoryIndex::default();
-    index.sync(root, true, Vec::new())?;
-    let mut threads: Vec<_> = index.entries.into_values().map(|(_, _, row)| row).collect();
-    threads.sort_by_key(|t| std::cmp::Reverse(t["updatedAt"].as_i64().unwrap_or(0)));
-    Ok(threads)
-}
 pub fn remove(root: &str, id: &str) -> Result<(), String> {
     let path = destination(root, id)?;
     let lock = file_lock(&path);
@@ -629,17 +603,40 @@ mod tests {
     }
 
     #[test]
-    fn the_project_copy_has_every_record_and_keeps_its_board() {
+    fn the_project_copy_has_every_record() {
         let chat = Chat::new();
         let backup = chat.open();
-        bind_board(&chat.root(), "chat-1", Some("board-1")).unwrap();
         chat.add(json!({"type":"event_msg","payload":{"type":"user_message","message":"Compare “prices”\nplease"}}));
         chat.call("turn-1", "a");
         backup.checkpoint().unwrap();
         let saved = chat.saved();
         assert_eq!(saved["runtime"], json!(chat.native()));
-        assert_eq!(saved["boardId"], "board-1");
         assert_eq!(saved["thread"]["preview"], "Compare “prices”\nplease");
+    }
+
+    #[test]
+    fn chats_from_every_board_of_earlier_versions_are_in_one_list() {
+        let chat = Chat::new();
+        chat.open();
+        let copy = chat.saved();
+        for (id, board) in [("chat-1", json!("board-1")), ("chat-2", json!("board-2")), ("chat-3", Value::Null)] {
+            let mut copy = copy.clone();
+            copy["id"] = json!(id);
+            copy["boardId"] = board;
+            write(&destination(&chat.root(), id).unwrap(), &copy).unwrap();
+        }
+        let mut index = HistoryIndex::default();
+        index.sync(&chat.root(), true, Vec::new()).unwrap();
+        let cursor = HistoryCursor { exhausted: true, ..Default::default() };
+        let page = index.page(crate::agent_profile::AgentProfile::Research, cursor, None, 20).unwrap();
+        let mut ids: Vec<_> = page["data"].as_array().unwrap().iter().map(|row| row["id"].as_str().unwrap()).collect();
+        ids.sort();
+        assert_eq!(ids, ["chat-1", "chat-2", "chat-3"]);
+        assert!(require(&chat.root(), "chat-2").is_ok());
+        // Continuing one keeps what an earlier version needs to find it again.
+        chat.call("turn-1", "a");
+        chat.open();
+        assert_eq!(chat.saved()["boardId"], "board-1");
     }
 
     #[test]

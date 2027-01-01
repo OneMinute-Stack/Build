@@ -367,12 +367,6 @@ fn write_board(dir: &std::path::Path, board: &Value) -> Result<(), String> {
     }
     Ok(())
 }
-pub(crate) fn require_board(app: &tauri::AppHandle, workspace: &str, id: &str) -> Result<PathBuf, String> {
-    valid_id(id)?;
-    let directory = directory(app, workspace)?;
-    if directory.join(format!(".deleted-{id}")).exists() { return Err("This research board was deleted.".into()); }
-    find_board(&directory, id)?.ok_or("Research board not found.".into())
-}
 
 #[tauri::command]
 pub async fn research_delete(
@@ -382,12 +376,9 @@ pub async fn research_delete(
     id: String,
 ) -> Result<(), String> {
     state.with_root(&workspace, |_| Ok(()))?;
-    let root = fs::canonicalize(&workspace).map_err(|e| e.to_string())?.to_string_lossy().into_owned();
-    let _lifecycle = crate::research_conversations::lifecycle(&root).await;
     valid_id(&id)?;
-    let directory = directory(&app, &root)?;
+    let directory = directory(&app, &workspace)?;
     let path = find_board(&directory, &id)?.ok_or("Research board not found.")?;
-    crate::agents::delete_board_conversations(&app, &root, &id).await?;
     write_marker(&directory.join(format!(".deleted-{id}")))?;
     fs::remove_file(path).map_err(|e| e.to_string())
 }

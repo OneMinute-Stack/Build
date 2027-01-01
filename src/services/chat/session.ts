@@ -32,7 +32,7 @@ import type { LoadImageView } from "./native";
 
 export type AgentToolHandler = (name: string, args: unknown, context: ResearchToolContext & PreviewContext) => Promise<unknown>;
 
-// One conversation list per workspace/provider/profile/board pool. Moving
+// One conversation list per workspace/provider/profile pool. Moving
 // between open chats should not discard earlier list pages or copy the list.
 function createHistory() {
   return {
@@ -44,7 +44,10 @@ function createHistory() {
   };
 }
 
-export function createAgentSession(workspace: string, provider: Provider, onFilesChanged: () => void, profile: "coding" | "research" | "design" = "coding", onToolCall?: AgentToolHandler, boardId?: string, designId?: string, history = createHistory()) {
+export function createAgentSession(workspace: string, provider: Provider, onFilesChanged: () => void, profile: "coding" | "research" | "design" = "coding", onToolCall?: AgentToolHandler, openBoard?: string, designId?: string, history = createHistory()) {
+  // The board that was open when the user asked. Opening another one later must
+  // not change what "this board" means to an agent that is already working.
+  let boardId: string | undefined;
   const listeners = new Set<() => void>();
   let revision = 0;
   let preferredSession: string | undefined;
@@ -411,7 +414,7 @@ export function createAgentSession(workspace: string, provider: Provider, onFile
           return;
         }
         onEvent(event);
-      }, profile, preferredSession ?? current.current.thread ?? undefined, boardId);
+      }, profile, preferredSession ?? current.current.thread ?? undefined);
       connection.current = promise;
       void promise.catch(() => { if (connection.current === promise) connection.current = null; });
     }
@@ -463,6 +466,7 @@ export function createAgentSession(workspace: string, provider: Provider, onFile
   async function send(text: string, attachments: Attachment[], settings: TurnSettings, accepted?: (id: string, turn: string, client: string) => void, submittedAt = Date.now(), handoff?: Handoff) {
     if (current.current.busy || operation.current) return false;
     allowCommands = false;
+    boardId = openBoard;
     if (profile === "coding" && provider === "claude") {
       settings = { ...settings, mode: claudeTurnMode(settings.mode, text) };
     }
@@ -582,7 +586,7 @@ export function createAgentSession(workspace: string, provider: Provider, onFile
     const connected = connection.current;
     if (!thread || !turn || !connected || !canFollowUp() || (!text.trim() && !attachments.length)) return false;
     const id = crypto.randomUUID();
-    const submittedAt = Date.now();
+    const submittedAt = Date.now(), board = openBoard;
     sendingFollowUp = true;
     setError("");
     appendPrompt(text, attachments, id, provider === "codex" ? turn : id);
@@ -602,6 +606,7 @@ export function createAgentSession(workspace: string, provider: Provider, onFile
       if (generation !== current.current.generation || current.current.thread !== thread) return false;
       const selected = selectedDevices(text, attachments);
       if (selected.length) deviceIds = selected;
+      boardId = board;
       lastPromptAt = Math.max(lastPromptAt, submittedAt);
       setItems(value => messageDelivery(value, id, "sent"));
       return true;
@@ -906,8 +911,9 @@ export function createAgentSession(workspace: string, provider: Provider, onFile
     history,
     subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
     getSnapshot() { if (snapshotRevision !== revision) { snapshot = readSnapshot(); snapshotRevision = revision; } return snapshot; },
-    updateCallbacks(files: () => void, tools?: AgentToolHandler, selected = true) {
+    updateCallbacks(files: () => void, tools?: AgentToolHandler, selected = true, board?: string) {
       changed.current = files;
+      openBoard = board;
       toolHandler.current = tools;
       foreground = selected;
     },

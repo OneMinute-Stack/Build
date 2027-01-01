@@ -1,15 +1,25 @@
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { go, journey } from '../lib/journey.mjs';
 import { shop } from '../lib/project.mjs';
-import { ask, asked, assistant, button, codingChat, message, said, staysResponsive } from '../lib/chat.mjs';
+import { ask, asked, assistant, button, codingChat, idle, message, models, pickModel, said, send, staysResponsive } from '../lib/chat.mjs';
 import { mod } from '../lib/page.mjs';
 
 const paper = { role: 'textbox', name: 'Research document' };
 const boards = project => join(project.path, '.oneminute', 'research');
 const saved = project => readdirSync(boards(project)).filter(name => name.endsWith('.json') && !name.startsWith('.')).map(name => JSON.parse(readFileSync(join(boards(project), name), 'utf8')));
 const board = (project, name) => saved(project).find(item => item.name === name);
+
+const results = agents => asked(agents, 'codex', 'tool').concat(asked(agents, 'claude', 'tool'));
+async function createBoard(main, project, name) {
+  await main.click(button('Show Research sidebar'));
+  await main.click(button('New board'));
+  await main.fill({ role: 'textbox', name: 'Board name' }, name);
+  await main.click(button('Create'));
+  await main.see({ role: 'tab', name: new RegExp('^' + name) });
+  await main.until(() => board(project, name), 'the new board', 15_000);
+}
 
 // Projects from earlier versions still have templates.
 const template = JSON.stringify({ version: 1, id: 'old-template', name: 'Market research', kind: 'template', nodes: [], edges: [], viewport: { x: 0, y: 0, zoom: 1 } });
@@ -121,26 +131,104 @@ journey('Research', { network: ['youtube.com'], files: { ...shop, '.oneminute/re
     const { id } = board(project, 'Default');
     await agents.script([{ when: 'Open the canvas', steps: [{ tool: 'research_read_artifact', args: { boardId: id, artifact: 'canvas' } }, { say: 'Opened.' }] }]);
     await ask(main, 'Open the canvas', 'Opened.');
-    const results = () => asked(agents, 'codex', 'tool').concat(asked(agents, 'claude', 'tool'));
-    const { revision } = JSON.parse(results().at(-1).text);
+    const { revision } = JSON.parse(results(agents).at(-1).text);
     await agents.script([{ when: 'Add the picture', steps: [{ tool: 'research_import_image', args: { boardId: id, revision, id: 'spy', url: 'https://192.168.0.1/camera.png', sourceUrl: 'https://192.168.0.1/', x: 0, y: 0, width: 100 } }, { say: 'Tried.' }] }]);
     await ask(main, 'Add the picture', 'Tried.');
-    assert.match(results().at(-1).text, /require a public internet address/);
+    assert.match(results(agents).at(-1).text, /require a public internet address/);
   });
-  step('ends a board’s conversation when the board is deleted', async ({ main, project }) => {
-    await main.click(button('Show Research sidebar'));
-    await main.click(button('New board'));
-    await main.fill({ role: 'textbox', name: 'Board name' }, 'Ideas');
-    await main.click(button('Create'));
-    await main.see({ role: 'tab', name: /^Ideas/ });
-    await main.until(() => board(project, 'Ideas'), 'the new board', 15_000);
-    await ask(main, 'Think about ideas');
+  step('keeps one chat for every board, also while it is answering', async ({ main, agents, project }) => {
+    const active = () => JSON.parse(results(agents).at(-1).text).activeBoardId;
+    const look = (when, more = []) => ({ when, steps: [...more, { tool: 'research_list_artifacts' }, { say: 'Looked around.' }] });
+    await agents.hold('boards');
+    await agents.script([look('Compare the boards', [{ hold: 'boards' }])]);
+    await send(main, 'Compare the boards');
+    await main.see(button('Stop response'));
+    await createBoard(main, project, 'Ideas');
+    await main.see(said('Compare the boards'));
+    await main.see(said('Opened.'));
+    await main.see(button('Stop response'));
+    await main.fill(message, 'Not finished yet');
+    await main.click({ role: 'tab', name: /^Default/ });
+    await main.see(said('Compare the boards'));
+    assert.equal(await main.value(message), 'Not finished yet');
+    await main.click({ role: 'tab', name: /^Ideas/ });
+    await agents.release('boards');
+    await main.see(said('Looked around.'), 20_000);
+    await idle(main);
+    assert.equal(await main.value(message), 'Not finished yet');
+    // It was asked on the other board, so that one is still meant.
+    assert.equal(active(), board(project, 'Default').id);
+
+    // The next message is about the board that is open now.
+    await agents.script([look('What is on this board')]);
+    await ask(main, 'What is on this board', 'Looked around.');
+    const { id } = board(project, 'Ideas');
+    assert.equal(active(), id);
+    await agents.script([{ when: 'Read the board', steps: [{ tool: 'research_read_artifact', args: { boardId: id, artifact: 'document' } }, { say: 'Read it.' }] }]);
+    await ask(main, 'Read the board', 'Read it.');
+    const { revision } = JSON.parse(results(agents).at(-1).text);
+    await main.click({ role: 'tab', name: /^Default/ });
+    await agents.script([{ when: 'Note the idea', steps: [{ tool: 'research_edit_document', args: { boardId: id, revision, index: 0, deleteCount: 0, blocks: [{ type: 'paragraph', text: 'Sell socks too.' }] } }, { say: 'Noted.' }] }]);
+    await ask(main, 'Note the idea', 'Noted.');
+    await main.until(() => JSON.stringify(board(project, 'Ideas')).includes('Sell socks too.'), 'the edit of a board that is not in front', 15_000);
+    await main.click({ role: 'tab', name: /^Ideas/ });
+    await main.see({ css: '.tiptap p', text: 'Sell socks too.' });
+    await main.see(said('Noted.'));
+  });
+  step('keeps the chat when a board is deleted', async ({ main, agents, project }) => {
+    await agents.hold('deleted');
+    await agents.script([{ when: 'Look once more', steps: [{ hold: 'deleted' }, { tool: 'research_list_artifacts' }, { say: 'Still here.' }] }]);
+    await send(main, 'Look once more');
+    await main.see(button('Stop response'));
     await main.click(button('Show Research sidebar'));
     await main.click(button('Board actions'));
     await main.click(button('Delete board'));
-    await main.click({ ...button('Delete'), within: { role: 'dialog' } });
+    await main.see({ role: 'dialog', text: 'Your Research AI conversations are kept.' });
+    await main.click({ ...button('Delete'), within: { role: 'dialog', text: 'Delete board' } });
     await main.until(() => !board(project, 'Ideas'), 'the board to be deleted', 15_000);
-    assert.equal(await main.count(said('Finished: Think about ideas')), 0);
+    await agents.release('deleted');
+    await main.see(said('Still here.'), 20_000);
+    await idle(main);
+    await main.see(said('Noted.'));
+    const last = results(agents).at(-1);
+    assert.equal(last.success, true, last.text);
+    assert.equal(JSON.parse(last.text).activeBoardId, board(project, 'Default').id);
+    const threads = new Set(asked(agents, 'codex', 'thread').filter(({ source }) => source === 'oneminute-research-v1').map(({ threadId }) => threadId));
+    assert.equal(threads.size, 1, 'one conversation for all boards');
+  });
+  step('has the chats from when each board had its own, and continues and deletes them', async ({ app, main, agents, project }) => {
+    await main.click(button('New chat'));
+    await pickModel(main, models.claude);
+    await ask(main, 'Plan the shop window');
+    const sessions = join(app.data, 'claude', 'build-sessions'), rewrite = (path, change) => writeFileSync(path, JSON.stringify({ ...JSON.parse(readFileSync(path, 'utf8')), ...change }));
+    await app.restart(() => {
+      // One chat belongs to a board that is open, the other one to a closed board.
+      const chats = readdirSync(boards(project)).filter(name => name.endsWith('.json') && !name.startsWith('.')).map(name => join(boards(project), name)).filter(path => JSON.parse(readFileSync(path, 'utf8')).kind === 'research-conversation');
+      assert.equal(chats.length, 1);
+      rewrite(chats[0], { boardId: board(project, 'Default').id });
+      const tagged = readdirSync(sessions).map(name => join(sessions, name)).filter(path => JSON.parse(readFileSync(path, 'utf8')).profile === 'research');
+      assert.equal(tagged.length, 1);
+      rewrite(tagged[0], { board: 'an-earlier-board' });
+    });
+    await go(app, 'Research');
+    await main.click(button('Ask Research AI'));
+    const row = text => ({ css: '.agent-recent-open', text });
+    await main.click(row('Plan the shop window'));
+    await main.see(said('Finished: Plan the shop window'), 20_000);
+    await ask(main, 'Add more light');
+    await main.click(button('Back to conversations'));
+    await main.click(row('Add the prices'));
+    await main.see(said('Still here.'), 20_000);
+    await agents.script([]);
+    await ask(main, 'Go on with the prices');
+    assert.equal(asked(agents, 'codex', 'thread').filter(({ source }) => source === 'oneminute-research-v1').length, 1, 'the earlier conversation continued');
+    await main.click(button('Back to conversations'));
+    await main.click(button('Delete Plan the shop window'));
+    await main.click({ css: '.agent-recent-confirm-delete' });
+    await main.click({ css: '.agent-delete-confirm' });
+    await main.gone(row('Plan the shop window'), 20_000);
+    await main.click(row('Add the prices'));
+    await main.see(said('Finished: Go on with the prices'), 20_000);
   });
   step('downloads the conversation, and keeps everything after a restart', async ({ app, main, project }) => {
     await main.click(button('Download conversation'));

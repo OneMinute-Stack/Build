@@ -95,7 +95,7 @@ export default function WorkspaceChat({ sources, contextRef, contextDrop, onAtta
     reset();
     window.addEventListener("build-agent-auth-changed", reset);
     return () => window.removeEventListener("build-agent-auth-changed", reset);
-  }, [workspace, profile, designId, researchBoardId]);
+  }, [workspace, profile, designId]);
   const fileAccess = usePreference("fileAccess");
   const plan = usePreference("plan");
   const [planning, setPlanning] = useState(plan);
@@ -194,7 +194,6 @@ export default function WorkspaceChat({ sources, contextRef, contextDrop, onAtta
     if (!assistant && !agent.sessionId && !agent.busy) setPlanning(plan);
   }, [plan]);
   useEffect(() => { setCodingDraftOpen(false); }, [workspace, assistant]);
-  useEffect(() => { setHistoryOpen(false); followLatest(); }, [researchBoardId, followLatest]);
   useEffect(() => {
     if (historyRequest && !assistant) { setSessionsCollapsed(false); setHistoryOpen(true); void agent.loadHistory(); }
   }, [historyRequest]);

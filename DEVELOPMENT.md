@@ -436,9 +436,12 @@ workers. No provider credentials are put in these endpoint files. Explicit delet
 rejects running sessions and shuts down an idle owner before deleting history.
 A conversation has one attached UI owner; independent conversations run concurrently.
 
-Research conversations are associated with a project and board. Minimizing the
-chat or switching views keeps the worker alive. Deleting a board ends its
-associated conversations.
+Research AI is one chat for all boards of a project. Opening, closing or deleting
+a board never changes or ends a conversation. Each message remembers the board
+that was open when it was sent, and the tools report that one as the active board.
+Minimizing the chat or switching views keeps the worker alive. Versions up to
+0.1.4 kept separate conversations per board. Those are in the same list, and their
+saved `boardId` or `board` is only kept so that those versions still find them.
 
 Codex workers share Build's existing private `CODEX_HOME` and authentication.
 Claude workers use `CLAUDE_CONFIG_DIR` under the application's local data directory

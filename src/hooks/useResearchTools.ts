@@ -8,7 +8,7 @@ export function useResearchTools(workspace: string, store: ArtifactStore, ready:
   const current = useRef({ store, ready }); current.current = { store, ready };
   return async (name, value, context) => {
     const args = record(value), state = current.current;
-    const check = () => { context.signal.throwIfAborted(); if (!state.ready) throw new Error('Research boards are still loading.'); if (context.boardId && !state.store.getBoards().some(board => board.id === context.boardId)) throw new Error('This conversation’s board was deleted.'); };
+    const check = () => { context.signal.throwIfAborted(); if (!state.ready) throw new Error('Research boards are still loading.'); };
     check();
     if (name === 'research_youtube_transcript') {
       const result = await invoke(name, { workspace, url: text(args.url, 2000), language: args.language === undefined ? undefined : text(args.language, 35) || undefined,
@@ -27,7 +27,7 @@ export function useResearchTools(workspace: string, store: ArtifactStore, ready:
       const boards = args.templatesOnly === true ? await invoke<ResearchBoard[]>('research_list', { workspace, hydrateImages: false, templatesOnly: true }) : state.store.getBoards().filter(board => board.kind !== 'references' && board.kind !== 'template');
       check();
       const offset = integer(args.offset), page = boards.slice(offset, offset + 50);
-      return { activeBoardId: context.boardId ?? state.store.active(), templates: args.templatesOnly === true, boards: page.map(({ id, name }) => ({ id, name })), nextOffset: offset + page.length < boards.length ? offset + page.length : null };
+      return { activeBoardId: state.store.getBoards().find(board => board.id === context.boardId)?.id ?? state.store.active(), templates: args.templatesOnly === true, boards: page.map(({ id, name }) => ({ id, name })), nextOffset: offset + page.length < boards.length ? offset + page.length : null };
     }
     if (name === 'research_read_project_file') {
       const path = text(args.path, 1000);
