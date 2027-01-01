@@ -183,30 +183,34 @@ pub async fn browser_show_download(downloads: tauri::State<'_, Downloads>, key: 
     crate::native_ui::reveal(&path)
 }
 
+/// Wry answers some signals of a page itself, before anyone else. Remove its handlers.
+#[cfg(target_os = "linux")]
+pub fn remove_handlers(object: &impl webkit2gtk::glib::prelude::ObjectType, signal: &str) {
+    use std::ptr::null_mut;
+    use webkit2gtk::glib::{gobject_ffi, prelude::ObjectExt, subclass::signal::SignalId, translate::IntoGlib};
+    let Some(signal) = SignalId::lookup(signal, object.type_()) else { return; };
+    let object = object.as_ptr().cast();
+    loop {
+        // GLib before 2.78, as in Ubuntu 22.04, can find handlers by their signal, but not remove them.
+        let handler = unsafe {
+            gobject_ffi::g_signal_handler_find(object, gobject_ffi::G_SIGNAL_MATCH_ID, signal.into_glib(), 0, null_mut(), null_mut(), null_mut())
+        };
+        if handler == 0 {
+            return;
+        }
+        unsafe { gobject_ffi::g_signal_handler_disconnect(object, handler) };
+    }
+}
+
 /// All tabs share one connection to the system on Linux. With every tab, Wry adds a handler
 /// to it that saves files in the current folder and tells nobody. Replace all of them.
 #[cfg(target_os = "linux")]
 pub fn watch(view: &Webview, page: &webkit2gtk::WebView) {
-    use std::ptr::null_mut;
-    use webkit2gtk::{
-        DownloadExt, URIRequestExt, WebContextExt, WebViewExt,
-        glib::{gobject_ffi, prelude::{ObjectExt, ObjectType}, subclass::signal::SignalId, translate::IntoGlib},
-    };
+    use webkit2gtk::{DownloadExt, URIRequestExt, WebContextExt, WebViewExt, glib::prelude::ObjectExt};
     const TAB: &str = "build-tab";
     unsafe { page.set_data(TAB, view.clone()) };
     let Some(context) = page.context() else { return; };
-    let Some(signal) = SignalId::lookup("download-started", context.type_()) else { return; };
-    let shared = context.as_ptr().cast();
-    loop {
-        // GLib before 2.78, as in Ubuntu 22.04, can find handlers by their signal, but not remove them.
-        let handler = unsafe {
-            gobject_ffi::g_signal_handler_find(shared, gobject_ffi::G_SIGNAL_MATCH_ID, signal.into_glib(), 0, null_mut(), null_mut(), null_mut())
-        };
-        if handler == 0 {
-            break;
-        }
-        unsafe { gobject_ffi::g_signal_handler_disconnect(shared, handler) };
-    }
+    remove_handlers(&context, "download-started");
     context.connect_download_started(|_, download| {
         let tab = download.web_view().and_then(|page| unsafe { page.data::<Webview>(TAB).map(|tab| tab.as_ref().clone()) });
         let address = download.request().and_then(|request| request.uri()).unwrap_or_default().to_string();

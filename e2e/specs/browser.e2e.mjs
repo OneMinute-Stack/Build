@@ -15,6 +15,8 @@ const page = title => ({ role: 'tab', name: title, exact: false, within: tabs })
 journey('Browser', {}, step => {
   let origin, nowhere, release, deliver;
   let stalled = false;
+  // Linux looks at the first 512 bytes of a file before it calls it a download.
+  const start = 'first, '.repeat(100);
   // What a website with accounts does. The sign-in page reports back and closes itself.
   const site = {
     login: `<title>Shop sign-in</title><script>document.cookie = 'visitor=ada; max-age=86400'; localStorage.theme = 'dark'</script>`,
@@ -36,7 +38,7 @@ journey('Browser', {}, step => {
     if (request.url === '/favicon.ico') { response.setHeader('content-type', 'image/png').end(png); return; }
     if (request.url === '/never.png') { release = () => response.setHeader('content-type', 'image/png').end(png); return; }
     if (request.url === '/film') {
-      response.writeHead(200, { 'content-type': 'video/mp4', 'content-disposition': 'attachment; filename="film.mp4"' }).write('first, ');
+      response.writeHead(200, { 'content-type': 'video/mp4', 'content-disposition': 'attachment; filename="film.mp4"' }).write(start);
       deliver = () => response.end('last');
       return;
     }
@@ -46,6 +48,11 @@ journey('Browser', {}, step => {
   });
   const opened = async app => (await app.webviews()).filter(({ label }) => label.startsWith('browser-'));
   const shown = async (app, path) => (await opened(app)).find(({ url }) => url === origin + path);
+  /** Close a tab and wait for its page too, so that the next step counts the right pages. */
+  const close = async (app, main, title, path) => {
+    await main.click(button('Close ' + title));
+    await main.until(async () => !await shown(app, path), 'the page to close');
+  };
   step('opens an address in a separate page that cannot reach the app', async ({ app, main }) => {
     origin = await new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve(`http://localhost:${server.address().port}`)));
     server.unref();
@@ -204,7 +211,7 @@ journey('Browser', {}, step => {
     const site = app.page((await shown(app, '/app')).label);
     await site.tap({ role: 'button', name: 'Sign in' });
     await main.see(page('Shop consent'), 20_000);
-    await main.click(button('Close Shop consent'));
+    await close(app, main, 'Shop consent', '/consent');
     await main.until(() => site.eval('popup.closed'), 'the page to notice');
     await main.click(page('Shop app'));
   });
@@ -226,7 +233,7 @@ journey('Browser', {}, step => {
     await main.gone(page('Shop films'));
     deliver();
     await main.see('film.mp4 is in your Downloads folder.', 20_000);
-    assert.equal(readFileSync(join(app.home, 'Downloads', 'film.mp4'), 'utf8'), 'first, last');
+    assert.equal(readFileSync(join(app.home, 'Downloads', 'film.mp4'), 'utf8'), start + 'last');
     await main.until(async () => (await opened(app)).length === before, 'the page to close too');
     await main.click(button('Dismiss film.mp4'));
     await main.click(page('Shop app'));
@@ -241,10 +248,10 @@ journey('Browser', {}, step => {
     await main.see('Downloading film (1).mp4…');
     deliver();
     await main.see('film (1).mp4 is in your Downloads folder.', 20_000);
-    assert.equal(readFileSync(join(app.home, 'Downloads', 'film (1).mp4'), 'utf8'), 'first, last');
+    assert.equal(readFileSync(join(app.home, 'Downloads', 'film (1).mp4'), 'utf8'), start + 'last');
     await main.until(async () => (await opened(app)).length === before, 'the empty tab to close');
     await main.click(button('Dismiss film (1).mp4'));
-    await main.click(button('Close Shop films'));
+    await close(app, main, 'Shop films', '/films');
     await main.click(page('Shop app'));
   });
   step('asks before a link opens the email app', async ({ app, main }) => {

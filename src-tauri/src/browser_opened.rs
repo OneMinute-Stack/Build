@@ -305,6 +305,8 @@ mod system {
             }).ok()?;
             receive.try_recv().ok().map(|page| page.take().upcast())
         });
+        // Wry would destroy the page at once, together with this handler, and leave its tab behind.
+        crate::browser_downloads::remove_handlers(&page, "close");
         page.connect_close(move |_| close(&view));
     }
 }
