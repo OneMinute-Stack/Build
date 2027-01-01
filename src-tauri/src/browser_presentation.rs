@@ -29,6 +29,11 @@ impl Presentation {
             pages.entry(label.into()).or_default().ready = true;
         }
     }
+    /// Nothing ever began loading in this tab.
+    #[cfg(windows)]
+    pub fn empty(&self, label: &str) -> bool {
+        self.revision(label) == Some(0)
+    }
     #[cfg(target_os = "linux")]
     pub fn fail(&self, label: &str) {
         if let Ok(mut pages) = self.0.lock() {
