@@ -1,6 +1,6 @@
 //! Files that websites offer. They go to the Downloads folder, and the browser says so.
 use std::{
-    collections::HashMap,
+    collections::{HashMap, HashSet},
     path::{Path, PathBuf},
     sync::Mutex,
 };
@@ -16,6 +16,13 @@ struct Files {
     /// By the tab and the address, which is all that the end of a download names.
     running: HashMap<(String, String), Vec<File>>,
     saved: HashMap<u64, PathBuf>,
+    /// Tabs that the user no longer sees. They close after their last download.
+    closing: HashSet<String>,
+}
+impl Files {
+    fn busy(&self, label: &str) -> bool {
+        self.running.keys().any(|(tab, _)| tab == label)
+    }
 }
 #[derive(Default)]
 pub struct Downloads(Mutex<Files>);
@@ -72,6 +79,10 @@ pub fn begin(view: &Webview, address: &str, suggested: &str) -> Option<PathBuf> 
     Some(path)
 }
 
+pub fn unsaved(view: &Webview) {
+    crate::browser::notice(view, "This file could not be saved in your Downloads folder.");
+}
+
 pub fn finish(view: &Webview, address: &str, success: bool) {
     let downloads = view.state::<Downloads>();
     let Ok(mut files) = downloads.0.lock() else { return; };
@@ -87,6 +98,25 @@ pub fn finish(view: &Webview, address: &str, success: bool) {
         quarantine(&file.path);
         files.saved.insert(file.key, file.path);
     }
+    if !files.busy(view.label()) && files.closing.remove(view.label()) {
+        // The page is still reporting this download. Let it finish first.
+        let view = view.clone();
+        tauri::async_runtime::spawn(async move { view.close() });
+    }
+}
+
+/// Close a tab. Its downloads go on, and only its page can tell when they end, so an
+/// empty page stays behind until then. Windows also closes tabs that only began a download.
+pub fn close(view: &Webview) -> tauri::Result<()> {
+    if let Ok(mut files) = view.state::<Downloads>().0.lock() {
+        if files.busy(view.label()) {
+            files.closing.insert(view.label().into());
+            drop(files);
+            view.hide()?;
+            return view.navigate("about:blank".parse().unwrap());
+        }
+    }
+    view.close()
 }
 
 /// Mark the file as downloaded, so macOS checks programs in it before they first open.
@@ -135,7 +165,10 @@ pub fn watch(view: &Webview, page: &webkit2gtk::WebView) {
             move |download, suggested| {
                 match begin(&tab, &address, suggested) {
                     Some(path) => download.set_destination(&path.to_string_lossy()),
-                    None => download.cancel(),
+                    None => {
+                        unsaved(&tab);
+                        download.cancel();
+                    }
                 }
                 true
             }

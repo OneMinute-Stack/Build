@@ -13,7 +13,7 @@ const tabs = { role: 'tablist', name: 'Browser tabs' };
 const page = title => ({ role: 'tab', name: title, exact: false, within: tabs });
 
 journey('Browser', {}, step => {
-  let origin, nowhere, release;
+  let origin, nowhere, release, deliver;
   let stalled = false;
   // What a website with accounts does. The sign-in page reports back and closes itself.
   const site = {
@@ -25,6 +25,7 @@ journey('Browser', {}, step => {
       <button onclick="setTimeout(() => { answer.textContent = confirm('Delete Ada?') ? 'deleted' : 'kept' })">Delete</button>
       <iframe srcdoc="<p>Card number</p>" onload="frame = contentDocument?.body?.textContent"></iframe>
       <h1 id="answer"></h1><script>addEventListener('message', event => { answer.textContent = event.data }); uninvited = window.open('/advert')</script>`,
+    films: `<title>Shop films</title><a href="/film">Get film</a>`,
     consent: `<title>Shop consent</title><button onclick="opener.postMessage('Hello Ada', '*'); window.close()">Allow</button>`,
   };
   const agents = new Map();
@@ -34,6 +35,11 @@ journey('Browser', {}, step => {
     if (request.url === '/stalled' && !stalled) { stalled = true; return; }
     if (request.url === '/favicon.ico') { response.setHeader('content-type', 'image/png').end(png); return; }
     if (request.url === '/never.png') { release = () => response.setHeader('content-type', 'image/png').end(png); return; }
+    if (request.url === '/film') {
+      response.writeHead(200, { 'content-type': 'video/mp4', 'content-disposition': 'attachment; filename="film.mp4"' }).write('first, ');
+      deliver = () => response.end('last');
+      return;
+    }
     const name = request.url.slice(1) || 'home';
     if (name === 'file') response.setHeader('content-disposition', 'attachment; filename="notes.html"');
     response.setHeader('content-type', 'text/html').end(`<title>Page ${name}</title><h1>${name}</h1><a href="/next">Next</a>${name === 'slow' ? '<img src="/never.png">' : ''}<script>window.visits = Number(sessionStorage.visits ?? 0) + 1; sessionStorage.visits = visits</script>`);
@@ -210,6 +216,20 @@ journey('Browser', {}, step => {
     await main.until(async () => (await opened(app)).length === before, 'the empty tab to close');
     await main.until(async () => (await main.state(page('Shop app'))).selected, 'the page with the link');
     await main.click(button('Dismiss notes (1).html'));
+  });
+  step('finishes a download whose tab was closed', async ({ app, main }) => {
+    const before = (await opened(app)).length;
+    await go_to(main, '/films', 'Shop films');
+    await app.page((await shown(app, '/films')).label).tap({ role: 'link', name: 'Get film' });
+    await main.see('Downloading film.mp4…', 20_000);
+    await main.click(button('Close Shop films'));
+    await main.gone(page('Shop films'));
+    deliver();
+    await main.see('film.mp4 is in your Downloads folder.', 20_000);
+    assert.equal(readFileSync(join(app.home, 'Downloads', 'film.mp4'), 'utf8'), 'first, last');
+    await main.until(async () => (await opened(app)).length === before, 'the page to close too');
+    await main.click(button('Dismiss film.mp4'));
+    await main.click(page('Shop app'));
   });
   step('asks before a link opens the email app', async ({ app, main }) => {
     const before = (await opened(app)).length, site = app.page((await shown(app, '/app')).label);

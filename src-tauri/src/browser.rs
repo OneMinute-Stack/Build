@@ -176,7 +176,7 @@ pub async fn browser_action(
         app.state::<crate::browser_presentation::Presentation>()
             .remove(&label);
         if let Some(view) = existing {
-            view.close().map_err(|e| e.to_string())?;
+            crate::browser_downloads::close(&view).map_err(|e| e.to_string())?;
         }
         return Ok(());
     }
@@ -322,7 +322,7 @@ pub(crate) fn create(
                     DownloadEvent::Requested { url, destination } => {
                         let name = destination.file_name().unwrap_or_default().to_string_lossy().into_owned();
                         let Some(path) = crate::browser_downloads::begin(&view, url.as_str(), &name) else {
-                            notice(&view, "This file could not be saved in your Downloads folder.");
+                            crate::browser_downloads::unsaved(&view);
                             return false;
                         };
                         *destination = path;
