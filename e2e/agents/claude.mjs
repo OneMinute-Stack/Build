@@ -105,6 +105,7 @@ async function allowed(tool, input, id, ask) {
   abort.signal.throwIfAborted();
   return reply.behavior === 'allow' && reply;
 }
+const tasks = [];
 const actor = {
   async say(text) {
     event({ type: 'message_start', message: { id: 'msg', role: 'assistant', content: [] } });
@@ -120,6 +121,10 @@ const actor = {
     const ok = !!await allowed('Bash', input, id, ask);
     toolResult(id, ok ? output : 'Declined by the user.', !ok || exit);
     return ok;
+  },
+  serve({ id, command }) {
+    tasks.push({ task_id: id, task_type: 'local_bash', description: command });
+    emit({ type: 'system', subtype: 'background_tasks_changed', tasks });
   },
   async edit({ path, before, after, ask, write }) {
     const id = 'toolu_' + randomUUID(), tool = before ? 'Edit' : 'Write';

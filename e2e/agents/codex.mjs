@@ -49,6 +49,7 @@ function serve() {
     sandbox: { type: { 'danger-full-access': 'dangerFullAccess', 'read-only': 'readOnly' }[params.sandbox] ?? 'workspaceWrite', networkAccess: false } });
 
   let active, sequence = 0;
+  const terminals = [];
   const waiting = new Map(), remembered = new Set();
   const request = (method, params) => new Promise((resolve, reject) => { const id = 'ask-' + ++sequence; waiting.set(id, { resolve, reject }); send({ id, method, params }); })
     .finally(() => send({ method: 'serverRequest/resolved', params: { threadId: params.threadId, requestId: 'ask-' + sequence } }));
@@ -97,6 +98,7 @@ function serve() {
         complete({ ...item, aggregatedOutput: allowed ? output : '', status: !allowed ? 'declined' : exit ? 'failed' : 'completed', ...(allowed && { exitCode: exit }) });
         return allowed;
       },
+      serve({ id, command }) { terminals.push({ itemId: id, processId: id, command, cwd: thread.cwd, threadId: thread.id }); },
       async edit({ path, before, after, ask, write }) {
         const item = { type: 'fileChange', id: randomUUID(), status: 'inProgress', changes: [{ path, kind: { type: before ? 'update' : 'add' }, diff: diff(before, after) }] };
         emit('item/started', { item });
@@ -180,6 +182,7 @@ function serve() {
     },
     'thread/delete': ({ threadId }) => { const thread = load(threadId); rmSync(thread.path, { force: true }); rmSync(file(threadId)); return {}; },
     'thread/unsubscribe': ({ threadId }) => { servers.delete(threadId); return {}; },
+    'thread/backgroundTerminals/list': ({ threadId }) => ({ data: terminals.filter(terminal => terminal.threadId === threadId).map(({ threadId, ...terminal }) => terminal), nextCursor: null }),
     'thread/inject_items': ({ threadId, items }) => { note('codex', 'history', { threadId, items }); return {}; },
     'thread/turns/list': ({ threadId, limit, cursor }) => {
       const turns = load(threadId).turns, end = cursor ? Number(cursor) : turns.length, from = Math.max(0, end - limit);

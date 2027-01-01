@@ -3,11 +3,13 @@
 //   { say }, { think }                      text, streamed like a real reply
 //   { run, output, exit, ask }              a shell command (its output is scripted)
 //   { edit, to, ask }                       really writes a project file
+//   { serve }                               starts a program that keeps running, like a dev server
 //   { tool, args }                          calls one of Build's own tools
 //   { question, options }                   asks the user and repeats the answer
 //   { hold }                                waits until the test calls release(name)
 //   { fail }                                ends the turn with an error
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { spawn } from 'node:child_process';
 import { get } from 'node:http';
 import { basename, dirname, join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -55,6 +57,12 @@ function stepsFor(prompt) {
 
 export class Failure extends Error {}
 
+/** Like the commands of real agents, it has its own process group and outlives a stopped agent. */
+function serve(name) {
+  spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)', join(state, 'server-' + name)], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
+  return { id: 'server-' + name, command: 'npm run ' + name };
+}
+
 export async function play(name, prompt, cwd, actor, signal) {
   const stop = () => signal.throwIfAborted();
   for (const step of stepsFor(prompt)) {
@@ -62,6 +70,7 @@ export async function play(name, prompt, cwd, actor, signal) {
     if (step.say) await actor.say(step.say);
     else if (step.think) await actor.think(step.think);
     else if (step.hold) await released(step.hold, stop);
+    else if (step.serve) actor.serve(serve(step.serve));
     else if (step.run) note(name, 'ran', { command: step.run, allowed: await actor.run({ command: step.run, output: step.output ?? '', exit: step.exit ?? 0, ask: step.ask }) });
     else if (step.edit) {
       const path = resolve(cwd, step.edit), before = existsSync(path) ? readFileSync(path, 'utf8') : '';

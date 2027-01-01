@@ -1,10 +1,12 @@
 //! A detached, local transport owner. Provider runtimes still own sessions and inference.
 //! Closing a window drops only its proxy. Pending UI/tool requests wait for reattachment.
+mod lifetime;
+pub(crate) use lifetime::claim;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::{
-    collections::HashMap,
+    collections::{HashMap, HashSet},
     fs,
     io::{BufRead, BufReader, Read, Write},
     net::{TcpListener, TcpStream},
@@ -27,6 +29,9 @@ struct Launch {
 struct Endpoint {
     port: u16,
     token: String,
+    /// It ends by itself when nobody needs it. Workers of older versions do not say this.
+    #[serde(default)]
+    retires: bool,
 }
 
 fn index(base: &Path, workspace: &str, provider: &str, research: bool, session: &str) -> PathBuf {
@@ -70,6 +75,7 @@ pub(crate) fn proxy_endpoint(directory: &Path) -> Result<(TcpListener, String), 
     let endpoint = Endpoint {
         port: listener.local_addr().map_err(|e| e.to_string())?.port(),
         token: token.clone(),
+        retires: true,
     };
     let mut file = tempfile::NamedTempFile::new_in(directory).map_err(|e| e.to_string())?;
     serde_json::to_writer(&mut file, &endpoint).map_err(|e| e.to_string())?;
@@ -118,24 +124,26 @@ pub fn shutdown_session(base: &Path, workspace: &str, provider: &str, research: 
         Ok(stream) => stream,
         Err(_) => return Ok(()),
     };
+    request(&mut stream, "build/shutdown", json!({"cancelRunning":cancel_running}))?;
+    wait_for_shutdown(&directory)
+}
+
+/// Ask a worker that no chat is attached to.
+fn request(stream: &mut TcpStream, method: &str, params: Value) -> Result<(), String> {
     stream
         .set_read_timeout(Some(Duration::from_secs(3)))
         .map_err(|e| e.to_string())?;
-    write_json(
-        &mut stream,
-        &json!({"id":1,"method":"build/shutdown","params":{"cancelRunning":cancel_running}}),
-    )
-    .map_err(|e| e.to_string())?;
+    write_json(stream, &json!({"id":1,"method":method,"params":params})).map_err(|e| e.to_string())?;
     let mut reply = String::new();
     BufReader::new(stream).read_line(&mut reply).map_err(|_| {
         "This conversation is open in another Build window. Close it there before deleting it."
             .to_owned()
     })?;
     let reply: Value = serde_json::from_str(&reply).map_err(|e| e.to_string())?;
-    if let Some(error) = reply["error"]["message"].as_str() {
-        return Err(error.to_owned());
+    match reply["error"]["message"].as_str() {
+        Some(error) => Err(error.to_owned()),
+        None => Ok(()),
     }
-    wait_for_shutdown(&directory)
 }
 
 // The shutdown reply precedes provider exit. Reconnecting before endpoint
@@ -198,12 +206,7 @@ pub async fn prepare(
     research: bool,
     session: Option<&str>,
 ) -> Result<(tokio::process::Command, PathBuf), String> {
-    fs::create_dir_all(base).map_err(|e| e.to_string())?;
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        fs::set_permissions(base, fs::Permissions::from_mode(0o700)).map_err(|e| e.to_string())?;
-    }
+    claim(base)?;
     let mut directory = None;
     if let Some(session) = session {
         if let Ok(bytes) = fs::read(index(base, workspace, provider, research, session)) {
@@ -215,7 +218,11 @@ pub async fn prepare(
                     if saved.as_ref().and_then(|s| s["threadId"].as_str()) == Some(session)
                         && connect(&path).is_ok()
                     {
-                        directory = Some(path);
+                        // One of an older version would stay for good. Replace it unless it is busy.
+                        let worker = path.clone();
+                        let replaced = lifetime::outdated(&path)
+                            && tokio::task::spawn_blocking(move || lifetime::end(&worker)).await.is_ok_and(|ended| ended.is_ok());
+                        directory = (!replaced).then_some(path);
                     }
                 }
             }
@@ -371,6 +378,10 @@ struct State {
     snapshot: Value,
     cancel_requested: bool,
     background_shell: bool,
+    background_agent: bool,
+    turns: HashSet<String>,
+    heard: u64,
+    commands: Option<lifetime::Commands>,
     events_enabled: bool,
     backup: Option<Arc<crate::research_conversations::Backup>>,
     context: serde_json::Map<String, Value>,
@@ -425,7 +436,7 @@ fn worker(directory: &Path) -> Result<(), String> {
         }
     }
     let mut child = command.spawn().map_err(|e| e.to_string())?;
-    let runtime_pid = child.id();
+    let runtime = Arc::new(lifetime::Runtime::new(child.id()));
     let input = Arc::new(Mutex::new(
         child.stdin.take().ok_or("Missing runtime input")?,
     ));
@@ -453,7 +464,14 @@ fn worker(directory: &Path) -> Result<(), String> {
             }
         }
     });
+    let (watched, questions) = (Arc::clone(&state), Arc::clone(&input));
+    let (ending, folder) = (Arc::clone(&runtime), directory.to_owned());
+    std::thread::spawn(move || {
+        lifetime::wait_until_unneeded(&watched, &questions, &folder, lifetime::patience());
+        ending.stop(&folder)
+    });
     let reading = Arc::clone(&state);
+    let ended = Arc::clone(&runtime);
     let folder = directory.to_owned();
     let runtime_input = Arc::clone(&input);
     let provider = config.provider;
@@ -473,6 +491,9 @@ fn worker(directory: &Path) -> Result<(), String> {
             };
             let mut state = reading.lock().unwrap();
             if message.get("method").is_none() {
+                if state.answered(&message) {
+                    continue;
+                }
                 let Some((generation, original, method)) = message["id"]
                     .as_u64()
                     .and_then(|id| state.pending.remove(&id))
@@ -538,22 +559,15 @@ fn worker(directory: &Path) -> Result<(), String> {
                 }
                 continue;
             }
+            state.follow(&message);
             let method = message["method"].as_str().unwrap_or("");
             let params = &message["params"];
-            if method == "claude/system" && params["parent_tool_use_id"].is_null() {
-                if params["subtype"] == "background_tasks_changed" {
-                    state.background_shell = params["tasks"].as_array().is_some_and(|tasks| {
-                        tasks.iter().any(|task| task["task_type"] == "local_bash")
-                    });
-                }
-                // A shell completion can start a real new model turn on its own.
-                if params["subtype"] == "init" && state.snapshot["busy"] != true {
-                    state.snapshot["busy"] = json!(true);
-                    state.snapshot["turnId"] = params["turnId"].clone();
-                }
-            }
-            if method == "claude/idle" {
-                state.background_shell = false;
+            // A shell completion can start a real new model turn on its own.
+            if method == "claude/system" && params["parent_tool_use_id"].is_null()
+                && params["subtype"] == "init" && state.snapshot["busy"] != true
+            {
+                state.snapshot["busy"] = json!(true);
+                state.snapshot["turnId"] = params["turnId"].clone();
             }
             if method == "turn/started" {
                 state.snapshot["busy"] = json!(true);
@@ -600,8 +614,7 @@ fn worker(directory: &Path) -> Result<(), String> {
         let mut state = reading.lock().unwrap();
         state.emit(&json!({"method":"build/disconnected","params":{"message":"The agent runtime exited. Resume the conversation to reconnect."}}));
         let _ = child.wait();
-        let _ = fs::remove_file(folder.join("endpoint.json"));
-        std::process::exit(0);
+        ended.finish(&folder)
     });
     for socket in listener.incoming() {
         let Ok(socket) = socket else {
@@ -647,27 +660,10 @@ fn worker(directory: &Path) -> Result<(), String> {
                     continue;
                 }
                 state.emit(&json!({"id":message["id"],"result":{}}));
-                #[cfg(unix)]
-                unsafe {
-                    libc::kill(runtime_pid as i32, libc::SIGTERM);
-                }
-                #[cfg(windows)]
-                {
-                    let _ = crate::background::taskkill(runtime_pid).status();
-                }
-                // Let the reader reap the provider and remove the endpoint before
-                // this process exits. Returning immediately leaves a stale endpoint
-                // and can race native conversation deletion against a live writer.
+                // Returning here would leave the provider writing into a conversation
+                // that Build is about to delete.
                 drop(state);
-                for attempt in 0..100 {
-                    if !directory.join("endpoint.json").is_file() { return Ok(()); }
-                    #[cfg(unix)]
-                    if attempt == 50 { unsafe { libc::kill(runtime_pid as i32, libc::SIGKILL); } }
-                    #[cfg(not(unix))]
-                    let _ = attempt;
-                    std::thread::sleep(Duration::from_millis(20));
-                }
-                return Err("The provider did not stop in time.".into());
+                runtime.stop(directory)
             }
             if method == "build/cancel" {
                 state.cancel_requested = true;
@@ -774,7 +770,7 @@ fn worker(directory: &Path) -> Result<(), String> {
             && state.snapshot["busy"] != true
             && state.pending.is_empty()
         {
-            let _ = fs::remove_file(directory.join("endpoint.json"));
+            let _ = fs::remove_dir_all(directory);
             return Ok(());
         }
     }
