@@ -180,6 +180,10 @@ impl Client {
         self.history_enabled.store(false, Ordering::SeqCst);
     }
     fn allows_tool(&self, name: &str) -> bool {
+        let profile = self.profile();
+        if profile.is_assistant() {
+            return profile.allowed_tool(name, self.artifact_writes.load(Ordering::SeqCst));
+        }
         match name {
             coding_tools::BROWSER | coding_tools::DEVICE => self.browser_enabled.load(Ordering::SeqCst),
             coding_tools::HISTORY => self.history_enabled.load(Ordering::SeqCst),
@@ -308,10 +312,8 @@ async fn start(
                         continue;
                     }
                     if message["method"] == "item/tool/call" {
-                        let allowed = reader.threads.lock().unwrap().contains(message["params"]["threadId"].as_str().unwrap_or("")) && match reader.profile() {
-                            AgentProfile::Coding => reader.allows_tool(message["params"]["tool"].as_str().unwrap_or("")),
-                            profile => profile.allowed_tool(message["params"]["tool"].as_str().unwrap_or(""), reader.artifact_writes.load(Ordering::SeqCst)),
-                        };
+                        let allowed = reader.threads.lock().unwrap().contains(message["params"]["threadId"].as_str().unwrap_or(""))
+                            && reader.allows_tool(message["params"]["tool"].as_str().unwrap_or(""));
                         if !allowed {
                             let result = crate::research_agent::tool_result(false, json!({"error":"This tool is unavailable in the current assistant profile."}));
                             let _ = reader.send(json!({"id":message["id"],"result":result})).await;
@@ -933,9 +935,13 @@ pub async fn agent_request(
                 } else {
                     native?
                 };
-                if !assistant && !verify {
+                if profile == AgentProfile::Research || (!assistant && !verify) {
                     let header = crate::research_conversations::verified_rollout(&mut thread["thread"], &home)?;
-                    missing_tools = header.map_or_else(Vec::new, |(_, record)| coding_tools::missing(&record["payload"], params["sharedHistory"] == true));
+                    missing_tools = header.map_or_else(Vec::new, |(_, record)| if assistant {
+                        crate::research_agent::missing_tools(&record["payload"])
+                    } else {
+                        coding_tools::missing(&record["payload"], params["sharedHistory"] == true)
+                    });
                 } else {
                     crate::research_conversations::restore_source(&mut thread["thread"], &home)?;
                 }
@@ -1083,7 +1089,7 @@ pub async fn agent_request(
     // unsubscribe a busy worker. Apply the preview override on its next turn.
     let changing_access = verify || full || params["resetAccess"] == true || params["resetVerification"] == true;
     let mut preview_pending = false;
-    if method == "thread/resume" && !assistant && (changing_access || !missing_tools.is_empty()) {
+    if method == "thread/resume" && ((!assistant && changing_access) || !missing_tools.is_empty()) {
         let live = client.rpc("build/listen", json!({})).await?;
         if live["busy"] == true {
             if changing_access {
@@ -1097,7 +1103,9 @@ pub async fn agent_request(
     let preview_bridge = if !missing_tools.is_empty() && !preview_pending {
         match preview_mcp::Bridge::start(&client, missing_tools) {
             Ok((bridge, config)) => {
-                clean.insert("config".into(), config);
+                // Research AI already has a configuration that turns other servers off.
+                let existing = clean.entry("config").or_insert_with(|| json!({}));
+                if let (Some(existing), Value::Object(config)) = (existing.as_object_mut(), config) { existing.extend(config); }
                 Some(bridge)
             }
             Err(error) => {

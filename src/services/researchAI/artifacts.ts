@@ -4,7 +4,7 @@ import type { ResearchBoard } from '../research';
 import { canvasDisplayColor } from './canvasColors.ts';
 
 export type ArtifactKind = 'document' | 'canvas';
-export type ResearchToolContext = { signal: AbortSignal; referenceImages?: DesignReferenceImage[]; designPrompt?: string; boardId?: string; threadId?: string; previousThreadId?: string; turnId?: string; toolCallId?: string; anchorItemId?: string; designId?: string };
+export type ResearchToolContext = { signal: AbortSignal; referenceImages?: DesignReferenceImage[]; designPrompt?: string; boardId?: string; threadId?: string; previousThreadId?: string; turnId?: string; toolCallId?: string; anchorItemId?: string; designId?: string; userText?: string };
 export type ResearchToolHandler = (name: string, args: unknown, context: ResearchToolContext) => Promise<unknown>;
 export type ArtifactStore = {
   getBoards: () => ResearchBoard[];

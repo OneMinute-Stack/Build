@@ -443,6 +443,13 @@ Minimizing the chat or switching views keeps the worker alive. Versions up to
 0.1.4 kept separate conversations per board. Those are in the same list, and their
 saved `boardId` or `board` is only kept so that those versions still find them.
 
+Research AI can start a coding session with `research_start_coding_session`, but only
+when the user asks for it. The tool works only during a turn, and its `request` must
+quote the user's latest message. The session runs in the background with the model and
+permissions of any new coding chat, and the answer links to it (`#coding/<provider>/<id>`).
+Codex fixes a thread's tools when it starts. Research threads from before a tool was
+added get it from a local server when they are resumed (`preview_mcp.rs`).
+
 Codex workers share Build's existing private `CODEX_HOME` and authentication.
 Claude workers use `CLAUDE_CONFIG_DIR` under the application's local data directory
 (`claude`), keeping new session history separate from the standalone Claude CLI.

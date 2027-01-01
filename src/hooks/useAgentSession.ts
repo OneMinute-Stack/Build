@@ -242,6 +242,30 @@ export function useAgentSession(workspace: string, provider: Provider, onFilesCh
       target.history.notify();
     }, undefined, createHandoff(from, threads));
   }
+  // Starts a conversation in the background. The one on screen stays selected.
+  async function start(text: string, settings: TurnSettings, owner: Provider, signal: AbortSignal) {
+    signal.throwIfAborted();
+    const { entries } = groups.find(group => group.provider === owner)!;
+    const { history } = entries[0];
+    const target = createAgentSession(workspace, owner, onFilesChanged, profile, onToolCall, boardId, designId, history);
+    target.updateCallbacks(onFilesChanged, onToolCall, false, boardId);
+    target.setFullAccess(access.grants[owner]);
+    entries.push(target);
+    const cancel = () => void target.actions.stop();
+    signal.addEventListener("abort", cancel, { once: true });
+    const sent = await target.actions.send(text, [], settings);
+    signal.removeEventListener("abort", cancel);
+    const id = target.identity();
+    if (sent && id) {
+      history.notify();
+      return id;
+    }
+    const { error } = target.getSnapshot();
+    entries.splice(entries.indexOf(target), 1);
+    void target.dispose();
+    signal.throwIfAborted();
+    throw new Error(error || "The coding session could not start.");
+  }
   function ownerFor(id: string, targetProvider: Provider) {
     const group = groups.find(group => group.provider === targetProvider)!;
     // A previously rejected open can retain the requested ID without owning it.
@@ -335,7 +359,7 @@ export function useAgentSession(workspace: string, provider: Provider, onFilesCh
   // A sequential handoff can leave only the other provider running. In a
   // parallel test, address the selected provider, never broadcast the prompt.
   const followPeer = !state.busy && partner && peer.busy;
-  return { ...state, ...session.actions, ...combined, access, loadHistory, opening, newChat, switchProvider, resume, deleteConversation,
+  return { ...state, ...session.actions, ...combined, access, loadHistory, opening, newChat, start, switchProvider, resume, deleteConversation,
     followUpProvider: followPeer ? other : provider,
     canFollowUp: followPeer ? peer.canFollowUp : state.canFollowUp,
     sendFollowUp: followPeer ? partner.actions.sendFollowUp : session.actions.sendFollowUp,

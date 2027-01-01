@@ -195,6 +195,15 @@ export function createAgentSession(workspace: string, provider: Provider, onFile
     olderReferences = { thread, cursor: first, images: recent };
     return recent;
   }
+  // Only what the user wrote for this turn, never text from a tool or a page.
+  function latestRequest() {
+    const messages: string[] = [];
+    for (const item of [...items].reverse()) if (item.kind === "user") {
+      messages.push(item.text);
+      if (!item.followUp) break;
+    }
+    return messages.join("\n");
+  }
   const onEvent = (event: NativeEvent) => {
     const p = event.params ?? {};
     if (event.method === "build/sessionState") { restoreRuntime(p); return; }
@@ -400,7 +409,7 @@ export function createAgentSession(workspace: string, provider: Provider, onFile
                 const designPrompt = [...items].reverse().find(item => item.kind === "user")?.text;
                 result = await toolHandler.current(tool, args, { ...context, threadId, referenceImages, designPrompt });
               } else {
-                result = await toolHandler.current(tool, args, context);
+                result = await toolHandler.current(tool, args, { ...context, userText: latestRequest() });
               }
             } catch (error) { success = false; result = { error: String(error) }; }
             finally { if (event.params.tool === "design_create_screen" && signal === toolAbort.current.signal) screenStream?.clear(); }

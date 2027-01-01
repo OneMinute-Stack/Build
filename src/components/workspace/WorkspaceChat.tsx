@@ -1,3 +1,5 @@
+import { codingSessionFrom, unlinkedCodingSessions, type CodingSession, type StartCodingSession } from "../../services/researchAI/codingSession";
+import { useCodingSessionStarter } from "../../hooks/useCodingSessionStarter";
 import HistoryEdge from "./HistoryEdge";
 import { hasMention, resolveContext, withoutMentionNames, type ContextSources } from "../../services/chat/workspaceContext";
 import { useContextMentions } from "../../hooks/useContextMentions";
@@ -59,6 +61,11 @@ export type WorkspaceChatProps = {
   sources: ContextSources;
   onAttachContext?: () => void;
   historyRequest?: number;
+  /** Starts coding chats for Research AI. */
+  sessionStarter?: Ref<StartCodingSession>;
+  /** The chat to open. A new object opens it again. */
+  sessionRequest?: CodingSession;
+  onOpenCodingSession?: (session: CodingSession) => void;
   collapseSessionsByDefault?: boolean;
   workspace: string; projectName: string; activeFile: string | null; hasUnsavedFiles: () => boolean;
   onFilesChanged: () => void; onClose: () => void; onOpenFile: (file: AgentFileTarget) => void; onReviewChanges: (review: AgentReview, provider: string) => void; visible?: boolean;
@@ -66,7 +73,7 @@ export type WorkspaceChatProps = {
   fullscreen: boolean; onToggleFullscreen: () => void; fullscreenDisabled?: boolean;
 };
 
-export default function WorkspaceChat({ sources, contextRef, contextDrop, onAttachContext, historyRequest, collapseSessionsByDefault = false, workspace, projectName, activeFile, hasUnsavedFiles, onFilesChanged, onClose, onOpenFile, onReviewChanges, visible = true, research = false, design = false, designId, designDirections, researchBoardId, onResearchTool, onPreviewTool, onOpenResearchSource, fullscreen, onToggleFullscreen, fullscreenDisabled }: WorkspaceChatProps) {
+export default function WorkspaceChat({ sources, contextRef, contextDrop, onAttachContext, historyRequest, sessionStarter, sessionRequest, onOpenCodingSession, collapseSessionsByDefault = false, workspace, projectName, activeFile, hasUnsavedFiles, onFilesChanged, onClose, onOpenFile, onReviewChanges, visible = true, research = false, design = false, designId, designDirections, researchBoardId, onResearchTool, onPreviewTool, onOpenResearchSource, fullscreen, onToggleFullscreen, fullscreenDisabled }: WorkspaceChatProps) {
   const assistant = research || design;
   const assistantName = design ? "Design" : "Research";
   const fullscreenLabel = assistant
@@ -197,6 +204,14 @@ export default function WorkspaceChat({ sources, contextRef, contextDrop, onAtta
   useEffect(() => {
     if (historyRequest && !assistant) { setSessionsCollapsed(false); setHistoryOpen(true); void agent.loadHistory(); }
   }, [historyRequest]);
+  useCodingSessionStarter(sessionStarter, agent, hasUnsavedFiles);
+  const openedRequest = useRef<CodingSession>(undefined);
+  useEffect(() => {
+    // A hidden chat has no models yet, and a saved conversation needs one to open.
+    if (!sessionRequest || openedRequest.current === sessionRequest || !visible || !harness.connections) return;
+    openedRequest.current = sessionRequest;
+    void openConversation(sessionRequest.id, sessionRequest.provider);
+  }, [sessionRequest, visible, harness.connections]);
   const preferredProvider = usePreference("provider");
   useEffect(() => {
     // Apply changed defaults to a blank composer without switching ongoing conversations.
@@ -293,12 +308,15 @@ export default function WorkspaceChat({ sources, contextRef, contextDrop, onAtta
     if (ok) setHistoryOpen(false);
   }
   function openFile(reference: string) {
+    const session = codingSessionFrom(reference);
+    if (session && onOpenCodingSession) { onOpenCodingSession(session); return; }
     const file = agentFileTarget(workspace, reference);
     if (file) onOpenFile(file);
     else agent.setError("This file reference is not inside the current project.");
   }
   const directionBoard = design && designDirections && agent.contextSessionId ? linkedPlan(designDirections.boards, agent.contextSessionId) : undefined;
   const waitingDirections = new Set(directionBoard?.designPlan?.decisions.filter(decision => designDirections?.waiting.includes(`${directionBoard.id}:${decision.id}`)).map(decision => decision.id));
+  const codingSessions = useMemo(() => research && !agent.busy ? unlinkedCodingSessions(agent.items) : new Map<string, CodingSession>(), [research, agent.busy, agent.items]);
   const directionEntries = directionTranscript(directionBoard?.designPlan?.decisions ?? [], agent.items, agent.busy, waitingDirections);
 
   const conversations = <div className={`workspace-chat-history${assistantHome ? " agent-recent research-chat-recents" : ""}`}><strong>{assistant ? `${assistantName} conversations` : `Conversations in ${projectName}`}</strong>
@@ -333,7 +351,10 @@ export default function WorkspaceChat({ sources, contextRef, contextDrop, onAtta
           <AgentMessages loadImageView={agent.loadImageView} continuous={design} pendingQuestionAnchors={new Set([...directionEntries.placements].filter(([, decisions]) => decisions.some(decision => !decision.approval && decision.id === directionBoard?.designPlan?.decisions.slice(-1)[0]?.id)).map(([id]) => id))} afterItem={directionBoard && designDirections ? item => {
             const decisions = directionEntries.placements.get(item.id) ?? [];
             return decisions.length ? <DesignDirectionPicker state={designDirections} board={directionBoard} decisions={decisions} busy={agent.busy || agent.working || !harness.model} onSend={message => agent.send(message, [], settings)} onOpenSource={url => onOpenResearchSource?.({ url, title: "Design reference", origin: "saved" })} /> : null;
-          } : undefined} hiddenMessageIds={directionEntries.hiddenMessageIds} breakAfter={new Set(directionEntries.placements.keys())} directionBoardFor={directionBoard && designDirections ? item => item.kind === "assistant" ? { id: directionBoard.id, linkMentions: directionEntries.boardLinkIds.has(item.id), open: () => designDirections.openBoard(directionBoard.id) } : undefined : undefined} loadTokenUsage={agent.loadTokenUsage} loadSourceTokenUsage={agent.loadSourceTokenUsage} items={transcriptItems} research={assistant} onOpenSource={onOpenResearchSource} busy={agent.busy} onOpenFile={openFile} onReviewChanges={nativeReview.diff || nativeReview.changes.length ? () => onReviewChanges(nativeReview, provider === "codex" ? "Codex" : "Claude") : undefined} branchDisabled={toolsDisabled || !agent.sessionId} onError={agent.setError} onBranch={item => { voice.cancel(); void agent.branch(item, settings).then(ok => { if (ok) { setFastProviders({}); draftRevision.current++; followLatest(); setHistoryOpen(false); } }); }} />
+          } : codingSessions.size ? item => {
+            const session = codingSessions.get(item.id);
+            return session && <button type="button" className="agent-text-button" onClick={() => onOpenCodingSession?.(session)}>Open the coding session</button>;
+          } : undefined} hiddenMessageIds={directionEntries.hiddenMessageIds} breakAfter={new Set([...directionEntries.placements.keys(), ...codingSessions.keys()])} directionBoardFor={directionBoard && designDirections ? item => item.kind === "assistant" ? { id: directionBoard.id, linkMentions: directionEntries.boardLinkIds.has(item.id), open: () => designDirections.openBoard(directionBoard.id) } : undefined : undefined} loadTokenUsage={agent.loadTokenUsage} loadSourceTokenUsage={agent.loadSourceTokenUsage} items={transcriptItems} research={assistant} onOpenSource={onOpenResearchSource} busy={agent.busy} onOpenFile={openFile} onReviewChanges={nativeReview.diff || nativeReview.changes.length ? () => onReviewChanges(nativeReview, provider === "codex" ? "Codex" : "Claude") : undefined} branchDisabled={toolsDisabled || !agent.sessionId} onError={agent.setError} onBranch={item => { voice.cancel(); void agent.branch(item, settings).then(ok => { if (ok) { setFastProviders({}); draftRevision.current++; followLatest(); setHistoryOpen(false); } }); }} />
           </AgentMarkdownImages>
           {agent.testing.length > 0 && <div className="agent-working" role="status"><LoaderCircle className="agent-spinner" aria-hidden="true" />{agent.testing.map(p => p === "codex" ? "Codex" : "Claude").join(" & ")} · Testing independently · Read only</div>}
           {agent.busy && !agent.testing.length && <AgentWorking progress={agent.progress} items={agent.items} preparing={agent.preparing} waiting={agent.requests.length > 0 || !!modelQuestion || waitingDirections.size > 0} provider={provider === "codex" ? "Codex" : "Claude"} />}
