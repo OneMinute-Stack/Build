@@ -214,9 +214,19 @@ journey('Giving context', { git: true, files: { 'src/cart.ts': 'export const tot
     assert.match(JSON.stringify(asked(agents, 'codex', 'turn').at(-1).input), /README\.md/);
   });
   step('lets each agent use the preview browser, and shows it to the user', async ({ app, main, agents, project }) => {
-    server = createServer((request, response) => response.setHeader('content-type', 'text/html').end('<title>Shop preview</title><button onclick="document.title=\'Sold\';this.textContent=\'Sold\'">Buy</button><input aria-label="Name">'));
+    const cookies = [];
+    server = createServer((request, response) => cookies.push(request.headers.cookie) && response.setHeader('content-type', 'text/html').end('<title>Shop preview</title><button onclick="document.title=\'Sold\';this.textContent=\'Sold\'">Buy</button><input aria-label="Name">'));
     port = await new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve(server.address().port)));
     server.unref();
+    // The user is signed in to the same address. No agent may ever see that.
+    const visit = () => app.invoke('browser_action', { id: 'user', action: 'navigate', url: `http://localhost:${port}/`, citation: null });
+    const user = app.page('browser-main--user');
+    await visit();
+    await main.until(() => user.eval('document.title === "Shop preview" && !!(document.cookie = "user=ada; max-age=86400")'), 'the page of the user', 20_000);
+    await visit();
+    await main.until(() => cookies.includes('user=ada'), 'the sign-in of the user');
+    await app.invoke('browser_action', { id: 'user', action: 'close', url: null, citation: null });
+    cookies.length = 0;
     for (const [agent, model] of [['codex', models.codex], ['claude', models.claude]]) {
       await main.click(button('New chat'));
       await pickModel(main, model);
@@ -241,7 +251,39 @@ journey('Giving context', { git: true, files: { 'src/cart.ts': 'export const tot
       await main.see(said('It works.'), 20_000);
       await idle(main);
     }
+    assert.ok(cookies.length >= 2 && cookies.every(cookie => cookie === undefined), 'An agent received the sign-in of the user.');
     server.close();
+  });
+  step('lets the user take over the page of an agent and keep it', async ({ app, main, agents }) => {
+    const shop = createServer((request, response) => response.setHeader('content-type', 'text/html').end('<title>Shop checkout</title><input aria-label="Name">'));
+    const address = await new Promise(resolve => shop.listen(0, '127.0.0.1', () => resolve(`http://localhost:${shop.address().port}/`)));
+    shop.unref();
+    await main.click(button('New chat'));
+    await pickModel(main, models.claude);
+    await agents.hold('takeover');
+    await agents.script([{ when: 'Check the form', steps: [
+      { tool: 'build_browser', args: { action: 'open', url: address } },
+      { tool: 'build_browser', args: { action: 'fill', target: 'input', value: 'Ada' } },
+      { hold: 'takeover' }, { tool: 'build_browser', args: { action: 'fill', target: 'input', value: 'Bob' } }, { say: 'Stopped.' }] }]);
+    const before = asked(agents, 'claude', 'tool').length;
+    await send(main, 'Check the form');
+    await app.answer('confirm', true);
+    await main.until(() => asked(agents, 'claude', 'tool').length === before + 2, 'the agent to fill the form', 30_000);
+    // Build shows the page by itself.
+    await main.see('AI Agent is controlling this page');
+    await main.click(button('Take over'));
+    await main.see('You’re in control. Agent access to this tab has ended.');
+    await main.gone('AI Agent is controlling this page');
+    await agents.release('takeover');
+    await main.until(() => asked(agents, 'claude', 'tool').length === before + 3, 'the agent to be refused', 30_000);
+    assert.equal(asked(agents, 'claude', 'tool').at(-1).success, false);
+    await main.see(said('Stopped.'), 20_000);
+    await idle(main);
+    // The page outlives the turn, with what was typed.
+    const view = (await app.webviews()).find(({ url }) => url === address);
+    assert.ok(view, 'the page stays open');
+    assert.equal(await app.page(view.label).eval('document.querySelector("input").value'), 'Ada');
+    shop.close();
   });
   step('deletes a conversation after asking', async ({ app, main }) => {
     const actions = button(/^Actions for Read it/);

@@ -18,9 +18,17 @@
       const url = new URL(anchor.href, location.href);
       return url.origin === location.origin && url.pathname === '/setprefs' && url.searchParams.get('cs') === scheme;
     });
-    if (!link) return { ready: false };
+    // Google's first answer is an empty page that replaces itself.
+    const shown = [document.body, document.documentElement].some(element => !/^(?:transparent|rgba\(.*, 0\))$/.test(getComputedStyle(element).backgroundColor));
+    if (!link && !shown) return { ready: false };
     // A failed preference change must never cause a navigation loop.
     sessionStorage.setItem(key, scheme);
-    return { redirect: link.href };
+    if (link) return { redirect: link.href };
+    // Results have no link for the theme. Google's settings page has the same one.
+    fetch('/preferences').then(response => response.text()).then(page => {
+      const signature = /\/setprefs\?sig=([\w%.-]+)/.exec(page)?.[1];
+      if (signature) location.replace(`/setprefs?sig=${signature}&cs=${scheme}&prev=${encodeURIComponent(location.href)}`);
+    }).catch(() => {});
+    return { theming: true };
   } catch { return { ready: false }; }
 })

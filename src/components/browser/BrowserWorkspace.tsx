@@ -1,7 +1,7 @@
 import { Hand } from "lucide-react";
 import type { useBrowserPreview } from "../../hooks/useBrowserPreview";
 import { useFileTabDrag } from "../../hooks/useFileTabDrag";
-import type { BrowserCitationRequest, BrowserTab } from "../../services/browser";
+import { showDownload, type BrowserCitationRequest, type BrowserDownload, type BrowserTab } from "../../services/browser";
 import { previewAgent } from "../../services/browserPreview";
 import { useEffect, useRef, useState } from "react";
 import { useBrowser } from "../../hooks/useBrowser";
@@ -12,6 +12,24 @@ import BrowserHome from "./BrowserHome";
 import BrowserIcon from "./BrowserIcon";
 import BrowserSiteIcon from "./BrowserSiteIcon";
 import "./BrowserWorkspace.css";
+
+function Download({ file, onDismiss }: { file: BrowserDownload; onDismiss: () => void }) {
+  const [error, setError] = useState("");
+  const text = {
+    started: `Downloading ${file.name}…`,
+    saved: `${file.name} is in your Downloads folder.`,
+    failed: `${file.name} could not be downloaded. Try again from the page.`,
+  }[file.state];
+  return (
+    <div className="workspace-message browser-download" role="status">
+      <span>{error || text}</span>
+      {file.state === "saved" && !error && (
+        <button onClick={() => void showDownload(file.key).catch(error => setError(String(error)))}>Show in folder</button>
+      )}
+      <button aria-label={`Dismiss ${file.name}`} onClick={onDismiss}>×</button>
+    </div>
+  );
+}
 
 export default function BrowserWorkspace({
   visible,
@@ -185,6 +203,9 @@ export default function BrowserWorkspace({
           </button>
         </div>
       )}
+      {browser.downloads.map(file => (
+        <Download key={file.key} file={file} onDismiss={() => browser.dismissDownload(file.key)} />
+      ))}
       <div className="browser-content" ref={browser.surface}>
         {!browser.tab.url && browser.tab.forwardFromHome && (
           <button className="browser-icon-button browser-home-forward" aria-label="Go forward"

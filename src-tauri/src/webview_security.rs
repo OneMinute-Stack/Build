@@ -21,6 +21,8 @@ pub fn trusted_caller(webview: &Webview) -> bool {
 
 pub fn plugin() -> tauri::plugin::TauriPlugin<tauri::Wry> {
     tauri::plugin::Builder::new("webview-boundary")
+        // Must be added to the app before the plugins it guards against.
+        .js_init_script(include_str!("browser_guard.js").to_string())
         .on_navigation(|webview, url| {
             if crate::desktop::is_ide(webview.label()) {
                 #[cfg(feature = "e2e")]
@@ -33,7 +35,7 @@ pub fn plugin() -> tauri::plugin::TauriPlugin<tauri::Wry> {
                 if project_preview(url) || browser_home(url) {
                     return browser;
                 }
-                browser_url(url)
+                browser_url(url) || (browser && embedded_page(url))
             }
         })
         .on_webview_ready(|webview| {
@@ -82,6 +84,13 @@ pub fn browser_home(url: &tauri::Url) -> bool {
 // origins remain unchanged, and the preview iframe has no allow-same-origin.
 fn creative_preview_url(url: &tauri::Url) -> bool {
     url.as_str() == "about:srcdoc"
+}
+
+// Documents that a website makes itself: frames for payments and sign-in, empty
+// new tabs and generated files. They have no more access than the website.
+pub fn embedded_page(url: &tauri::Url) -> bool {
+    matches!(url.as_str(), "about:blank" | "about:srcdoc")
+        || (url.scheme() == "blob" && url.path().parse().is_ok_and(|source| browser_url(&source)))
 }
 
 // Only the integrated browser can preview a development server. Its per-tab
@@ -134,4 +143,20 @@ pub fn browser_url(url: &tauri::Url) -> bool {
         }
     }
     true
+}
+
+#[cfg(test)]
+mod tests {
+    use super::embedded_page;
+
+    #[test]
+    fn websites_may_only_make_their_own_documents() {
+        let allowed = |url: &str| embedded_page(&url.parse().unwrap());
+        assert!(allowed("about:blank"));
+        assert!(allowed("about:srcdoc"));
+        assert!(allowed("blob:https://example.com/0b6c"));
+        for url in ["about:config", "blob:null/0b6c", "blob:tauri://localhost/0b6c", "file:///etc/hosts", "data:text/html,x", "tauri://localhost/", "javascript:alert(1)"] {
+            assert!(!allowed(url), "{url}");
+        }
+    }
 }

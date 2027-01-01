@@ -592,6 +592,29 @@ small deletion marker to prevent later reimport from stale native history.
 Custom tools use the experimental app-server dynamic-tools protocol, validated
 against Codex CLI 0.172.0.
 
+### Browser
+
+The Browser tab uses the engine of the system: WebKit on macOS and Linux, WebView2 on
+Windows. Tabs of the user share one profile that is kept after Build quits
+(`browser_profile.rs`). It is separate from the storage of Build's own interface.
+**Settings > Privacy & Data > Clear website data** signs out everywhere. macOS 13 cannot
+keep a separate profile, so its tabs stay private.
+
+- **Agent previews never use that profile.** Their tab IDs start with `preview-`, and each
+  has a private storage, no pop-ups, no downloads and no device access. An end-to-end test
+  fails if an agent's request carries a cookie of the user.
+- **Identity.** On macOS, a web view does not name its browser, and Google then answers
+  with a reduced page and old results. Build sends what the installed Safari sends.
+  Claiming an old Safari version brings the reduced page back.
+- **Tabs opened by websites** (`browser_opened.rs`) stay connected to their opener, because
+  sign-in windows report back through `window.opener` and close themselves.
+- **Injected helpers.** The dialog and opener plugins add scripts to every page that replace
+  `confirm()` and capture links to new tabs. `browser_guard.js` keeps them out of websites.
+  The boundary plugin that adds it must stay registered before those plugins.
+- **Downloads** go to the Downloads folder without replacing files. macOS gets the
+  quarantine mark, so Gatekeeper checks downloaded programs.
+- **Camera and microphone** are decided by the user for each website, in the system's prompt.
+
 ## Validation
 
 ```sh

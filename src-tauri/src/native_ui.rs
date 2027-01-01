@@ -48,6 +48,16 @@ mod system {
         receive.await.unwrap_or(false)
     }
 
+    /// Show a message and wait until the user has read it.
+    #[cfg(target_os = "macos")]
+    pub async fn tell(app: &tauri::AppHandle, window: &tauri::Window, title: &str, message: String) {
+        let (send, receive) = oneshot::channel();
+        app.dialog().message(message).title(title).parent(window).show(move |_| {
+            let _ = send.send(());
+        });
+        let _ = receive.await;
+    }
+
     pub fn report(app: &tauri::AppHandle, title: &str, message: String) {
         app.dialog().message(message).title(title).show(|_| {});
     }

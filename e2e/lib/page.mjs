@@ -45,6 +45,12 @@ export class Page {
     return (await until(async () => ({ value: await this.once(action, query, extra) }), `${action} ${shown(query ?? extra)}`)).value;
   }
   click(query, extra) { return this.act('click', query, extra); }
+  /** Click as a person does. Websites may only open a tab after a real click, and Windows knows the difference. */
+  async tap(query) {
+    if (process.platform !== 'win32') return this.click(query);
+    await this.act('box', query);
+    return this.app.bridge.call('gesture', { label: this.label, script: `(${dom})(${JSON.stringify(plain({ action: 'click', query: wanted(query) }))})` });
+  }
   doubleClick(query) { return this.act('click', query, { count: 2 }); }
   rightClick(query) { return this.act('menu', query); }
   hover(query) { return this.act('hover', query); }

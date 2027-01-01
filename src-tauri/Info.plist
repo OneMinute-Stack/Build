@@ -3,7 +3,9 @@
 <plist version="1.0">
 <dict>
     <key>NSMicrophoneUsageDescription</key>
-    <string>Record your voice to dictate a message in OneMinute Build.</string>
+    <string>Record your voice to dictate a message in OneMinute Build, or for a website you allow in its browser.</string>
+    <key>NSCameraUsageDescription</key>
+    <string>Use your camera for a website you allow in the browser of OneMinute Build.</string>
     <key>NSLocalNetworkUsageDescription</key>
     <string>Connect to your iPhone over Wi-Fi to test your apps in OneMinute Build.</string>
     <key>NSBonjourServices</key>

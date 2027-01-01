@@ -51,6 +51,8 @@
     "allow-shortcut-context",
     "allow-browser-action",
     "allow-browser-layout",
+    "allow-browser-clear",
+    "allow-browser-show-download",
     "allow-browser-preview",
     "allow-git-repositories",
     "allow-git-status",
