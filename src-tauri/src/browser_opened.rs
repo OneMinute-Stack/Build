@@ -96,6 +96,7 @@ fn open(site: &Webview, address: &str, opener: Opener) -> Option<Webview> {
 
 /// A page asked to close its own tab, as sign-in windows do at the end.
 fn close(site: &Webview) {
+    eprintln!("[download] page asks to close {}", site.label());
     let Some((_, id)) = site.label().split_once("--") else { return; };
     let _ = site.app_handle().emit_to(
         tauri::EventTarget::webview(site.window().label()),
