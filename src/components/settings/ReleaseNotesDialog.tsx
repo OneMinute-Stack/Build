@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, CircleCheck, Download, Files, RefreshCw, X } from "lucide-react";
+import { ChevronDown, CircleCheck, CircleStop, Download, Files, Globe, MessagesSquare, RefreshCw, X } from "lucide-react";
 import bolt from "../../assets/brand-bolt.svg";
 import { useModalDialog } from "../../hooks/useModalDialog";
 import { useLightTheme } from "../../hooks/useWorkspaceAppearance";
@@ -9,7 +9,7 @@ import ProviderUpdates from "../providers/ProviderUpdates";
 import ReleaseLink from "./ReleaseLink";
 import "./ReleaseNotesDialog.css";
 
-const icons: Record<string, typeof Download> = { download: Download, restart: RefreshCw, files: Files };
+const icons: Record<string, typeof Download> = { download: Download, restart: RefreshCw, files: Files, browser: Globe, chat: MessagesSquare, stop: CircleStop };
 const matchesVersion = notes.version === buildVersion;
 
 export default function ReleaseNotesDialog({ onClose }: { onClose: () => void }) {
