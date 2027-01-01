@@ -75,7 +75,6 @@ fn place(folder: &Path, suggested: &str, taken: impl Fn(&Path) -> bool) -> PathB
 
 /// Where to save a file, or nothing if it cannot be saved.
 pub fn begin(view: &Webview, address: &str, suggested: &str) -> Option<PathBuf> {
-    eprintln!("[download] begin {} {address} {suggested}", view.label());
     let folder = crate::native_ui::downloads(view.app_handle()).ok()?;
     std::fs::create_dir_all(&folder).ok()?;
     let downloads = view.state::<Downloads>();
@@ -98,7 +97,6 @@ pub fn unsaved(view: &Webview) {
 }
 
 pub fn finish(view: &Webview, address: &str, success: bool) {
-    eprintln!("[download] event {} {address} {success}", view.label());
     let id = (view.label().to_owned(), address.to_owned());
     let key = view.state::<Downloads>().0.lock().ok().and_then(|files| Some(files.running.get(&id)?.first()?.key));
     if let Some(key) = key {
@@ -110,7 +108,6 @@ fn settle(view: &Webview, key: u64, success: bool) {
     let downloads = view.state::<Downloads>();
     let Ok(mut files) = downloads.0.lock() else { return; };
     let Some(file) = files.take(key) else { return; };
-    eprintln!("[download] settled {key} {success}");
     report(view, &file, if success { "saved" } else { "failed" });
     if success {
         #[cfg(target_os = "macos")]
@@ -134,14 +131,9 @@ fn follow(view: &Webview, key: u64, path: PathBuf) {
     const READ_OR_DELETE: u32 = 1 | 4;
     let view = view.clone();
     tauri::async_runtime::spawn(async move {
-        let (mut complete, mut round) = (false, 0);
+        let mut complete = false;
         loop {
             tokio::time::sleep(Duration::from_millis(500)).await;
-            round += 1;
-            if round < 12 || round % 10 == 0 {
-                let files: Vec<_> = path.parent().and_then(|folder| std::fs::read_dir(folder).ok()).into_iter().flatten().flatten().map(|file| format!("{}={}", file.file_name().to_string_lossy(), file.metadata().map_or(0, |data| data.len()))).collect();
-                eprintln!("[download] look {key} round {round} {files:?}");
-            }
             let running = view.state::<Downloads>().0.lock()
                 .is_ok_and(|files| files.running.values().flatten().any(|file| file.key == key));
             if !running {
@@ -160,7 +152,6 @@ fn follow(view: &Webview, key: u64, path: PathBuf) {
 /// empty page stays behind until then.
 pub fn close(view: &Webview) -> tauri::Result<()> {
     if let Ok(mut files) = view.state::<Downloads>().0.lock() {
-        eprintln!("[download] close {} busy={}", view.label(), files.busy(view.label()));
         if files.busy(view.label()) {
             files.closing.insert(view.label().into());
             drop(files);
