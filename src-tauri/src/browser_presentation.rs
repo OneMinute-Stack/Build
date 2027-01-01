@@ -23,6 +23,12 @@ impl Presentation {
         }
         let _ = view.hide();
     }
+    /// A website opened this tab. It can be empty without ever loading.
+    pub fn opened(&self, label: &str) {
+        if let Ok(mut pages) = self.0.lock() {
+            pages.entry(label.into()).or_default().ready = true;
+        }
+    }
     #[cfg(target_os = "linux")]
     pub fn fail(&self, label: &str) {
         if let Ok(mut pages) = self.0.lock() {
@@ -261,6 +267,18 @@ pub fn finish(view: Webview, id: String, url: tauri::Url, light: bool) {
                     return;
                 }
             }
+        }
+        // The page is asking Google for the theme and opens again by itself.
+        // Show it as it is if that takes too long.
+        if response["theming"] == true {
+            let (view, id) = (view.clone(), callback_id.clone());
+            tauri::async_runtime::spawn(async move {
+                tokio::time::sleep(std::time::Duration::from_secs(3)).await;
+                if view.state::<Presentation>().complete(view.label(), revision) {
+                    crate::browser::update(view.app_handle(), &id, None, None, Some(false), Some(String::new()));
+                }
+            });
+            return;
         }
         // A live appearance change isn't a new visit. If Google offers no
         // theme link (e.g. a consent screen), still let the user see the page.

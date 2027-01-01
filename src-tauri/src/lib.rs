@@ -48,6 +48,9 @@ mod browser;
 mod browser_preview;
 mod browser_screenshot;
 mod browser_citation;
+mod browser_downloads;
+mod browser_opened;
+mod browser_profile;
 mod browser_failure;
 mod browser_presentation;
 mod formatting;
@@ -119,6 +122,7 @@ pub fn run() {
         .manage(window_state::WindowStates::<browser::BrowserSession>::default())
         .manage(browser_presentation::Presentation::default())
         .manage(browser_citation::Citations::default())
+        .manage(browser_downloads::Downloads::default())
         // An empty, offline history entry. The real Home UI lives in the IDE.
         .register_uri_scheme_protocol("build-home", |_, _| {
             tauri::http::Response::builder()
@@ -248,6 +252,8 @@ pub fn run() {
                 shortcuts::shortcut_context,
                 browser::browser_action,
                 browser::browser_layout,
+                browser_profile::browser_clear,
+                browser_downloads::browser_show_download,
                 browser_preview::browser_preview,
                 git::git_repositories,
                 git::git_status,

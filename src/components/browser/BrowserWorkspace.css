@@ -55,6 +55,8 @@
   .browser-agent-status { flex-basis: 100%; margin: 0; }
 }
 /* This strip sits outside the native page, so the site cannot cover the control. */
+.browser-download { align-items: center; }
+.browser-download > span { flex: 1; min-width: 0; }
 .browser-agent-controls {
   flex: none;
   display: flex;
