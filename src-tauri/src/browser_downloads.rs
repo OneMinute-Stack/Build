@@ -196,10 +196,16 @@ pub fn watch(view: &Webview, page: &webkit2gtk::WebView) {
     unsafe { page.set_data(TAB, view.clone()) };
     let Some(context) = page.context() else { return; };
     let Some(signal) = SignalId::lookup("download-started", context.type_()) else { return; };
-    unsafe {
-        gobject_ffi::g_signal_handlers_disconnect_matched(
-            context.as_ptr().cast(), gobject_ffi::G_SIGNAL_MATCH_ID, signal.into_glib(), 0, null_mut(), null_mut(), null_mut(),
-        );
+    let shared = context.as_ptr().cast();
+    loop {
+        // GLib before 2.78, as in Ubuntu 22.04, can find handlers by their signal, but not remove them.
+        let handler = unsafe {
+            gobject_ffi::g_signal_handler_find(shared, gobject_ffi::G_SIGNAL_MATCH_ID, signal.into_glib(), 0, null_mut(), null_mut(), null_mut())
+        };
+        if handler == 0 {
+            break;
+        }
+        unsafe { gobject_ffi::g_signal_handler_disconnect(shared, handler) };
     }
     context.connect_download_started(|_, download| {
         let tab = download.web_view().and_then(|page| unsafe { page.data::<Webview>(TAB).map(|tab| tab.as_ref().clone()) });
