@@ -143,11 +143,12 @@ pub async fn browser_show_download(downloads: tauri::State<'_, Downloads>, key: 
 /// All tabs share one connection to the system on Linux, so listen to it only once.
 #[cfg(target_os = "linux")]
 pub fn watch(view: &Webview, page: &webkit2gtk::WebView) {
-    use webkit2gtk::{DownloadExt, URIRequestExt, WebContextExt, WebViewExt, glib::prelude::ObjectExt};
+    use webkit2gtk::{DownloadExt, URIRequestExt, WebContextExt, WebViewExt, glib::prelude::{ObjectExt, ObjectType}};
     const TAB: &str = "build-tab";
     const SEEN: &str = "build-downloads";
     unsafe { page.set_data(TAB, view.clone()) };
-    let Some(context) = page.context() else { return; };
+    let Some(context) = page.context() else { eprintln!("[download] no context {}", view.label()); return; };
+    eprintln!("[download] watch {} page={:?} context={:?} seen={}", view.label(), page.as_ptr(), context.as_ptr(), unsafe { context.data::<()>(SEEN) }.is_some());
     if unsafe { context.data::<()>(SEEN) }.is_some() {
         return;
     }
@@ -155,6 +156,7 @@ pub fn watch(view: &Webview, page: &webkit2gtk::WebView) {
     context.connect_download_started(|_, download| {
         let tab = download.web_view().and_then(|page| unsafe { page.data::<Webview>(TAB).map(|tab| tab.as_ref().clone()) });
         let address = download.request().and_then(|request| request.uri()).unwrap_or_default().to_string();
+        eprintln!("[download] started {address} page={:?} tab={:?}", download.web_view().map(|page| page.as_ptr()), tab.as_ref().map(|tab| tab.label().to_owned()));
         let Some(tab) = tab else {
             download.cancel();
             return;
@@ -163,7 +165,9 @@ pub fn watch(view: &Webview, page: &webkit2gtk::WebView) {
         download.connect_decide_destination({
             let (tab, address) = (tab.clone(), address.clone());
             move |download, suggested| {
-                match begin(&tab, &address, suggested) {
+                let path = begin(&tab, &address, suggested);
+                eprintln!("[download] decide {suggested} {path:?}");
+                match path {
                     Some(path) => download.set_destination(&path.to_string_lossy()),
                     None => {
                         unsaved(&tab);
@@ -175,9 +179,9 @@ pub fn watch(view: &Webview, page: &webkit2gtk::WebView) {
         });
         download.connect_failed({
             let failed = failed.clone();
-            move |_, _| failed.set(true)
+            move |_, error| { eprintln!("[download] failed {error}"); failed.set(true) }
         });
-        download.connect_finished(move |_| finish(&tab, &address, !failed.get()));
+        download.connect_finished(move |_| { eprintln!("[download] finished"); finish(&tab, &address, !failed.get()) });
     });
 }
 
