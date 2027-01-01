@@ -23,6 +23,17 @@ impl Files {
     fn busy(&self, label: &str) -> bool {
         self.running.keys().any(|(tab, _)| tab == label)
     }
+    fn take(&mut self, key: u64) -> Option<File> {
+        let (id, index) = self.running.iter().find_map(|(id, files)| {
+            Some((id.clone(), files.iter().position(|file| file.key == key)?))
+        })?;
+        let files = self.running.get_mut(&id)?;
+        let file = files.remove(index);
+        if files.is_empty() {
+            self.running.remove(&id);
+        }
+        Some(file)
+    }
 }
 #[derive(Default)]
 pub struct Downloads(Mutex<Files>);
@@ -64,7 +75,6 @@ fn place(folder: &Path, suggested: &str, taken: impl Fn(&Path) -> bool) -> PathB
 
 /// Where to save a file, or nothing if it cannot be saved.
 pub fn begin(view: &Webview, address: &str, suggested: &str) -> Option<PathBuf> {
-    eprintln!("[download] begin {} {address} {suggested}", view.label());
     let folder = crate::native_ui::downloads(view.app_handle()).ok()?;
     std::fs::create_dir_all(&folder).ok()?;
     let downloads = view.state::<Downloads>();
@@ -76,6 +86,8 @@ pub fn begin(view: &Webview, address: &str, suggested: &str) -> Option<PathBuf> 
     files.sequence += 1;
     let file = File { key: files.sequence, path: path.clone() };
     report(view, &file, "started");
+    #[cfg(windows)]
+    follow(view, file.key, path.clone());
     files.running.entry((view.label().into(), address.into())).or_default().push(file);
     Some(path)
 }
@@ -85,15 +97,17 @@ pub fn unsaved(view: &Webview) {
 }
 
 pub fn finish(view: &Webview, address: &str, success: bool) {
-    eprintln!("[download] finish {} {address} {success}", view.label());
+    let id = (view.label().to_owned(), address.to_owned());
+    let key = view.state::<Downloads>().0.lock().ok().and_then(|files| Some(files.running.get(&id)?.first()?.key));
+    if let Some(key) = key {
+        settle(view, key, success);
+    }
+}
+
+fn settle(view: &Webview, key: u64, success: bool) {
     let downloads = view.state::<Downloads>();
     let Ok(mut files) = downloads.0.lock() else { return; };
-    let id = (view.label().to_owned(), address.to_owned());
-    let Some(running) = files.running.get_mut(&id).filter(|running| !running.is_empty()) else { return; };
-    let file = running.remove(0);
-    if running.is_empty() {
-        files.running.remove(&id);
-    }
+    let Some(file) = files.take(key) else { return; };
     report(view, &file, if success { "saved" } else { "failed" });
     if success {
         #[cfg(target_os = "macos")]
@@ -107,11 +121,37 @@ pub fn finish(view: &Webview, address: &str, success: bool) {
     }
 }
 
+/// WebView2 does not report the end of every download, above all when a link opened a new tab
+/// for it (MicrosoftEdge/WebView2Feedback 5638 and 5857). Look at the file as well. It gets its
+/// name once it is complete, and nobody writes to it any more.
+#[cfg(windows)]
+fn follow(view: &Webview, key: u64, path: PathBuf) {
+    use std::{fs::OpenOptions, os::windows::fs::OpenOptionsExt, time::Duration};
+    // Fails as long as another program can write to the file.
+    const READ_OR_DELETE: u32 = 1 | 4;
+    let view = view.clone();
+    tauri::async_runtime::spawn(async move {
+        let mut complete = false;
+        loop {
+            tokio::time::sleep(Duration::from_millis(500)).await;
+            let running = view.state::<Downloads>().0.lock()
+                .is_ok_and(|files| files.running.values().flatten().any(|file| file.key == key));
+            if !running {
+                return;
+            }
+            // Leave the usual report some time to arrive first.
+            let before = std::mem::replace(&mut complete, OpenOptions::new().read(true).share_mode(READ_OR_DELETE).open(&path).is_ok());
+            if before && complete {
+                return settle(&view, key, true);
+            }
+        }
+    });
+}
+
 /// Close a tab. Its downloads go on, and only its page can tell when they end, so an
-/// empty page stays behind until then. Windows also closes tabs that only began a download.
+/// empty page stays behind until then.
 pub fn close(view: &Webview) -> tauri::Result<()> {
     if let Ok(mut files) = view.state::<Downloads>().0.lock() {
-        eprintln!("[download] close {} busy={}", view.label(), files.busy(view.label()));
         if files.busy(view.label()) {
             files.closing.insert(view.label().into());
             drop(files);
@@ -143,44 +183,36 @@ pub async fn browser_show_download(downloads: tauri::State<'_, Downloads>, key: 
     crate::native_ui::reveal(&path)
 }
 
-/// All tabs share one connection to the system on Linux, so listen to it only once.
+/// All tabs share one connection to the system on Linux. With every tab, Wry adds a handler
+/// to it that saves files in the current folder and tells nobody. Replace all of them.
 #[cfg(target_os = "linux")]
 pub fn watch(view: &Webview, page: &webkit2gtk::WebView) {
-    use webkit2gtk::{DownloadExt, URIRequestExt, WebContextExt, WebViewExt, glib::prelude::{ObjectExt, ObjectType}};
+    use std::ptr::null_mut;
+    use webkit2gtk::{
+        DownloadExt, URIRequestExt, WebContextExt, WebViewExt,
+        glib::{gobject_ffi, prelude::{ObjectExt, ObjectType}, subclass::signal::SignalId, translate::IntoGlib},
+    };
     const TAB: &str = "build-tab";
-    const SEEN: &str = "build-downloads";
     unsafe { page.set_data(TAB, view.clone()) };
-    let Some(context) = page.context() else { eprintln!("[download] no context {}", view.label()); return; };
-    eprintln!("[download] watch {} page={:?} context={:?} seen={}", view.label(), page.as_ptr(), context.as_ptr(), unsafe { context.data::<()>(SEEN) }.is_some());
-    if unsafe { context.data::<()>(SEEN) }.is_some() {
-        return;
+    let Some(context) = page.context() else { return; };
+    let Some(signal) = SignalId::lookup("download-started", context.type_()) else { return; };
+    unsafe {
+        gobject_ffi::g_signal_handlers_disconnect_matched(
+            context.as_ptr().cast(), gobject_ffi::G_SIGNAL_MATCH_ID, signal.into_glib(), 0, null_mut(), null_mut(), null_mut(),
+        );
     }
-    unsafe { context.set_data(SEEN, ()) };
     context.connect_download_started(|_, download| {
         let tab = download.web_view().and_then(|page| unsafe { page.data::<Webview>(TAB).map(|tab| tab.as_ref().clone()) });
         let address = download.request().and_then(|request| request.uri()).unwrap_or_default().to_string();
-        eprintln!("[download] started {address} page={:?} tab={:?}", download.web_view().map(|page| page.as_ptr()), tab.as_ref().map(|tab| tab.label().to_owned()));
         let Some(tab) = tab else {
             download.cancel();
             return;
         };
         let failed = std::rc::Rc::new(std::cell::Cell::new(false));
-        eprintln!("[download] webkit {}.{}.{} destination={:?} response={}", unsafe { webkit2gtk::ffi::webkit_get_major_version() }, unsafe { webkit2gtk::ffi::webkit_get_minor_version() }, unsafe { webkit2gtk::ffi::webkit_get_micro_version() }, download.destination(), download.response().is_some());
-        for name in ["decide-destination", "finished", "failed"] {
-            let signal = webkit2gtk::glib::subclass::signal::SignalId::lookup(name, download.type_());
-            let pending = signal.map(|signal| unsafe { webkit2gtk::glib::gobject_ffi::g_signal_has_handler_pending(download.as_ptr().cast(), webkit2gtk::glib::translate::IntoGlib::into_glib(signal), 0, 1) });
-            eprintln!("[download] others on {name}: {pending:?}");
-        }
-        download.connect_created_destination(|_, path| eprintln!("[download] created {path}"));
-        download.connect_received_data(|_, size| eprintln!("[download] received {size}"));
-        download.connect_destination_notify(|download| eprintln!("[download] destination {:?}", download.destination()));
         download.connect_decide_destination({
             let (tab, address) = (tab.clone(), address.clone());
             move |download, suggested| {
-                eprintln!("[download] asked {suggested}");
-                let path = begin(&tab, &address, suggested);
-                eprintln!("[download] decide {suggested} {path:?}");
-                match path {
+                match begin(&tab, &address, suggested) {
                     Some(path) => download.set_destination(&path.to_string_lossy()),
                     None => {
                         unsaved(&tab);
@@ -192,9 +224,9 @@ pub fn watch(view: &Webview, page: &webkit2gtk::WebView) {
         });
         download.connect_failed({
             let failed = failed.clone();
-            move |_, error| { eprintln!("[download] failed {error}"); failed.set(true) }
+            move |_, _| failed.set(true)
         });
-        download.connect_finished(move |_| { eprintln!("[download] finished"); finish(&tab, &address, !failed.get()) });
+        download.connect_finished(move |_| finish(&tab, &address, !failed.get()));
     });
 }
 

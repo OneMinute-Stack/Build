@@ -12,7 +12,7 @@ export function annotate(file, output) {
     const [, ...lines] = failure.split('\n').filter(line => !/^\s+at .*(node:|\/lib\/)/.test(line));
     const evidence = /(Screenshot and logs|Startup logs): (.+)/.exec(failure);
     const files = evidence?.[1] === 'Startup logs' ? ['startup.json', 'app.log'] : ['main.txt', 'app.log'];
-    const more = evidence ? files.map(name => `--- ${name}\n${end(join(evidence[2].trim(), name), 6000)}`) : [];
+    const more = evidence ? files.map(name => `--- ${name}\n${end(join(evidence[2].trim(), name), 1200)}`) : [];
     console.log(`::error title=${escaped(file)}::${escaped([lines.join('\n').trim().slice(0, 1500), ...more].join('\n'))}`);
   }
 }

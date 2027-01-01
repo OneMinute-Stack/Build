@@ -25,7 +25,7 @@ journey('Browser', {}, step => {
       <button onclick="setTimeout(() => { answer.textContent = confirm('Delete Ada?') ? 'deleted' : 'kept' })">Delete</button>
       <iframe srcdoc="<p>Card number</p>" onload="frame = contentDocument?.body?.textContent"></iframe>
       <h1 id="answer"></h1><script>addEventListener('message', event => { answer.textContent = event.data }); uninvited = window.open('/advert')</script>`,
-    films: `<title>Shop films</title><a href="/film">Get film</a>`,
+    films: `<title>Shop films</title><a href="/film">Get film</a><a href="/film" target="_blank">Open film</a>`,
     consent: `<title>Shop consent</title><button onclick="opener.postMessage('Hello Ada', '*'); window.close()">Allow</button>`,
   };
   const agents = new Map();
@@ -229,6 +229,22 @@ journey('Browser', {}, step => {
     assert.equal(readFileSync(join(app.home, 'Downloads', 'film.mp4'), 'utf8'), 'first, last');
     await main.until(async () => (await opened(app)).length === before, 'the page to close too');
     await main.click(button('Dismiss film.mp4'));
+    await main.click(page('Shop app'));
+  });
+  step('finishes a long download that opened its own tab', async ({ app, main }) => {
+    await go_to(main, '/films', 'Shop films');
+    const before = (await opened(app)).length;
+    await app.page((await shown(app, '/films')).label).tap({ role: 'link', name: 'Open film' });
+    await main.see('Downloading film (1).mp4…', 20_000);
+    // Windows closes this tab by itself in the meantime.
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    await main.see('Downloading film (1).mp4…');
+    deliver();
+    await main.see('film (1).mp4 is in your Downloads folder.', 20_000);
+    assert.equal(readFileSync(join(app.home, 'Downloads', 'film (1).mp4'), 'utf8'), 'first, last');
+    await main.until(async () => (await opened(app)).length === before, 'the empty tab to close');
+    await main.click(button('Dismiss film (1).mp4'));
+    await main.click(button('Close Shop films'));
     await main.click(page('Shop app'));
   });
   step('asks before a link opens the email app', async ({ app, main }) => {

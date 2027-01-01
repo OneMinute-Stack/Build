@@ -96,22 +96,12 @@ fn open(site: &Webview, address: &str, opener: Opener) -> Option<Webview> {
 
 /// A page asked to close its own tab, as sign-in windows do at the end.
 fn close(site: &Webview) {
-    eprintln!("[download] page asks to close {}", site.label());
-    let site = site.clone();
-    tauri::async_runtime::spawn(async move {
-        // Windows closes a new tab that only began a download, and reports the download
-        // shortly after. Without the tab, nobody would learn that the file was saved.
-        #[cfg(windows)]
-        if site.state::<crate::browser_presentation::Presentation>().empty(site.label()) {
-            tokio::time::sleep(std::time::Duration::from_secs(1)).await;
-        }
-        let Some((_, id)) = site.label().split_once("--") else { return; };
-        let _ = site.app_handle().emit_to(
-            tauri::EventTarget::webview(site.window().label()),
-            "browser-closed",
-            serde_json::json!({ "id": id }),
-        );
-    });
+    let Some((_, id)) = site.label().split_once("--") else { return; };
+    let _ = site.app_handle().emit_to(
+        tauri::EventTarget::webview(site.window().label()),
+        "browser-closed",
+        serde_json::json!({ "id": id }),
+    );
 }
 
 #[cfg(target_os = "macos")]
