@@ -13,7 +13,7 @@ export type ContextSources = {
   Browser: BrowserTab[];
   Devices?: { id: string; name: string; detail: string }[];
   Skills?: { id: string; name: string }[];
-  // Earlier chats. Only coding chats offer them.
+  // Earlier coding chats. The Coding Agent and Research AI offer them.
   Context?: ChatSource[];
 };
 export type ChatSource = { id: string; name: string; token: string; fullName: string; detail: string };
@@ -90,6 +90,9 @@ export function mentionRanges(text: string, tokens?: Set<string>) {
 export function hasMention(text: string, token: string) {
   return mentionRanges(text, new Set([token])).length > 0;
 }
+
+// Without anything that was picked, for example to check what the user asked for.
+export const withoutMentions = (text: string) => text.replace(mentions, " ");
 
 // What the user typed themselves. A chat called “Ask Opus to review it” must
 // not count as a request for Opus.

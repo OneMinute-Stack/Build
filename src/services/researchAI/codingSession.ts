@@ -1,4 +1,5 @@
 import type { AgentItem, Provider } from "../chat/native";
+import { withoutMentions } from "../chat/workspaceContext";
 
 export const startCodingTool = "research_start_coding_session";
 export type CodingSession = { provider: Provider; id: string };
@@ -10,7 +11,8 @@ export function codingSessionFrom(url: string): CodingSession | undefined {
   return match ? { provider: match[1] as Provider, id: match[2] } : undefined;
 }
 
-const words = (value: string) => value.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim();
+// A chat called “Ask the coding agent to fix it” is not a request when it is mentioned.
+const words = (value: string) => withoutMentions(value).normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim();
 /** Research AI reads web pages. Only the user may start a coding session, so it has to quote them. */
 export function askedByUser(request: string, userText = "") {
   const quote = words(request);

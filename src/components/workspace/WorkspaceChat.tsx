@@ -1,5 +1,7 @@
 import { codingSessionFrom, unlinkedCodingSessions, type CodingSession, type StartCodingSession } from "../../services/researchAI/codingSession";
 import { useCodingSessionStarter } from "../../hooks/useCodingSessionStarter";
+import { useCodingChats, useShareCodingChats } from "../../hooks/useCodingChats";
+import type { ChatList, CodingChatStore } from "../../services/chat/codingChats";
 import HistoryEdge from "./HistoryEdge";
 import { hasMention, resolveContext, withoutMentionNames, type ContextSources } from "../../services/chat/workspaceContext";
 import { useContextMentions } from "../../hooks/useContextMentions";
@@ -61,6 +63,8 @@ export type WorkspaceChatProps = {
   sources: ContextSources;
   onAttachContext?: () => void;
   historyRequest?: number;
+  /** The coding chats, which Research AI can add to its messages. */
+  codingChats?: CodingChatStore;
   /** Starts coding chats for Research AI. */
   sessionStarter?: Ref<StartCodingSession>;
   /** The chat to open. A new object opens it again. */
@@ -73,7 +77,7 @@ export type WorkspaceChatProps = {
   fullscreen: boolean; onToggleFullscreen: () => void; fullscreenDisabled?: boolean;
 };
 
-export default function WorkspaceChat({ sources, contextRef, contextDrop, onAttachContext, historyRequest, sessionStarter, sessionRequest, onOpenCodingSession, collapseSessionsByDefault = false, workspace, projectName, activeFile, hasUnsavedFiles, onFilesChanged, onClose, onOpenFile, onReviewChanges, visible = true, research = false, design = false, designId, designDirections, researchBoardId, onResearchTool, onPreviewTool, onOpenResearchSource, fullscreen, onToggleFullscreen, fullscreenDisabled }: WorkspaceChatProps) {
+export default function WorkspaceChat({ sources, contextRef, contextDrop, onAttachContext, historyRequest, codingChats, sessionStarter, sessionRequest, onOpenCodingSession, collapseSessionsByDefault = false, workspace, projectName, activeFile, hasUnsavedFiles, onFilesChanged, onClose, onOpenFile, onReviewChanges, visible = true, research = false, design = false, designId, designDirections, researchBoardId, onResearchTool, onPreviewTool, onOpenResearchSource, fullscreen, onToggleFullscreen, fullscreenDisabled }: WorkspaceChatProps) {
   const assistant = research || design;
   const assistantName = design ? "Design" : "Research";
   const fullscreenLabel = assistant
@@ -85,7 +89,9 @@ export default function WorkspaceChat({ sources, contextRef, contextDrop, onAtta
   const claudeAuth = useClaudeAuth();
   const voiceEnabled = codexAuth.account.connected || claudeAuth.account.connected;
   const provider = harness.model?.provider ?? harness.selectedProvider ?? "codex";
-  const agent = useAgentSession(workspace, provider, onFilesChanged, visible, profile, onPreviewTool ?? onResearchTool, researchBoardId, designId);
+  const shared = useCodingChats(research ? codingChats : undefined);
+  const agent = useAgentSession(workspace, provider, onFilesChanged, visible, profile, onPreviewTool ?? onResearchTool, researchBoardId, designId, shared?.read);
+  useShareCodingChats(assistant ? undefined : codingChats, agent);
   const preferredApproval = usePreference("approvalDuration");
   function preferApproval(approvalDuration: Duration) {
     if (!updatePreferences({ approvalDuration })) agent.setError("Build could not save the preferred approval duration.");
@@ -169,10 +175,10 @@ export default function WorkspaceChat({ sources, contextRef, contextDrop, onAtta
   const transcriptItems = useMemo(() => modelActivityItems(agent.items, modelQuestion), [agent.items, modelQuestion]);
   const { scroll, rows, followLatest } = useChatScroll(visible, transcriptItems);
   // This chat's own messages are already in it.
-  const earlierChats = useMemo(() => assistant ? undefined : {
+  const earlierChats = useMemo((): ChatList | undefined => assistant ? shared : {
     chats: agent.history.filter(chat => chat.provider !== agent.currentProvider || chat.id !== agent.currentId),
     cursor: agent.historyCursor, loading: agent.historyLoading, more: () => void agent.loadHistory(true),
-  }, [assistant, agent.history, agent.currentProvider, agent.currentId, agent.historyCursor, agent.historyLoading, agent.loadHistory]);
+  }, [assistant, shared, agent.history, agent.currentProvider, agent.currentId, agent.historyCursor, agent.historyLoading, agent.loadHistory]);
   const mentions = useContextMentions(workspace, input, draft, sources, (text, picked) => {
     draftRevision.current++;
     setDraft(text);
@@ -181,7 +187,7 @@ export default function WorkspaceChat({ sources, contextRef, contextDrop, onAtta
       const kept = files.filter(file => !file.reference || (file.name !== picked?.name && hasMention(text, file.name)));
       return picked ? [...kept, picked] : kept;
     });
-  }, earlierChats);
+  }, { earlier: earlierChats, testing: !assistant });
   useImperativeHandle(contextRef, () => file => {
     draftRevision.current++;
     setAttachments(items => addReference(items, file));

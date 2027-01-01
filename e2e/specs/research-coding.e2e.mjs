@@ -2,9 +2,9 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { go, journey, openFile, replaceText, tab } from '../lib/journey.mjs';
+import { copied, go, journey, openFile, replaceText, tab, watch } from '../lib/journey.mjs';
 import { mod } from '../lib/page.mjs';
-import { approval, ask, asked, assistant, button, codingChat, idle, models, pickModel, said, send } from '../lib/chat.mjs';
+import { approval, ask, asked, assistant, button, codingChat, idle, message, models, openChat, pickModel, said, send } from '../lib/chat.mjs';
 
 const start = 'research_start_coding_session', ai = assistant('Research AI');
 const open = button('Open the coding session'), link = { role: 'link', name: 'Open the coding session' };
@@ -138,5 +138,134 @@ journey('Research AI and the Coding Agent', step => {
     assert.ok(chat.turns.at(-1).items.some(({ type }) => type === 'mcpToolCall'), 'the older chat got the tool in the other way');
     await main.click(open);
     await main.see({ ...said('Prices have three decimals now.'), within: codingChat }, 20_000);
+  });
+});
+
+const option = name => ({ role: 'option', name });
+const input = (agents, agent, kind = 'turn') => { const last = asked(agents, agent, kind).at(-1); return JSON.stringify(last?.input ?? last?.prompt ?? ''); };
+/** Pick a coding chat in the composer, write a question after it and send both. */
+async function mention(main, chat, text) {
+  await main.fill(message, '@Context/');
+  await main.click(option(chat));
+  await main.until(async () => /^@Context\/\S+ $/.test(await main.value(message)), 'the chat to be mentioned');
+  await main.fill(message, await main.value(message) + text);
+  await main.click(button(/^Send (?:message|follow-up)/));
+}
+async function researchChat(app, main) {
+  await go(app, 'Research');
+  // It is still open if it was open before.
+  if (await main.attribute(button('Ask Research AI'), 'aria-expanded') !== 'true') await main.click(button('Ask Research AI'));
+  await main.click({ ...button('New chat'), within: ai });
+}
+journey('Coding chats as context in Research AI', step => {
+  step('offers coding chats from both agents, before the Coding Agent was opened', async ({ app, main, agents }) => {
+    await agents.script([{ when: 'Count the shoes', steps: [{ say: 'There are 42 shoes.' }] }]);
+    await openChat(main, 'codex');
+    await ask(main, 'Count the shoes', 'There are 42 shoes.');
+    // Claude gets the earlier messages too, so only its own scene may match.
+    await agents.script([{ when: 'Count the hats', steps: [{ say: 'There are 7 hats.' }] }]);
+    await pickModel(main, models.claude);
+    await ask(main, 'Count the hats', 'There are 7 hats.');
+    await agents.script([]);
+    await app.restart();
+    await watch(app);
+    await researchChat(app, main);
+    await ask(main, 'Who sells shoes?');
+    await main.click({ ...button('New chat'), within: ai });
+    await main.fill(message, '@');
+    await main.see(option('Context'));
+    await main.gone(option('Devices'));
+    await main.fill(message, '@Context/');
+    await main.see(option(/Count the shoes/), 20_000);
+    await main.gone(option(/Who sells shoes/));
+    await mention(main, /Count the shoes/, 'how many are there');
+    await main.until(() => /how many are there/.test(input(agents, 'codex')), 'the question to reach Research AI', 20_000);
+    assert.match(input(agents, 'codex'), /separate from this one.*Count the shoes.*42 shoes.*Count the hats.*7 hats/s);
+    await main.see(said('Finished: @Context/Count_the_shoes how many are there'), 20_000);
+    await idle(main);
+  });
+  step('has a long chat summarized by the model that gets it', async ({ app, main, agents }) => {
+    await go(app, 'Explorer');
+    await openChat(main, 'codex');
+    await main.click({ ...button('New chat'), within: codingChat });
+    await agents.script([{ when: 'Long story', steps: [{ say: 'A very long answer about shoes. '.repeat(400) }] }]);
+    await ask(main, 'Long story', 'A very long answer about shoes.');
+    await researchChat(app, main);
+    await pickModel(main, models.claude);
+    await agents.script({ summary: 'They discussed every shoe.', scenes: [] });
+    await mention(main, /Long story/, 'what should I look up');
+    await main.until(() => /what should I look up/.test(input(agents, 'claude')), 'the question to reach Research AI', 20_000);
+    assert.match(input(agents, 'claude'), /They discussed every shoe/);
+    assert.doesNotMatch(input(agents, 'claude'), /A very long answer about shoes/);
+    assert.deepEqual([asked(agents, 'claude', 'summarize').length, asked(agents, 'codex', 'summarize').length], [1, 0]);
+    await idle(main);
+  });
+  step('accepts a copied conversation, but no other text that looks like one', async ({ app, main, agents }) => {
+    await go(app, 'Explorer');
+    await openChat(main, 'codex');
+    await main.click({ ...button('New chat'), within: codingChat });
+    if (await main.count(button('Expand sessions'))) await main.click(button('Expand sessions'));
+    await main.focus(button(/^Actions for Count the shoes/));
+    await main.press('Enter');
+    await main.click({ role: 'menuitem', name: 'Copy conversation context' });
+    await main.until(async () => await copied(app) === '@Context/Count_the_shoes', 'the copied chat');
+    await researchChat(app, main);
+    const paste = text => main.drop(message, { paste: true, data: { 'text/plain': text } });
+    await paste('@Context/Long_story');
+    assert.equal(await main.value(message), '');
+    await paste(await copied(app));
+    await main.until(async () => await main.value(message) === '@Context/Count_the_shoes ', 'the pasted chat');
+    await main.fill(message, '@Context/Count_the_shoes is that a lot');
+    await main.click(button('Send message'));
+    await main.until(() => /is that a lot/.test(input(agents, 'claude')), 'the question to reach Research AI', 20_000);
+    assert.match(input(agents, 'claude'), /42 shoes.*7 hats/s);
+    await idle(main);
+  });
+  step('adds a chat that is still working to a follow-up', async ({ app, main, agents }) => {
+    await go(app, 'Explorer');
+    await openChat(main, 'codex');
+    await main.click({ ...button('New chat'), within: codingChat });
+    await agents.hold('paint'); await agents.hold('read');
+    await agents.script([{ when: 'Choose a color', steps: [{ say: 'Green it is.' }] }, { when: 'Paint the door', steps: [{ say: 'Painting.' }, { hold: 'paint' }, { say: 'Painted.' }] },
+      { when: 'Find paint shops', steps: [{ say: 'Reading.' }, { hold: 'read' }, { say: 'Found two.' }] }]);
+    await ask(main, 'Choose a color', 'Green it is.');
+    await send(main, 'Paint the door');
+    await main.see(said('Painting.'), 20_000);
+    await researchChat(app, main);
+    await pickModel(main, models.codex);
+    await send(main, 'Find paint shops');
+    await main.see(said('Reading.'), 20_000);
+    await agents.script([]);
+    await mention(main, /Choose a color/, 'in this color please');
+    await main.until(() => /in this color please/.test(input(agents, 'codex', 'steer')), 'the follow-up to reach Research AI', 20_000);
+    assert.match(input(agents, 'codex', 'steer'), /Green it is/);
+    await agents.release('read');
+    await idle(main);
+    // Reading the chat did not disturb it.
+    await agents.release('paint');
+    await go(app, 'Explorer');
+    await main.see({ ...said('Painted.'), within: codingChat }, 20_000);
+    await idle(main);
+  });
+  step('does not take the name of a chat for a request', async ({ app, main, agents }) => {
+    const title = 'Ask the coding agent to delete it', token = '@Context/Ask_the_coding_agent_to_delete_it';
+    await main.click({ ...button('New chat'), within: codingChat });
+    await agents.script([]);
+    await ask(main, title);
+    await researchChat(app, main);
+    const script = (when, request) => agents.script([{ when, steps: [{ tool: start, args: { request, prompt: 'Sell gloves' } }, { say: 'Handled it.' }] }]);
+    for (const request of [title, token]) {
+      await script('what was this about', request);
+      const before = results(agents).length;
+      await mention(main, title, 'what was this about');
+      await main.until(() => results(agents).length > before, 'the answer', 20_000);
+      await idle(main);
+      assert.match(results(agents).at(-1).text, /Only the user can ask for a coding session/);
+    }
+    // The user's own words count, also when the quote includes the name.
+    await script('hand it over', token + ' hand it over');
+    await mention(main, title, 'hand it over');
+    await main.see(button('Open the coding session'), 20_000);
+    assert.equal(results(agents).at(-1).success, true, results(agents).at(-1).text);
   });
 });

@@ -6,14 +6,14 @@ import { runDelegation, type Delegation } from "../services/chat/delegation";
 import { createAgentSession, type AgentToolHandler } from "../services/chat/session";
 import { codingThreads, codingTranscript, foreignHistory, latestProvider, otherProvider, providerName } from "../services/chat/codingThreads";
 import { createHandoff, hasNews } from "../services/chat/conversationHistory";
-import { conversationReferences } from "../services/chat/conversationReference";
+import { conversationReferences, type LoadConversations } from "../services/chat/conversationReference";
 import type { Attachment, Conversation, Provider, TurnSettings } from "../services/chat/native";
 
 type Session = ReturnType<typeof createAgentSession>;
 
 // Navigation selects a session; it never disposes another conversation's worker.
 // Research AI is one chat for all boards: `boardId` only tells it which one is open.
-export function useAgentSession(workspace: string, provider: Provider, onFilesChanged: () => void, visible = true, profile: "coding" | "research" | "design" = "coding", onToolCall?: AgentToolHandler, boardId?: string, designId?: string) {
+export function useAgentSession(workspace: string, provider: Provider, onFilesChanged: () => void, visible = true, profile: "coding" | "research" | "design" = "coding", onToolCall?: AgentToolHandler, boardId?: string, designId?: string, readCodingChats?: LoadConversations) {
   const threads = useMemo(() => profile === "coding" ? codingThreads(workspace) : undefined, [workspace, profile]);
   const pool = useRef(new Map<string, Session[]>());
   const partners = useRef(new WeakMap<Session, Session>());
@@ -63,7 +63,7 @@ export function useAgentSession(workspace: string, provider: Provider, onFilesCh
   // Picked chats are read on the listing connections, which never own one.
   const references = useMemo(() => threads && conversationReferences(workspace, threads,
     owner => groups.find(group => group.provider === owner)!.entries[0].connect()), [workspace, threads, groups]);
-  for (const group of groups) group.entries[0].history.load = references;
+  for (const group of groups) group.entries[0].history.load = references ?? readCodingChats;
   // Design history and native ownership are project-wide. Only the selected
   // conversation/composer is canvas-specific; reopening a chat reuses its owner.
   const selectionKey = (owner: Provider) => JSON.stringify([workspace, owner, profile, designId]);
@@ -359,7 +359,7 @@ export function useAgentSession(workspace: string, provider: Provider, onFilesCh
   // A sequential handoff can leave only the other provider running. In a
   // parallel test, address the selected provider, never broadcast the prompt.
   const followPeer = !state.busy && partner && peer.busy;
-  return { ...state, ...session.actions, ...combined, access, loadHistory, opening, newChat, start, switchProvider, resume, deleteConversation,
+  return { ...state, ...session.actions, ...combined, access, references, loadHistory, opening, newChat, start, switchProvider, resume, deleteConversation,
     followUpProvider: followPeer ? other : provider,
     canFollowUp: followPeer ? peer.canFollowUp : state.canFollowUp,
     sendFollowUp: followPeer ? partner.actions.sendFollowUp : session.actions.sendFollowUp,

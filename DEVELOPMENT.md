@@ -447,6 +447,15 @@ Research AI can start a coding session with `research_start_coding_session`, but
 when the user asks for it. The tool works only during a turn, and its `request` must
 quote the user's latest message. The session runs in the background with the model and
 permissions of any new coding chat, and the answer links to it (`#coding/<provider>/<id>`).
+A new coding session has not seen the research conversation, so the prompt carries
+everything it needs.
+
+The user can also add coding chats to a Research AI message with `@Context` or by
+pasting a copied conversation. Listing and reading them needs coding connections, so
+the Coding Agent's chat shares both through `codingChats.ts`, even while it is hidden.
+Nothing is listed before the user opens `@Context`, and nothing is read before the
+message is sent. The model that receives the message writes the summary of a long chat.
+
 Codex fixes a thread's tools when it starts. Research threads from before a tool was
 added get it from a local server when they are resumed (`preview_mcp.rs`).
 

@@ -11,7 +11,7 @@ export function useCopyChatContext(workspace: string, chats: Conversation[], onE
       const token = copyChat(workspace, chats, chat);
       if (!token) throw new Error("Not listed");
       await navigator.clipboard.writeText(token);
-      setNotice("Conversation context copied. Paste it into a new chat.");
+      setNotice("Conversation context copied. Paste it into a new chat or Research AI.");
     } catch { onError("Couldn’t copy this conversation’s context. Please try again."); }
   }
   return { notice, copy };

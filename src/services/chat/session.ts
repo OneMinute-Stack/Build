@@ -467,7 +467,7 @@ export function createAgentSession(workspace: string, provider: Provider, onFile
     const { signal } = toolAbort.current;
     if (files.some(file => file.reference?.category === "Skills")) files = await loadSelectedSkills(workspace, files);
     if (files.some(file => file.reference?.category === "Context")) {
-      if (!history.load) throw new Error("Earlier chats can only be added to coding chats.");
+      if (!history.load) throw new Error("Coding chats can’t be added to this chat. Remove the mention and try again.");
       files = await history.load(files, { provider, model, signal, progress, notice: message => { if (!signal.aborted) setError(message); } });
     }
     return files;

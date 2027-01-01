@@ -6,7 +6,7 @@ import { ChevronLeft, ChevronRight, BookOpen, Globe, LayoutDashboard, MessagesSq
 import type { useContextMentions } from "../../hooks/useContextMentions";
 
 const icons = { Research: LayoutDashboard, Designs: Palette, Browser: Globe, Devices: DevicesIcon, Skills: BookOpen, Context: MessagesSquare };
-const hints: Partial<Record<Category, string>> = { Browser: "Title and URL", Context: "Summary of an earlier chat" };
+const hints: Partial<Record<Category, string>> = { Browser: "Title and URL", Context: "Earlier coding chats" };
 
 export default function ContextMentions({ menu }: { menu: ReturnType<typeof useContextMentions> }) {
   const list = useRef<HTMLDivElement>(null);
